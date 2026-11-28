@@ -1,0 +1,9 @@
+{
+  "files": [
+    {
+      "path": "backend/app/reception_v3/party_quotes.py",
+      "baseline_sha256": "eedbbb6b04d87c13394e7dda8187d43088aff60ba3ed04c76dc5ee78789f56f6",
+      "candidate_sha256": "1e74263e28665246b5aeda8c491fc7f01ca6afdc793da20ded77fce188cb5305"
+    }
+  ]
+}

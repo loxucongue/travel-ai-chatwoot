@@ -1,0 +1,6 @@
+[
+ {"name":"original","text":""},
+ {"name":"compare","text":"我們4位，請問拼團和獨立成團各多少錢？"},
+ {"name":"discount_question","text":"我們4位，為什麼拼團12580，獨團12980？優惠是怎麼算的？"},
+ {"name":"private_only","profile":{"party_size":4,"group_type":"private"},"text":"我們4位只要獨立成團，請給我報價。"}
+]
