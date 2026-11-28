@@ -3,7 +3,7 @@
     {
       "path": "backend/app/reception_v3/party_quotes.py",
       "baseline_sha256": "eedbbb6b04d87c13394e7dda8187d43088aff60ba3ed04c76dc5ee78789f56f6",
-      "candidate_sha256": "2989d91af171c2d9ba6039d27f33554c396797143ec4cbdfe2c91bb8ae45d320"
+      "candidate_sha256": "11d19b6a2f6630c79ee2d828d8953a35319dbce1e183bd7067b2b546b8c223f0"
     }
   ]
 }
