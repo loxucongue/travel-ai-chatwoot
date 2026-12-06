@@ -621,7 +621,9 @@ def run_agent(context: dict):
                 request_messages = [{**request_messages[0], 'content': request_messages[0]['content']
                                      + '\n\n本輪季節團型報價專項指引（優先於前文舊報價模板）：\n'
                                      + pricing_instructions}, *request_messages[1:pricing_instruction_start]]
-            request_messages.append({'role': 'system', 'content': ANSWER_SCOPE_INSTRUCTION + VALUE_FOLLOWUP_INSTRUCTION})
+            interaction_task = interaction_followup.task(context)
+            request_messages.append({'role': 'system', 'content': interaction_task['instruction']
+                                     if interaction_task else ANSWER_SCOPE_INSTRUCTION + VALUE_FOLLOWUP_INSTRUCTION})
             if context.get('product_title_message_ids'):
                 request_messages.append({'role': 'system', 'content': context['date_source_instruction']})
             partial = {r: v for r, v in availability_results.items() if v.get('reason_code') == 'partial_window'}

@@ -596,7 +596,9 @@ def apply_decision(db, row, run, bundle, decision):
         value['pending_event'] = None
         parts = [{'content':m['text'], 'content_type':'text'} for m in decision['messages'] if m.get('text')]
         append_plan(row, value, parts, 'reply', 2, run.id)
-        row.messages = [{**m, 'proactive':True, 'interaction_touch':True}
+        row.messages = [{**m, 'proactive':True, 'interaction_touch':True,
+                         'interaction_revision':value.get('interaction_policy', {}).get('revision'),
+                         'interaction_round':value.get('interaction_round')}
                         if m.get('run_id') == run.id else m for m in row.messages]
         if decision.get('opt_out'):
             value['opt_out'] = True

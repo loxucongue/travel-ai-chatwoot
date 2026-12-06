@@ -81,6 +81,15 @@ def task(context):
         '不改客戶資料、選線或下一次時間；本輪後沒有客戶新回覆就不再發15分鐘互動。'}
 
 
+def delivery_allowed(part, value, profile, messages, policy, inbox_id):
+    if not part.get('interaction_touch'):
+        return True
+    last = next((m for m in reversed(messages) if m.get('direction') == 'incoming'), {})
+    return bool(policy.get('enabled') and inbox_id in policy.get('inbox_ids', [])
+        and policy.get('revision') == part.get('interaction_revision')
+        and part.get('interaction_round') == last.get('id') and eligible(value, profile))
+
+
 def validation_error(decision, context):
     if not task(context):
         return None
