@@ -26,3 +26,15 @@ Git 固定提交后运行 publish.py preflight/apply。部署锁、环境指纹�
 ## 运维记录
 
 本轮安全保留较新备份后清理 2026-11-19 旧备份约 5.9 GB，磁盘可用恢复约 6.4 GB。较新备份已检查可读取结构及页数/记录数，完整 integrity_check 因 I/O 耗时未完成；没有宣称离机归档成功。清理凭据在服务器 backups/consultation-backup-retention-20261206.json。64 MiB 是安全重置后的 WAL 留存限制，不是活跃日志硬上限。
+
+## 实际上线结果
+
+正式运行提交 `060c44cb365ed65539934dfab167768104853bf5`，2026-12-06 已推送、切换并验收。网页/API/进程前后核对通过，258 次公网入口监测零失败；九条线路预览、云南49张图片哈希、登录、刷新CSRF、退出、网页深链接及JS/CSS内容均通过。报价渲染5项通过。验证账号已停用，没有向客户发送测试消息。
+
+正式 API PID 752662，live worker PID 752567，playground PID 751806；worker 就绪文件中的 runtime 哈希为 `4db28833e1be14c6ad0797e353be0ecccc3d17fc4a0913635ac1e536bebfef3a`。服务器受保护验收记录：`backups/consultation-20261206/result.json`，独立测试与入口监测：`releases/consultation-evidence-060c44cb/`。后续 PID 会随合法运维变化，以现场记录为准。
+
+旧 live worker 的排空遇到既有 BI 全表读取阻塞：逐线程确认所有客户模型、发送、维护线程已空闲，剩余 reporting 线程只做 SELECT，且没有 SQLite 写锁，预热 worker 已就绪后才用 SIGTERM 结束旧进程。没有中断在途客户消息或回退数据。诊断及终止依据保存在 `drained-read-termination.json`。切换后 WAL 从约12.75GB回收到64MiB，可用磁盘约18.5GB。
+
+**尚未消除的运维风险：** `backend/app/bi_projection.py:refresh` 仍全量读取历史；本次未修改报表投影。共享 `releases/context-budget-20261126/publish.py:handoff` 及调用它的本发布脚本仍不能自动识别/取消这类只读报表阻塞，不能将其称为已彻底解决；后续发布必须先核对报表运行状态，禁止超时后盲目杀进程。应另行将报表读取改为有界批次并回归投影一致性。既有部分高价值标签/敏感标签同步存在渠道422错误，本次未改这些标签；`已開口` 当前417条同步记录正常，无该标签待重试记录。
+
+业务效果目前证据是隔离模型与状态回放、真实入口验收；自然客户回复率和加联系方式转化率尚未形成观察样本，不能由测试结果推称已经提升。
