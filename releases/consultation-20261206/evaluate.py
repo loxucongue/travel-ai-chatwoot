@@ -20,7 +20,8 @@ with sqlite3.connect('file:data/app.db?mode=ro',uri=True) as sql:
 svc=json.loads((HERE/'payload/data/knowledge/china2go/service-knowledge/service-knowledge.json').read_text())
 base['skills']['service_knowledge']={'version':svc['knowledge_version'],'facts':svc['facts']}
 base['skills']['interaction_followup']=svc['interaction_followup']
-byid={s['id']:s for s in svc['fixed_answers']}
+byid={s['id']:{'id':s['id'],'name':s['name'],'text':s['answer_text'],'enabled':s.get('status')=='active',
+    'scenario':json.dumps({'适用':s.get('positive_examples',[]),'不适用':s.get('negative_examples',[])},ensure_ascii=False)} for s in svc['fixed_answers']}
 base['skills']['common_scripts']=[copy.deepcopy(byid.get(s['id'],s)) for s in base['skills']['common_scripts']]
 skilldir=OUT/'skills';shutil.copytree('/opt/china2go-ai/backend/app/reception_v3/skills',skilldir,dirs_exist_ok=True)
 shutil.copyfile(HERE/'payload/backend/app/reception_v3/skills/tibet-reception/SKILL.md',skilldir/'tibet-reception/SKILL.md')
@@ -65,6 +66,7 @@ for index,(name,text,previous) in enumerate(cases):
         report['cases'].append({'name':name,'decision':decision,'texts':[m.get('content') for m in drafts],'drafts':drafts,'state':service.state(row),'logs':logs,'digest':digest})
         db.rollback()
     except Exception as exc:
-        db.rollback();report['cases'].append({'name':name,'error':str(exc),'logs':getattr(exc,'logs',[])})
+        import traceback
+        db.rollback();report['cases'].append({'name':name,'error':str(exc),'traceback':traceback.format_exc(),'logs':getattr(exc,'logs',[])})
     (OUT/'effect.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
     print(name, 'done',flush=True)
