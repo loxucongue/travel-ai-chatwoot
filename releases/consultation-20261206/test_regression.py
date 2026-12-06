@@ -1,8 +1,8 @@
 import os,sys,json
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
-OLD=Path('/opt/china2go-ai/releases/context-evaluation-20261126')
-os.chdir(OLD);sys.path[:0]=[str(OLD/'test-deps'),'/opt/china2go-ai/backend']
+OLD=HERE.parents[1]/'backend'
+os.chdir('/opt/china2go-ai/backend');sys.path[:0]=[str(Path(os.environ['EVIDENCE_OUT'])/'test-deps'),'/opt/china2go-ai/backend']
 os.environ.update(APP_PROFILE='evaluation',OUTBOUND_MODE='disabled',CHATWOOT_WRITE_ENABLED='false',LIVE_SOP_ENABLED='false',DATABASE_URL='sqlite://',RELAY_BASE_URL='',RELAY_API_TOKEN='')
 OUT=Path(os.environ['EVIDENCE_OUT']);OUT.mkdir(exist_ok=True,parents=True)
 candidate='--candidate' in sys.argv
