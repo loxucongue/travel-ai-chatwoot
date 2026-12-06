@@ -749,7 +749,8 @@ def apply_decision(db, row, run, bundle, decision):
     if run.input_snapshot.get('event') == 'customer_message':
         value['interaction_policy'] = deepcopy(bundle.get('interaction_followup', {}))
         incoming = [m for m in row.messages if m.get('direction') == 'incoming']
-        if incoming and decision.get('substantive_reply') is True:
+        if (incoming and parts and not decision['start_introduction']
+                and decision.get('substantive_reply') is not False):
             value['interaction_round'] = incoming[-1]['id']
         else:
             value.pop('interaction_round', None)
@@ -799,6 +800,10 @@ def complete_delivery(row, target, status):
                      'confirmed_at': row.virtual_now} if m.get('id') == target else m for m in row.messages]
     if part.get('plan_id') != value.get('delivery_plan_id'):
         return
+    if part.get('interaction_touch'):
+        value.update(delivery_kind=None, delivery_due_at=None)
+        save(row, value)
+        return
     if any(m.get('status') == 'draft' for m in row.messages):
         value['delivery_due_at'] = later(row.virtual_now, part.get('interval_seconds_after', value['delivery_interval']))
     else:
@@ -847,7 +852,8 @@ def skip_quiet_delivery(row, part):
         return False
     row.messages = [{**m, 'status': 'cancelled'} if m.get('plan_id') == part.get('plan_id') and m.get('status') == 'draft' else m for m in row.messages]
     value.update(delivery_kind=None, delivery_due_at=None, pending_event=None, followup_skip_reason='quiet_hours_before_delivery')
-    schedule_followup(value, {'silence': silence}, row.virtual_now)
+    if not part.get('interaction_touch'):
+        schedule_followup(value, {'silence': silence}, row.virtual_now)
     save(row, value)
     return True
 
@@ -1031,7 +1037,15 @@ def tick(db, *, session_id=None, wall_now=None, advance_clock=True, environment=
             allowed_inbox = environment != 'live' or db.get(ConversationState, row.conversation_state_id).inbox.chatwoot_inbox_id in policy.get('inbox_ids', [])
             incoming = [m for m in row.messages if m.get('direction') == 'incoming' and m.get('created_at')]
             current_round = incoming[-1].get('id') if incoming else None
+            channel_open = True
+            if environment == 'live':
+                conversation = db.get(ConversationState, row.conversation_state_id)
+                from app.history_sync import message_timestamp
+                last = conversation.last_customer_message_at
+                channel_open = undecided_followup.meta_window_open(conversation.inbox.channel_type,
+                    message_timestamp(last) if last else None, utcnow())
             valid = (policy.get('enabled') and allowed_inbox and pending.get('round_id') == current_round
+                     and channel_open
                      and pending.get('revision') == policy.get('revision')
                      and interaction_followup.eligible(value, row.memory or {})
                      and incoming and date(row.virtual_now) < deadline(incoming[-1]['created_at'])

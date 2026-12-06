@@ -36,6 +36,7 @@ cases=[
  ('photo','我想拍藏服旅拍，你們可以協助嗎？',None),
  ('photo_free','藏服旅拍是免費送的嗎？',None),
  ('interest','布達拉宮可以進去參觀嗎？',None),
+ ('followup_interest','布達拉宮可以進去參觀嗎？','可以，行程有安排入內參觀，門票已包含。'),
  ('interaction_question','我想和家人討論一下。','您們預計幾月出發呢？'),
  ('interaction_invitation','我先看看，晚點聊。','方便提供您的LINE或微信嗎？'),
  ('interaction_known','我們都從台灣出發，已經去過西藏一次了。','了解，您們這次主要想看林芝桃花。'),
@@ -46,6 +47,7 @@ cases=[
 report={'cases':[],'customer_messages_sent':0}
 for index,(name,text,previous) in enumerate(cases):
     ctx=copy.deepcopy(base);ctx['event']='interaction_due' if previous else 'customer_message'
+    if name=='followup_interest':ctx['event']='silence_due'
     ctx['now']='2026-12-06T13:20:00+08:00';ctx['route_variant']='peach_11d_2027'
     if name=='beijing':ctx['route_variant']='beijing_micro_5d'
     if name=='yunnan':ctx['route_variant']='yunnan_tw_8d'

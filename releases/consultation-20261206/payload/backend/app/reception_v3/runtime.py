@@ -290,7 +290,7 @@ def run_agent(context: dict):
     for route in routes:
         selected = registry.route_skill(route or '')
         if selected and selected not in loaded:
-            preloaded.append(load(selected, compact=context.get('event') == 'silence_due' and not alternative_task))
+            preloaded.append(load(selected, compact=context.get('event') in ('silence_due', 'interaction_due') and not alternative_task))
     catalog = [{'id': key, 'name': route['name'], 'aliases': route.get('aliases', []),
                 'guidance': route.get('routing_guidance', '')}
                for key, route in context['skills']['routes'].items()]
@@ -300,6 +300,8 @@ def run_agent(context: dict):
               + '\n通用接待 Skill：\n' + common['instructions']
               + '\n\n' + SYSTEM_PROMPT + '\n\n' + CONTACT_CONTINUITY_INSTRUCTION + '\n\n' + INSTRUCTION
               + '\n\n' + CONTACT_DETAILS_INSTRUCTION)
+    if interaction_followup.task(context):
+        prompt += '\n本輪事件的專用任務（不是普通每日洗單）：\n' + interaction_followup.task(context)['instruction']
     current = {key: value for key, value in context.items()
                if key not in ('skills', 'website_facts', 'website_version', 'available_materials', 'messages')}
     from app.reception_v3.reference_introduction import SEASONAL_INSTRUCTION
