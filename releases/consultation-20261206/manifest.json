@@ -47,8 +47,9 @@
     },
     {
       "path": "backend/app/reception_v3/worker.py",
-      "baseline_sha256": "73a73ae9af3358a7f6a819326314f9f867d0a28d827a69979817ecb01de94ebc",
-      "candidate_sha256": "eb6ead4c5e720e5dfbd025c70a197f11ea5ca451e4e9096899a0088d1832fda4"
+      "baseline_sha256": "d8f8827b24ee12841c31ad87f96ed55c7658ab88188a1f754b9cfa9bc7d3741e",
+      "candidate_sha256": "eb6ead4c5e720e5dfbd025c70a197f11ea5ca451e4e9096899a0088d1832fda4",
+      "baseline_note": "Exact live byte hash; Git baseline text has normalized line endings."
     },
     {
       "path": "backend/app/reception_v3/skills/tibet-reception/SKILL.md",
@@ -57,8 +58,9 @@
     },
     {
       "path": "data/knowledge/china2go/service-knowledge/service-knowledge.json",
-      "baseline_sha256": "ea16a3bb16dddab71824a196824a72379035d84fc5a8f3c52b6d370c8185d062",
-      "candidate_sha256": "4505d7a02b61f142b2e5ff35d95d499356ddf10bac7d50d9a043bfa3ce2416c4"
+      "baseline_sha256": "e38365c616efe19db7d41f91650cdfe47b58bdb98572f23624e534ecc75ea877",
+      "candidate_sha256": "4505d7a02b61f142b2e5ff35d95d499356ddf10bac7d50d9a043bfa3ce2416c4",
+      "baseline_note": "Exact live byte hash; Git baseline text has normalized line endings."
     }
   ]
 }

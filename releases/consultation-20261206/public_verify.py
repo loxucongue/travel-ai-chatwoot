@@ -30,6 +30,9 @@ try:
  with httpx.Client(base_url='https://api.luoxuecong.asia/v1',timeout=25) as c:
   login=c.post('/auth/login',json={'email':email,'password':password});assert login.status_code==200,login.status_code
   csrf=login.json()['csrf_token'];r=c.get('/automation/route-products');assert r.status_code==200,r.status_code
+  assert c.get('/auth/me').status_code==200
+  refresh=c.get('/auth/csrf');assert refresh.status_code==200 and refresh.json().get('csrf_token')
+  csrf=refresh.json()['csrf_token']
   catalog=r.json();items=catalog['items'] if isinstance(catalog,dict) else catalog
   (e/('catalog-'+mode+'.json')).write_text(json.dumps(items,ensure_ascii=False))
   cfg=c.get('/automation/reception-config');assert cfg.status_code==200;config=cfg.json()['config'];enabled=config['routing']['enabled_route_variants']
