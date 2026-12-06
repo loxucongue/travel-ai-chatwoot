@@ -6,8 +6,8 @@ os.chdir('/opt/china2go-ai/backend');sys.path[:0]=[str(Path(os.environ['EVIDENCE
 os.environ.update(APP_PROFILE='evaluation',OUTBOUND_MODE='disabled',CHATWOOT_WRITE_ENABLED='false',LIVE_SOP_ENABLED='false',DATABASE_URL='sqlite://',RELAY_BASE_URL='',RELAY_API_TOKEN='')
 OUT=Path(os.environ['EVIDENCE_OUT']);OUT.mkdir(exist_ok=True,parents=True)
 candidate='--candidate' in sys.argv
+import app
 if candidate:
- import app
  app.__path__.insert(0,str(HERE/'payload/backend/app'))
  import app.reception_v3 as package
  package.__path__.insert(0,str(HERE/'payload/backend/app/reception_v3'))
@@ -29,5 +29,6 @@ class Report:
   if report.when=='call' or report.failed:self.results.append({'id':report.nodeid,'outcome':report.outcome,'phase':report.when,'error':str(report.longrepr) if report.failed else ''})
 r=Report()
 names=['test_reception_v3_skills.py','test_reception_v3.py','test_route_understanding_20261031.py','test_contextual_pause_20261026.py','test_v3_delivery_conflicts.py','test_v3_intake_followup.py','test_visual_reception_20261106.py','test_auto_advisor_followup_20261017.py','test_context_budget_20261126.py']
-code=pytest.main(['-q',*[str(OLD/'tests'/name) for name in names],'--disable-warnings'],plugins=[r])
+code=pytest.main(['-q','-o','pythonpath=',*[str(OLD/'tests'/name) for name in names],'--disable-warnings'],plugins=[r])
 (OUT/('regression-candidate.json' if candidate else 'regression-baseline.json')).write_text(json.dumps({'exit':int(code),'tests':r.results},ensure_ascii=False),encoding='utf-8')
+sys.exit(int(code))

@@ -1,0 +1,64 @@
+{
+  "files": [
+    {
+      "path": "backend/app/db.py",
+      "baseline_sha256": "52070227fc5c22b9186c8623434bef3cf7fea79e16b40c71d39508f40c9e5781",
+      "candidate_sha256": "d47d7fc404d57b2cfdd8b967a617d625cba1cc197fd8fa4f29e5ebb683933d96"
+    },
+    {
+      "path": "backend/app/engagement_rules.py",
+      "baseline_sha256": "852056f523a60ee73d9bbe63f1f5871ed4f834f837d8077401b3e69fdde8290c",
+      "candidate_sha256": "63baeed5892d98f762b03c18bceb5b08b6cbf977bfc247519ef10837d32e4465"
+    },
+    {
+      "path": "backend/app/reception_v3/contact_details.py",
+      "baseline_sha256": "ed6a3670001b8682905256a733e85a6dca6d65664f00613b2bc994744045dc4c",
+      "candidate_sha256": "c0c48bef29210c5d740193adbe2798fb0293ede7be36b90e5ef3ede68094a336"
+    },
+    {
+      "path": "backend/app/reception_v3/interaction_followup.py",
+      "baseline_sha256": null,
+      "candidate_sha256": "3b8100e6c233da049c92891a09ba1bbbf991387a21f967b50c081191e4bc272d"
+    },
+    {
+      "path": "backend/app/reception_v3/live.py",
+      "baseline_sha256": "98b74938159ed72363786256210e69d35763d33d5071a4af451359198e3a8a0d",
+      "candidate_sha256": "b400651f42f4ce7a584f2d6bf2180f86b5e02ae163638cfb3eca79c461ad3312"
+    },
+    {
+      "path": "backend/app/reception_v3/prompt.py",
+      "baseline_sha256": "6fa5a3a2cc3dc5defcda31eaf3c82046f78fdbbde902730193e9d9324247078a",
+      "candidate_sha256": "24e103ec5ac28c0863ba9f1fc4834e8a7afe6c2e99c87c80b3aaf33acba672a5"
+    },
+    {
+      "path": "backend/app/reception_v3/runtime.py",
+      "baseline_sha256": "f416d1231f545c381ff77f4caec379f4705d1925d2a63bea79237d893073bb35",
+      "candidate_sha256": "4db28833e1be14c6ad0797e353be0ecccc3d17fc4a0913635ac1e536bebfef3a"
+    },
+    {
+      "path": "backend/app/reception_v3/service.py",
+      "baseline_sha256": "4278b34f659c4c38cedcc3a1bb36c801652edfdf1e12dfed19bc75da369b32e5",
+      "candidate_sha256": "3914368812efb275215b0a9b361b6dde217f28b984dd2150d4db107f6fbc7ef2"
+    },
+    {
+      "path": "backend/app/reception_v3/skills.py",
+      "baseline_sha256": "c75737a5693a60a8f7c7bf58b95e0880a2129d0dbd4246368551d55d7e86c273",
+      "candidate_sha256": "3774988d69d1f05ce2e4a502e71f031e5a087f95f460c92d664e552715c8f3af"
+    },
+    {
+      "path": "backend/app/reception_v3/worker.py",
+      "baseline_sha256": "73a73ae9af3358a7f6a819326314f9f867d0a28d827a69979817ecb01de94ebc",
+      "candidate_sha256": "eb6ead4c5e720e5dfbd025c70a197f11ea5ca451e4e9096899a0088d1832fda4"
+    },
+    {
+      "path": "backend/app/reception_v3/skills/tibet-reception/SKILL.md",
+      "baseline_sha256": "58a5ab44178d5c0c4b5bc2868182d2d26986f8e0aff3359b773065584624da9d",
+      "candidate_sha256": "86d9363a6729759f34e5405d67f1ac7431faabe090d22cd0b5914f8614775903"
+    },
+    {
+      "path": "data/knowledge/china2go/service-knowledge/service-knowledge.json",
+      "baseline_sha256": "ea16a3bb16dddab71824a196824a72379035d84fc5a8f3c52b6d370c8185d062",
+      "candidate_sha256": "4505d7a02b61f142b2e5ff35d95d499356ddf10bac7d50d9a043bfa3ce2416c4"
+    }
+  ]
+}
