@@ -11,6 +11,7 @@ import app.reception_v3 as pkg
 pkg.__path__.insert(0,str(HERE/'payload/backend/app/reception_v3'))
 from app.reception_v3 import service,interaction_followup as interaction,runtime
 from app.engagement_rules import eligible
+from app.reception_v3.worker import clock_due
 
 class ServiceTests(unittest.TestCase):
     def setUp(self):
@@ -46,5 +47,17 @@ class ServiceTests(unittest.TestCase):
         self.assertTrue(eligible(m,None));self.assertTrue(eligible(m,{'at':self.now,'message_id':2}))
         self.assertFalse(eligible(m,None,True));m.content='Get Started';self.assertFalse(eligible(m,None))
         m.content='問題';m.private=True;self.assertFalse(eligible(m,None));m.private=False;m.content_attributes={'external_echo':True};self.assertFalse(eligible(m,None))
+    def test_idle_scheduler_writes_only_when_due(self):
+        self.delivered();self.assertFalse(clock_due(self.row,'2026-12-06T10:14:59+08:00'))
+        self.assertTrue(clock_due(self.row,'2026-12-06T10:15:00+08:00'))
+    def test_ordinary_due_still_dispatched(self):
+        self.delivered();v=service.state(self.row);v.pop('interaction_pending');service.save(self.row,v)
+        self.assertFalse(clock_due(self.row,'2026-12-06T10:15:00+08:00'))
+        self.assertTrue(clock_due(self.row,'2026-12-07T20:00:00+08:00'))
+    def test_pending_customer_dispatched_immediately(self):
+        self.delivered();v=service.state(self.row);v['pending_event']='customer_message';service.save(self.row,v)
+        self.assertTrue(clock_due(self.row,self.now))
+    def test_next_simulation_step_uses_fifteen_minute_clock(self):
+        self.delivered();service.advance_next(self.row);self.assertEqual(service.state(self.row)['pending_event'],'interaction_due')
 
 if __name__=='__main__':unittest.main()

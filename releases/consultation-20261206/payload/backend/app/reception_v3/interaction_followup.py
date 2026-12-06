@@ -75,7 +75,7 @@ def task(context):
         '這是回答後沉默15分鐘的一次輕互動，不佔每日洗單額度。客戶沒有新發言。'
         '已問未答、已邀請聯絡或說考慮/討論/晚點聊，仍可選另一個容易回答、與旅遊需求相關的小問題；'
         '例如首次到西藏或同行出發地，但已知或問過的不要重問，不因語言推定身份。'
-        '只用一條簡短text問句，不重播介紹、不報價、不索取聯絡方式、不發圖片或引用話術。'
+        '只用一條100字以內的簡短text問句，不重播介紹、不報價、不索取聯絡方式、不發圖片或引用話術。'
         '已有未答問題或說要討論，不是必須wait的原因；優先選一個不同的容易回答的小問題。'
         '明確拒聯、約定聯絡時間、醫療待評估或確實沒有合適新問題時wait。'
         '不改客戶資料、選線或下一次時間；本輪後沒有客戶新回覆就不再發15分鐘互動。'}
@@ -96,7 +96,7 @@ def validation_error(decision, context):
     messages = decision.get('messages', [])
     if (decision.get('action') not in ('reply', 'wait') or len(messages)>1
             or decision.get('start_introduction') or decision.get('reference_introduction_route')
-            or any(m.get('script_id') or m.get('quote_options') or m.get('asset_keys')
+            or any(len(m.get('text', '')) > 100 or m.get('script_id') or m.get('quote_options') or m.get('asset_keys')
                    or m.get('purpose') == 'contact_invitation' for m in messages)):
-        return '輕互動僅允許reply的一條text或wait，不能發送報價、圖片、聯絡邀請或啟動介紹。'
+        return '輕互動僅允許reply的一條100字以內text或wait；只留一個容易回答的新問題，不發介紹、報價、圖片或聯絡邀請。'
     return None

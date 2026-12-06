@@ -41,8 +41,16 @@ class InteractionTests(unittest.TestCase):
     def test_plan_contract(self):
         ctx={'event':'interaction_due'}
         self.assertIsNone(i.validation_error({'action':'wait','messages':[]},ctx))
-        for part in ({'asset_keys':['x']},{'script_id':'price'},{'purpose':'contact_invitation'}):
+        for part in ({'asset_keys':['x']},{'script_id':'price'},{'purpose':'contact_invitation'},{'text':'x'*101}):
             self.assertTrue(i.validation_error({'action':'reply','messages':[part]},ctx))
+    def test_delivery_rechecks_round_owner_and_revision(self):
+        part={'interaction_touch':True,'interaction_revision':'1','interaction_round':'c1'}
+        policy={'enabled':True,'revision':'1','inbox_ids':[123]}
+        self.assertTrue(i.delivery_allowed(part,{}, {},self.messages,policy,123))
+        self.assertFalse(i.delivery_allowed(part,{}, {},self.messages,policy,999))
+        self.assertFalse(i.delivery_allowed(part,{'handoff':True}, {},self.messages,policy,123))
+        self.assertFalse(i.delivery_allowed(part,{}, {},self.messages,{**policy,'revision':'2'},123))
+        self.assertFalse(i.delivery_allowed(part,{}, {},self.messages+[{'id':'new','direction':'incoming'}],policy,123))
     def test_cancel_preserves_quota_and_other_schedule(self):
         self.v.update(silence_step=3,next_check_at='tomorrow');self.arm();i.cancel(self.v);self.assertEqual(self.v['silence_step'],3);self.assertEqual(self.v['next_check_at'],'tomorrow')
 

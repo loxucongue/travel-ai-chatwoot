@@ -976,7 +976,9 @@ def advance_next(row):
     value = state(row)
     if value.get('pending_event') or any(m.get('status') == 'draft' for m in row.messages):
         raise ValueError('journey_busy')
-    target = value.get('intake_deadline') or value.get('next_check_at')
+    targets = [t for t in (value.get('intake_deadline'), value.get('next_check_at'),
+               (value.get('interaction_pending') or {}).get('due_at')) if t]
+    target = min(targets, key=date) if targets else None
     if not target:
         raise ValueError('journey_next_touch_missing')
     row.virtual_now = target

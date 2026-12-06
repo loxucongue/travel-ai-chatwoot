@@ -44,6 +44,8 @@ cases=[
  ('beijing','北京五天有什麼安排？',None),
  ('yunnan','雲南這條是幾天的？',None),
 ]
+if os.environ.get('EFFECT_CASES'):
+    cases=[c for c in cases if c[0] in os.environ['EFFECT_CASES'].split(',')]
 report={'cases':[],'customer_messages_sent':0}
 for index,(name,text,previous) in enumerate(cases):
     ctx=copy.deepcopy(base);ctx['event']='interaction_due' if previous else 'customer_message'
@@ -65,6 +67,8 @@ for index,(name,text,previous) in enumerate(cases):
         run=SimpleNamespace(id=-900-index,input_snapshot=ctx,trace={'logs':logs})
         service.apply_decision(db,row,run,ctx['skills'],decision)
         drafts=[m for m in row.messages if m.get('status')=='draft']
+        for draft in drafts:
+            service.complete_delivery(row,draft['id'],'simulated_delivered')
         report['cases'].append({'name':name,'decision':decision,'texts':[m.get('content') for m in drafts],'drafts':drafts,'state':service.state(row),'logs':logs,'digest':digest})
         db.rollback()
     except Exception as exc:
