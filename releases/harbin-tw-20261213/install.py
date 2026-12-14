@@ -2,7 +2,7 @@
 import os,sys,json,hashlib,socket,subprocess,sqlite3,fcntl,shutil
 from pathlib import Path
 ROOT=Path('/opt/china2go-ai');HERE=Path(__file__).resolve().parent;R='harbin_tw_9d'
-BACK=ROOT/'backups/harbin-tw-20261214b';PKG=ROOT/f'backend/data/route-packages/{R}/route-package.json';SKILL=ROOT/'backend/app/reception_v3/skills/harbin-tw-9d/SKILL.md'
+BACK=ROOT/'backups/harbin-tw-20261214c';PKG=ROOT/f'backend/data/route-packages/{R}/route-package.json';SKILL=ROOT/'backend/app/reception_v3/skills/harbin-tw-9d/SKILL.md'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def query(sql,args=()):
  with sqlite3.connect('file:'+str(ROOT/'backend/data/app.db')+'?mode=ro',uri=True) as d:
@@ -43,10 +43,25 @@ with (ROOT/'deploy.lock').open('a') as lock:
    d.execute('update app_settings set value=? where key=?',(json.dumps(c,ensure_ascii=False),'route_reception_config'))
    d.execute('update material_assets set available=0 where asset_key like ?', (R+'_%',))
   print(json.dumps({'rollback':'disabled only new route/assets; all customer data retained','commit':commit}));sys.exit()
- assert mode in ['preflight','apply']
+ assert mode in ['preflight','apply','prepare']
+ assert not subprocess.check_output(['git','-C',str(HERE),'diff','--name-only','719f7638ce677dc9de4c217726aca9ad990ae294','HEAD','--','payload','media','route-package.json','asset-manifest.json','SKILL.md','harbin_policy.py'])
+ if mode=='prepare':
+  import grp,stat
+  gid=grp.getgrnam('china2go').gr_gid
+  paths={PKG:sha(HERE/'route-package.json'),SKILL:sha(HERE/'SKILL.md')}
+  for a in active:paths[ROOT/'backend/data/uploads/harbin-tw-20261214'/(a['sha256']+'.jpg')]=a['sha256']
+  assert all(p.resolve()==p and p.is_file() and p.stat().st_uid==0 and p.stat().st_nlink==1 and sha(p)==h for p,h in paths.items())
+  dirs={p.parent for p in paths}
+  assert all(d.stat().st_uid==0 and set(d.iterdir())<=set(paths) for d in dirs)
+  for p in [*paths,*dirs]:
+   os.chown(p,-1,gid)
+   p.chmod(0o750 if p in dirs else 0o640)
+ if mode in ('prepare','preflight','apply'):
+  subprocess.run(['runuser','-u','china2go','--',sys.executable,'-B',str(HERE/'check_access.py')],check=True)
+ if mode=='prepare':sys.exit()
  if mode=='apply':
   accepted=json.loads((ROOT/'backups/harbin-runtime-20261214b/result.json').read_text())
-  assert accepted['status']=='switched' and accepted['commit']==commit
+  assert accepted['status']=='switched' and accepted['commit']=='719f7638ce677dc9de4c217726aca9ad990ae294'
   assert sha(ROOT/'backend/app/reception_v3/harbin_policy.py')==sha(HERE/'harbin_policy.py')
   assert 'PASS: registry' in (ROOT/'releases'/'hb-c2113415-model.log').read_text()
  assert sha(PKG)==sha(HERE/'route-package.json') and sha(SKILL)==sha(HERE/'SKILL.md')
