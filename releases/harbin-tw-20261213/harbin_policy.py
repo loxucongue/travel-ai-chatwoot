@@ -20,7 +20,8 @@ def review(decision, row, event):
         return decision
     route = decision.get("route_variant") or row.controls.get("route_variant")
     messages = decision.get("messages", [])
-    if route != ROUTE and not any(m.get("route") == ROUTE for m in messages):
+    if route != ROUTE and not any(m.get("route") == ROUTE or
+        (not route and re.search("哈爾濱|哈尔滨|雪鄉|雪乡",m.get("text") or "")) for m in messages):
         return decision
     profile = {**(row.memory or {}), **(decision.get("profile") or {})}
     closed = (
@@ -35,6 +36,9 @@ def review(decision, row, event):
         )
     )
     reason = ""
+    count = profile.get("party_size")
+    if route == ROUTE and type(count) is int and (count == 1 or count >= 15) and not decision.get("opt_out"):
+        reason = "哈爾濱特殊人數，請顧問確認包車及成行條件"
     for m in messages:
         text = unicodedata.normalize("NFKC", m.get("text") or "")
         if (

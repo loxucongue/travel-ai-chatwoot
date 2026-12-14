@@ -380,6 +380,10 @@ for inbox in [150774, 150781, 128859, 128853, 142196, 152413, 152400, 151638, -9
     assert (R in scoped["routes"]) == (inbox in [128853,142196,152413,152400,151638])
     if inbox==150774:
         assert scoped["routes"]==base["routes"]
+for n in [1,15,22]:
+    r=fresh()
+    apply(r,profile={"party_size":n},start_introduction=True)
+    assert r.controls["human"] and not r.messages
 if remote:
     for route, question in [
         ("","我想看哈尔滨雪乡9日的行程"),
@@ -396,6 +400,12 @@ if remote:
         dec,logs,_=runtime.run_agent(copy.deepcopy(ctx))
         run=SimpleNamespace(id=-98,input_snapshot=ctx,trace={"logs":logs})
         service.apply_decision(db,r,run,bundle,dec)
+        if "15人" in question:
+            assert r.controls.get("human"), dec.get("profile")
+        if "西藏" in question:
+            assert r.controls["route_variant"]!=R
+        if "9日的" in question:
+            assert any(m.get("asset_key")==R+"_hb_67" for m in r.messages)
         print(json.dumps([question,dec["route_variant"],service.state(r).get("handoff_reason"),[m.get("asset_key") or m.get("content") for m in r.messages[1:]]],ensure_ascii=False),flush=True)
 db.commit()
 db.close()
