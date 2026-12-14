@@ -5,7 +5,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'consultation-20261206'))
 ROOT = Path('/opt/china2go-ai')
-BACK = ROOT / 'backups/harbin-runtime-20261214'
+BACK = ROOT / 'backups/harbin-runtime-20261214b'
 spec = importlib.util.spec_from_file_location('handoff_release', HERE.parent / 'context-budget-20261126/publish.py')
 base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
@@ -53,7 +53,10 @@ def main():
             recover(); return
         validate_sources()
         if mode=='apply':
-            assert 'PASS: registry' in (ROOT/'releases'/('hb-'+commit[:8]+'-model.log')).read_text()
+            assert 'PASS: registry' in (ROOT/'releases/hb-c2113415-model.log').read_text()
+            assert base.cmd('git','-C',str(HERE),'rev-parse','HEAD^')=='c2113415a2ac9961fb8a8667840f41c7a4dd655b'
+            assert not base.cmd('git','-C',str(HERE),'diff','--name-only','HEAD^','HEAD','--','SKILL.md','media','route-package.json','asset-manifest.json','harbin_policy.py','payload/backend/app/reception_v3')
+            assert base.cmd(str(ROOT/'venv/bin/python'),'-B',str(HERE/'test_registry.py')).endswith('registry passed')
             assert json.loads((ROOT/'releases/harbin-public-evidence-20261214/public-auth-before.json').read_text())['status']=='passed'
         assert shutil.disk_usage(ROOT).free > 3*1024**3
         assert int(next(x.split()[1] for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))) > 1024*1024

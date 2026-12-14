@@ -2,7 +2,7 @@
 import os,sys,json,hashlib,socket,subprocess,sqlite3,fcntl,shutil
 from pathlib import Path
 ROOT=Path('/opt/china2go-ai');HERE=Path(__file__).resolve().parent;R='harbin_tw_9d'
-BACK=ROOT/'backups/harbin-tw-20261214';PKG=ROOT/f'backend/data/route-packages/{R}/route-package.json';SKILL=ROOT/'backend/app/reception_v3/skills/harbin-tw-9d/SKILL.md'
+BACK=ROOT/'backups/harbin-tw-20261214b';PKG=ROOT/f'backend/data/route-packages/{R}/route-package.json';SKILL=ROOT/'backend/app/reception_v3/skills/harbin-tw-9d/SKILL.md'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def query(sql,args=()):
  with sqlite3.connect('file:'+str(ROOT/'backend/data/app.db')+'?mode=ro',uri=True) as d:
@@ -45,12 +45,14 @@ with (ROOT/'deploy.lock').open('a') as lock:
   print(json.dumps({'rollback':'disabled only new route/assets; all customer data retained','commit':commit}));sys.exit()
  assert mode in ['preflight','apply']
  if mode=='apply':
-  accepted=json.loads((ROOT/'backups/harbin-runtime-20261214/result.json').read_text())
+  accepted=json.loads((ROOT/'backups/harbin-runtime-20261214b/result.json').read_text())
   assert accepted['status']=='switched' and accepted['commit']==commit
   assert sha(ROOT/'backend/app/reception_v3/harbin_policy.py')==sha(HERE/'harbin_policy.py')
-  assert 'PASS: registry' in (ROOT/'releases'/('hb-'+commit[:8]+'-model.log')).read_text()
- assert not PKG.exists() and not SKILL.exists() and R not in rp.load_route_packages(),'route already present'
- assert not query('select id from material_assets where asset_key like ?', (R+'_%',))
+  assert 'PASS: registry' in (ROOT/'releases'/'hb-c2113415-model.log').read_text()
+ assert sha(PKG)==sha(HERE/'route-package.json') and sha(SKILL)==sha(HERE/'SKILL.md')
+ assert R in rp.load_route_packages()
+ staged=query("select asset_key,available from material_assets where asset_key glob 'harbin_tw_9d_*'")
+ assert {a['asset_key'] for a in staged}=={a['asset_key'] for a in active} and not any(a['available'] for a in staged)
  before=inventory();raw=next(s['value'] for s in before['settings'] if s['key']=='route_reception_config');config=json.loads(raw)
  assert hashlib.sha256(raw.encode()).hexdigest()=='7bb0e1eb75bbdd589101a32bd6f2c3fd4d417ddaf94474a06dd29159f8b151f0'
  assert config['lead_capture']['post_quote_invitation_minutes']==5
@@ -66,15 +68,14 @@ with (ROOT/'deploy.lock').open('a') as lock:
  committed=False
  try:
   # Disabled until the single DB transaction exposes all material rows plus routing.
-  atomic(SKILL,(HERE/'SKILL.md').read_bytes());atomic(PKG,(HERE/'route-package.json').read_bytes());rp.reload_route_packages()
+  rp.reload_route_packages()
   with Session(create_engine('sqlite:///'+str(ROOT/'backend/data/app.db'))) as db:
    db.execute(text('BEGIN IMMEDIATE'))
    current=db.execute(text('select value from app_settings where key=:key'),{'key':'route_reception_config'}).scalar_one();assert current==raw,'configuration changed'
    assert before['processes']==inventory()['processes'],'running services changed'
    version=db.scalar(select(KnowledgeVersion).where(KnowledgeVersion.tenant_id==1,KnowledgeVersion.version_key==candidate['knowledge_version']))
    user=db.scalar(select(User).where(User.role=='super_admin',User.active==True).order_by(User.id));assert version and user
-   files={a['asset_key']:(HERE/'media'/(a['sha256']+'.jpg')).read_bytes() for a in active}
-   install_materials(db,active,files,ROOT/'backend/data/uploads/harbin-tw-20261214',1,user.id,version.id)
+   assert db.execute(text("update material_assets set available=1 where asset_key glob 'harbin_tw_9d_*' and available=0")).rowcount==61
    db.execute(text('update app_settings set value=:value where key=:key'),{'value':json.dumps(changed,ensure_ascii=False),'key':'route_reception_config'})
    db.flush();bundle=compile_skills(db)
    assert set(bundle['routes'])==set(old_bundle['routes'])|{R}
@@ -88,7 +89,7 @@ with (ROOT/'deploy.lock').open('a') as lock:
   assert before['processes']==after['processes'] and before['nginx']==after['nginx'] and before['ingress']==after['ingress']
   assert before['schema']==after['schema']
   assert all(after['files'].get(p)==h for p,h in before['files'].items()),'protected file changed'
-  after_assets={a['id']:a for a in after['assets']};assert all(after_assets.get(a['id'])==a for a in before['assets'])
+  after_assets={a['id']:a for a in after['assets']};assert all(after_assets.get(a['id'])==({**a,'available':1} if a['asset_key'].startswith(R+'_') else a) for a in before['assets'])
   after_settings={s['key']:s['value'] for s in after['settings']}
   assert all(after_settings[s['key']]==s['value'] for s in before['settings'] if s['key']!='route_reception_config')
   assert json.loads(after_settings['route_reception_config'])==changed
@@ -99,7 +100,5 @@ with (ROOT/'deploy.lock').open('a') as lock:
    with sqlite3.connect(ROOT/'backend/data/app.db') as d:
     current=json.loads(d.execute('select value from app_settings where key=?',('route_reception_config',)).fetchone()[0]);current['routing']['enabled_route_variants']=[k for k in current['routing']['enabled_route_variants'] if k!=R]
     d.execute('update app_settings set value=? where key=?',(json.dumps(current,ensure_ascii=False),'route_reception_config'));d.execute('update material_assets set available=0 where asset_key like ?', (R+'_%',))
-  else:
-   if PKG.exists():PKG.unlink()
-   if SKILL.exists():SKILL.unlink()
+
   raise

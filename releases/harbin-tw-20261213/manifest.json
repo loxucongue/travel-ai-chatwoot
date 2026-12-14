@@ -2,13 +2,18 @@
   "files": [
     {
       "path": "backend/app/reception_v3/harbin_policy.py",
-      "baseline_sha256": null,
+      "baseline_sha256": "e352b4618a021de1bd950a86613687fbaf7342cbd1b682e3b3eee867e3075f2c",
       "candidate_sha256": "e352b4618a021de1bd950a86613687fbaf7342cbd1b682e3b3eee867e3075f2c"
     },
     {
       "path": "backend/app/reception_v3/service.py",
-      "baseline_sha256": "3914368812efb275215b0a9b361b6dde217f28b984dd2150d4db107f6fbc7ef2",
+      "baseline_sha256": "3d3124ae5c4eaa0dfdf0d80e20be84681d5c5c349bbbea3513581264c3ede80c",
       "candidate_sha256": "3d3124ae5c4eaa0dfdf0d80e20be84681d5c5c349bbbea3513581264c3ede80c"
+    },
+    {
+      "path": "backend/app/reception_config.py",
+      "baseline_sha256": "f939db0967b5c4444c60fab7ec74dab6e1193d913eb13b74ae263759de8ed861",
+      "candidate_sha256": "c451dbeabb25212ae5200fcda1f66d8ffe98887280d77212d4cd7c203d3ad880"
     }
   ]
 }
