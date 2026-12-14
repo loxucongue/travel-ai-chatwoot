@@ -2,7 +2,7 @@
 import os,sys,json,hashlib,socket,subprocess,sqlite3,fcntl,shutil
 from pathlib import Path
 ROOT=Path('/opt/china2go-ai');HERE=Path(__file__).resolve().parent;R='harbin_tw_9d'
-BACK=ROOT/'backups/harbin-tw-20261214c';PKG=ROOT/f'backend/data/route-packages/{R}/route-package.json';SKILL=ROOT/'backend/app/reception_v3/skills/harbin-tw-9d/SKILL.md'
+BACK=ROOT/'backups/harbin-tw-20261214d';PKG=ROOT/f'backend/data/route-packages/{R}/route-package.json';SKILL=ROOT/'backend/app/reception_v3/skills/harbin-tw-9d/SKILL.md'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def query(sql,args=()):
  with sqlite3.connect('file:'+str(ROOT/'backend/data/app.db')+'?mode=ro',uri=True) as d:

@@ -40,7 +40,12 @@ try:
   if mode=='after':
    assert 'harbin_tw_9d' in enabled and len(enabled)==10
    old=json.loads((e/'catalog-before.json').read_text());bykey={x['route_variant']:x for x in items}
-   assert all(bykey[x['route_variant']]==x for x in old),'existing public catalog changed'
+   previous={x['route_variant']:x for x in old}
+   assert len(previous)==len(bykey)==10 and set(previous)==set(bykey)==set(enabled)
+   target='harbin_tw_9d'
+   assert all(bykey[k]==x for k,x in previous.items() if k!=target),'existing public catalog changed'
+   assert {k for k in previous[target] if previous[target][k]!=bykey[target].get(k)}=={'assets','readiness'}
+   assert not previous[target]['readiness']['ai_reply_ready'] and bykey[target]['readiness']['sop_ready']
    route_previews=[]
    for product in items:
     asset=next((a for a in product.get('assets',[]) if a.get('available') and a.get('preview_url')),None)
