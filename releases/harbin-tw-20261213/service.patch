@@ -1,0 +1,49 @@
+--- a/backend/app/reception_v3/service.py
++++ b/backend/app/reception_v3/service.py
+@@ -406,7 +406,7 @@
+                 continue
+             resolved = resolve_materials(db, [key], asset_route, tenant_id)
+             for item in resolved:
+-                if deduplicate and (key in seen_keys or item.get('media_hash') in seen_hashes
++                if (deduplicate or asset_route == 'harbin_tw_9d') and (key in seen_keys or item.get('media_hash') in seen_hashes
+                                     or item.get('media_id') in seen_ids):
+                     continue
+                 media.append(item)
+@@ -509,6 +509,8 @@
+         sequence = spec.get('switch_introduction_sequence') if switching else None
+         for key in sequence or spec['introduction_sequence']:
+             group = seasonal_group(spec['groups'][key], row.memory or {})
++            if route == 'harbin_tw_9d' and group['text'] in seen_texts:
++                group = {**group, 'text': ''}
+             intro_offset = len(parts)
+             add(group['text'], group['assets'], group.get('delivery_mode', 'assets_then_text'),
+                 deduplicate=switching or bool(itinerary_keys.intersection(group['assets'])),configured=True)
+@@ -580,6 +582,19 @@
+ 
+ 
+ def apply_decision(db, row, run, bundle, decision):
++    from app.reception_v3.harbin_policy import review, source_review
++    if "harbin_tw_9d" in bundle["routes"]:
++        decision = source_review(db, row, run.input_snapshot.get("event"), decision)
++    decision = review(decision, row, run.input_snapshot.get('event'))
++    if decision is None:
++        value = state(row)
++        interaction_followup.cancel(value)
++        value.pop('route_checkpoint', None)
++        value.update(pending_event=None, next_check_at=None, next_check_minutes=None,
++                     last_reason='harbin_followup_suppressed')
++        save(row, value)
++        row.due_at = None
++        return
+     from app.reception_v3 import company_inquiry
+     company_kind = company_inquiry.classify(run.input_snapshot)
+     if (not company_kind and run.input_snapshot.get('event') == 'customer_message'
+@@ -1037,1 +1052,2 @@
+-        bundle = personalize_quotes(db, row, compile_skills(db))
++        from app.reception_v3.harbin_policy import scope
++        bundle = personalize_quotes(db, row, scope(db, row, compile_skills(db)))
+@@ -1181,1 +1197,4 @@
+                    'available_materials': candidate_materials(db, tenant_for_session(db, row))}
++        if 'harbin_tw_9d' not in bundle['routes']:
++            context['available_materials'] = [m for m in context['available_materials']
++                if 'harbin_tw_9d' not in m.get('routes', [])]

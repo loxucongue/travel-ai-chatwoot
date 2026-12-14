@@ -1,0 +1,843 @@
+{
+  "schema_version": 1,
+  "package_version": "2026-12-13.harbin-tw-v1",
+  "knowledge_version": "china2go-peach-two-products-20260829-v1",
+  "route_variant": "harbin_tw_9d",
+  "branch": "harbin_tw_9d",
+  "name": "哈爾濱・雪鄉・長白山・吉林9日",
+  "selection_title": "哈爾濱雪鄉長白山吉林9日",
+  "selection_aliases": [
+    "東北",
+    "东北",
+    "哈爾濱",
+    "哈尔滨",
+    "哈爾濱9日",
+    "哈尔冰",
+    "哈爾冰",
+    "冰城",
+    "雪鄉",
+    "雪乡",
+    "長白山",
+    "长白山",
+    "延吉",
+    "吉林",
+    "長春",
+    "长春",
+    "牡丹江",
+    "鏡泊湖",
+    "镜泊湖",
+    "二道白河",
+    "松花湖",
+    "冰雪大世界",
+    "Harbin",
+    "Xuexiang",
+    "Changbai",
+    "Changbaishan",
+    "Yanji",
+    "Jilin",
+    "Changchun",
+    "Mudanjiang",
+    "Jingpo",
+    "Northeast China",
+    "Snow Town"
+  ],
+  "match_keywords": [
+    "東北",
+    "东北",
+    "哈爾濱",
+    "哈尔滨",
+    "哈爾濱9日",
+    "哈尔冰",
+    "哈爾冰",
+    "冰城",
+    "雪鄉",
+    "雪乡",
+    "長白山",
+    "长白山",
+    "延吉",
+    "吉林",
+    "長春",
+    "长春",
+    "牡丹江",
+    "鏡泊湖",
+    "镜泊湖",
+    "二道白河",
+    "松花湖",
+    "冰雪大世界",
+    "Harbin",
+    "Xuexiang",
+    "Changbai",
+    "Changbaishan",
+    "Yanji",
+    "Jilin",
+    "Changchun",
+    "Mudanjiang",
+    "Jingpo",
+    "Northeast China",
+    "Snow Town"
+  ],
+  "routing_guidance": "依自由對話辨識東北旅行含繁簡、拼錯、空格、英文地名及轉述。滑雪、看雪、天池、同名或否定不足以切線。明確J旅或Just Travel粉絲來源含同問東北，保留來源與方向，直接handoff，不承諾同團、暗號或優惠。否定、僅人名不算。全英文或要求外語服務交人工確認。",
+  "default_entry_message": "想了解哈爾濱9日",
+  "required_slots": [
+    "party_size",
+    "departure_window"
+  ],
+  "initial_delivery_interval_seconds": 3,
+  "opening_text_in_introduction": true,
+  "intake": {
+    "enabled": false,
+    "field": "party_size",
+    "question": "這次預計幾位同行呢？",
+    "options": [
+      "尚未確定"
+    ],
+    "wait_seconds": 30
+  },
+  "ai_guidance": "只依本版9日資料，過往8日價格及權益不適用。行程活動視天氣及景區營運，不能保證。",
+  "source": {
+    "html_sha256": "73529f4de4a6f6700572d7283e7a0d56de7104aab9ddb8f041f9cb2ec5634a11",
+    "archive_sha256": "12fa81412d144e225584101de990a9d6e16e96cc8bdadb71d240b398640c02e9",
+    "text_sha256": "14fe4067d620b74ddb2e377c287eb0fa826d28abd9a75e9208962deb078cd005"
+  },
+  "knowledge_facts": [
+    {
+      "id": "harbin_tw_9d.intro",
+      "text": "這趟東北9日從哈爾濱玩到吉林，會逛冰雪大世界、住雪鄉農家小院，還會去長白山和松花湖滑雪。2位就能包一台車，由普通話司機兼嚮導帶你們玩，全程不進購物店～",
+      "source_ref": "TW1.0:L20-42,75-78"
+    },
+    {
+      "id": "harbin_tw_9d.day_1",
+      "text": "第1天，哈爾濱接機或接站，入住後自由活動，可以逛中央大街。",
+      "source_ref": "TW1.0:L88-92"
+    },
+    {
+      "id": "harbin_tw_9d.day_2",
+      "text": "第2天，紅專街早市、索菲亞大教堂、中央大街、冰雪大世界，依開園情況安排。",
+      "source_ref": "TW1.0:L92-97"
+    },
+    {
+      "id": "harbin_tw_9d.day_3",
+      "text": "第3天，到雪鄉坐馬拉爬犁、看雪蘑菇夜景，住有獨立衛浴的農家炕房。",
+      "source_ref": "TW1.0:L97-102"
+    },
+    {
+      "id": "harbin_tw_9d.day_4",
+      "text": "第4天，雪地摩托、雪地越野車、橫道河子，住牡丹江。",
+      "source_ref": "TW1.0:L102-107"
+    },
+    {
+      "id": "harbin_tw_9d.day_5",
+      "text": "第5天，鏡泊湖冰瀑與冬捕視天氣及開放情況而定，傍晚到延吉。",
+      "source_ref": "TW1.0:L107-112"
+    },
+    {
+      "id": "harbin_tw_9d.day_6",
+      "text": "第6天，海蘭台、餵馴鹿、冰封玫瑰、恩都裡，住二道白河溫泉酒店。",
+      "source_ref": "TW1.0:L112-117"
+    },
+    {
+      "id": "harbin_tw_9d.day_7",
+      "text": "第7天，長白山天池視天氣開放，另有長白瀑布、聚龍溫泉、地下森林、小孔冰釣2小時。",
+      "source_ref": "TW1.0:L117-122"
+    },
+    {
+      "id": "harbin_tw_9d.day_8",
+      "text": "第8天，雪地漂流、松花湖滑雪3小時，再到吉林。霧凇要看天氣。",
+      "source_ref": "TW1.0:L122-126"
+    },
+    {
+      "id": "harbin_tw_9d.day_9",
+      "text": "第9天，吉林霧凇長廊，能否看到霧凇要看天氣。長春或哈爾濱送機或送站，訂回程前先確認散團點。",
+      "source_ref": "TW1.0:L126-128"
+    },
+    {
+      "id": "harbin_tw_9d.vehicle_57",
+      "text": "2～3位參考5座SUV越野，需核實行李與可載人數，車型與司機不指定。",
+      "source_ref": "TW1.0:L191-193"
+    },
+    {
+      "id": "harbin_tw_9d.vehicle_58",
+      "text": "4～5位參考7座商務車，需核實行李與可載人數，車型與司機不指定。",
+      "source_ref": "TW1.0:L194-196"
+    },
+    {
+      "id": "harbin_tw_9d.vehicle_56",
+      "text": "6位參考9座車，需核實行李與可載人數，車型與司機不指定。",
+      "source_ref": "TW1.0:L197-199"
+    },
+    {
+      "id": "harbin_tw_9d.vehicle_55",
+      "text": "7～8位參考豪華大9座，需核實行李與可載人數，車型與司機不指定。",
+      "source_ref": "TW1.0:L200-202"
+    },
+    {
+      "id": "harbin_tw_9d.vehicle_54",
+      "text": "9～14位參考14座（1+1獨立座椅），需核實行李與可載人數，車型與司機不指定。",
+      "source_ref": "TW1.0:L203-205"
+    },
+    {
+      "id": "harbin_tw_9d.lodging",
+      "text": "市區四鑽酒店，例如哈爾濱伯爵公館或同級。雪鄉一家一間炕，有獨立衛浴。二道白河參考雲水瀾庭或同級，依實際安排。",
+      "source_ref": "TW1.0:L225-232,281-302"
+    },
+    {
+      "id": "harbin_tw_9d.cost",
+      "text": "含酒店早餐，午晚餐自理，報名時先告知飲食需求。含馬拉爬犁、雪地摩托、雪地越野車、滑雪的雪鞋雪板雪杖及雪圈；滑雪服、手套、雪鏡不含，教練、租借和小費先核實。",
+      "source_ref": "TW1.0:L230-271,413"
+    },
+    {
+      "id": "harbin_tw_9d.season",
+      "text": "2026年12月中下旬至2027年1/2、1/29至2/12旺季交顧問核房；1/3至1/28及2/13至2/28為平季。12月上旬園區可能未開，建議延後。3月至11月想賞雪可改冬季，想看風景交顧問另排，勿承諾雪況。",
+      "source_ref": "TW1.0:L147-182"
+    },
+    {
+      "id": "harbin_tw_9d.extra",
+      "text": "東北虎林園、太陽島雪博會、伏爾加莊園、霧凇島、查干湖、亞布力、漠河不在標準路線。麓角村冰掛未確認。若想加點請顧問核實。",
+      "source_ref": "TW1.0:L497-530"
+    },
+    {
+      "id": "harbin_tw_9d.service",
+      "text": "普通話司機兼嚮導，另有群組行程管家協助訂餐廳、安排旅拍。兒童和長輩依年齡與活動能力核對玩法。",
+      "source_ref": "TW1.0:L234-242,255-263"
+    }
+  ],
+  "content_groups": {
+    "intro": {
+      "approved_text": "這趟東北9日從哈爾濱玩到吉林，會逛冰雪大世界、住雪鄉農家小院，還會去長白山和松花湖滑雪。2位就能包一台車，由普通話司機兼嚮導帶你們玩，全程不進購物店～",
+      "evidence_refs": [
+        "harbin_tw_9d.intro"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_67"
+      ],
+      "initial_delivery": true,
+      "delivery_mode": "text_then_assets"
+    },
+    "day_1": {
+      "approved_text": "第1天，哈爾濱接機或接站，入住後自由活動，可以逛中央大街。",
+      "evidence_refs": [
+        "harbin_tw_9d.day_1"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_07",
+        "harbin_tw_9d_hb_50"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "day_2": {
+      "approved_text": "第2天，紅專街早市、索菲亞大教堂、中央大街、冰雪大世界，依開園情況安排。",
+      "evidence_refs": [
+        "harbin_tw_9d.day_2"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_01",
+        "harbin_tw_9d_hb_40",
+        "harbin_tw_9d_hb_41"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "day_3": {
+      "approved_text": "第3天，到雪鄉坐馬拉爬犁、看雪蘑菇夜景，住有獨立衛浴的農家炕房。",
+      "evidence_refs": [
+        "harbin_tw_9d.day_3"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_10",
+        "harbin_tw_9d_hb_12",
+        "harbin_tw_9d_hb_14"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "day_4": {
+      "approved_text": "第4天，雪地摩托、雪地越野車、橫道河子，住牡丹江。",
+      "evidence_refs": [
+        "harbin_tw_9d.day_4"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_16",
+        "harbin_tw_9d_hb_17",
+        "harbin_tw_9d_hb_42"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "day_5": {
+      "approved_text": "第5天，鏡泊湖冰瀑與冬捕視天氣及開放情況而定，傍晚到延吉。",
+      "evidence_refs": [
+        "harbin_tw_9d.day_5"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_21",
+        "harbin_tw_9d_hb_23",
+        "harbin_tw_9d_hb_52"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "day_6": {
+      "approved_text": "第6天，海蘭台、餵馴鹿、冰封玫瑰、恩都裡，住二道白河溫泉酒店。",
+      "evidence_refs": [
+        "harbin_tw_9d.day_6"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_27",
+        "harbin_tw_9d_hb_49",
+        "harbin_tw_9d_hb_28"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "day_7": {
+      "approved_text": "第7天，長白山天池視天氣開放，另有長白瀑布、聚龍溫泉、地下森林、小孔冰釣2小時。",
+      "evidence_refs": [
+        "harbin_tw_9d.day_7"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_29",
+        "harbin_tw_9d_hb_43",
+        "harbin_tw_9d_hb_46"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "day_8": {
+      "approved_text": "第8天，雪地漂流、松花湖滑雪3小時，再到吉林。霧凇要看天氣。",
+      "evidence_refs": [
+        "harbin_tw_9d.day_8"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_33",
+        "harbin_tw_9d_hb_34"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "day_9": {
+      "approved_text": "第9天，吉林霧凇長廊，能否看到霧凇要看天氣。長春或哈爾濱送機或送站，訂回程前先確認散團點。",
+      "evidence_refs": [
+        "harbin_tw_9d.day_9"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_35"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "vehicle_57": {
+      "approved_text": "2～3位參考5座SUV越野，需核實行李與可載人數，車型與司機不指定。",
+      "evidence_refs": [
+        "harbin_tw_9d.vehicle_57"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_57"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "vehicle_58": {
+      "approved_text": "4～5位參考7座商務車，需核實行李與可載人數，車型與司機不指定。",
+      "evidence_refs": [
+        "harbin_tw_9d.vehicle_58"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_58"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "vehicle_56": {
+      "approved_text": "6位參考9座車，需核實行李與可載人數，車型與司機不指定。",
+      "evidence_refs": [
+        "harbin_tw_9d.vehicle_56"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_56"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "vehicle_55": {
+      "approved_text": "7～8位參考豪華大9座，需核實行李與可載人數，車型與司機不指定。",
+      "evidence_refs": [
+        "harbin_tw_9d.vehicle_55"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_55"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "vehicle_54": {
+      "approved_text": "9～14位參考14座（1+1獨立座椅），需核實行李與可載人數，車型與司機不指定。",
+      "evidence_refs": [
+        "harbin_tw_9d.vehicle_54"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_54"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "lodging": {
+      "approved_text": "市區四鑽酒店，例如哈爾濱伯爵公館或同級。雪鄉一家一間炕，有獨立衛浴。二道白河參考雲水瀾庭或同級，依實際安排。",
+      "evidence_refs": [
+        "harbin_tw_9d.lodging"
+      ],
+      "asset_keys": [
+        "harbin_tw_9d_hb_39",
+        "harbin_tw_9d_hb_38"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets"
+    },
+    "cost": {
+      "approved_text": "含酒店早餐，午晚餐自理，報名時先告知飲食需求。含馬拉爬犁、雪地摩托、雪地越野車、滑雪的雪鞋雪板雪杖及雪圈；滑雪服、手套、雪鏡不含，教練、租借和小費先核實。",
+      "evidence_refs": [
+        "harbin_tw_9d.cost"
+      ],
+      "asset_keys": [],
+      "initial_delivery": false,
+      "delivery_mode": "text_only"
+    },
+    "season": {
+      "approved_text": "2026年12月中下旬至2027年1/2、1/29至2/12旺季交顧問核房；1/3至1/28及2/13至2/28為平季。12月上旬園區可能未開，建議延後。3月至11月想賞雪可改冬季，想看風景交顧問另排，勿承諾雪況。",
+      "evidence_refs": [
+        "harbin_tw_9d.season"
+      ],
+      "asset_keys": [],
+      "initial_delivery": false,
+      "delivery_mode": "text_only"
+    },
+    "extra": {
+      "approved_text": "東北虎林園、太陽島雪博會、伏爾加莊園、霧凇島、查干湖、亞布力、漠河不在標準路線。麓角村冰掛未確認。若想加點請顧問核實。",
+      "evidence_refs": [
+        "harbin_tw_9d.extra"
+      ],
+      "asset_keys": [],
+      "initial_delivery": false,
+      "delivery_mode": "text_only"
+    },
+    "service": {
+      "approved_text": "普通話司機兼嚮導，另有群組行程管家協助訂餐廳、安排旅拍。兒童和長輩依年齡與活動能力核對玩法。",
+      "evidence_refs": [
+        "harbin_tw_9d.service"
+      ],
+      "asset_keys": [],
+      "initial_delivery": false,
+      "delivery_mode": "text_only"
+    },
+    "follow_1": {
+      "approved_text": "您想哪個月去看冰雪大世界呢？",
+      "asset_keys": [
+        "harbin_tw_9d_hb_01"
+      ],
+      "delivery_mode": "text_then_assets",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "follow_2": {
+      "approved_text": "馬拉爬犁和雪地摩托都含在行程裡，您比較想試哪一個呢？",
+      "asset_keys": [],
+      "delivery_mode": "text_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "follow_3": {
+      "approved_text": "司機兼嚮導也能推薦當地美食，您想試試東北菜嗎？",
+      "asset_keys": [],
+      "delivery_mode": "text_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "follow_4": {
+      "approved_text": "雪鄉農家小院有獨立衛浴，您想體驗東北炕房嗎？",
+      "asset_keys": [
+        "harbin_tw_9d_hb_38"
+      ],
+      "delivery_mode": "text_then_assets",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "follow_5": {
+      "approved_text": "松花湖有適合初學者的緩坡，您之前滑過雪嗎？",
+      "asset_keys": [
+        "harbin_tw_9d_hb_34"
+      ],
+      "delivery_mode": "text_then_assets",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "follow_6": {
+      "approved_text": "您大概什麼時候比較能確定假期呢？",
+      "asset_keys": [],
+      "delivery_mode": "text_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_2": {
+      "approved_text": "冰雪大世界白天",
+      "asset_keys": [
+        "harbin_tw_9d_hb_02"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_3": {
+      "approved_text": "雪花摩天輪冰雕",
+      "asset_keys": [
+        "harbin_tw_9d_hb_03"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_4": {
+      "approved_text": "冰雪大世界黃昏",
+      "asset_keys": [
+        "harbin_tw_9d_hb_04"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_5": {
+      "approved_text": "哈爾濱雪人地標",
+      "asset_keys": [
+        "harbin_tw_9d_hb_05"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_6": {
+      "approved_text": "索菲亞大教堂",
+      "asset_keys": [
+        "harbin_tw_9d_hb_06"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_8": {
+      "approved_text": "哈爾濱歐式老建築",
+      "asset_keys": [
+        "harbin_tw_9d_hb_08"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_9": {
+      "approved_text": "雪鄉白天",
+      "asset_keys": [
+        "harbin_tw_9d_hb_09"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_11": {
+      "approved_text": "雪鄉紅燈籠",
+      "asset_keys": [
+        "harbin_tw_9d_hb_11"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_13": {
+      "approved_text": "馬拉爬犁乘客背影",
+      "asset_keys": [
+        "harbin_tw_9d_hb_13"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_15": {
+      "approved_text": "雪鄉蹦野迪人潮",
+      "asset_keys": [
+        "harbin_tw_9d_hb_15"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_18": {
+      "approved_text": "雪地摩托（雪原）",
+      "asset_keys": [
+        "harbin_tw_9d_hb_18"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_19": {
+      "approved_text": "雪地越野車",
+      "asset_keys": [
+        "harbin_tw_9d_hb_19"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_20": {
+      "approved_text": "橫道河子老火車",
+      "asset_keys": [
+        "harbin_tw_9d_hb_20"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_22": {
+      "approved_text": "冰瀑近景",
+      "asset_keys": [
+        "harbin_tw_9d_hb_22"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_24": {
+      "approved_text": "冬捕出網",
+      "asset_keys": [
+        "harbin_tw_9d_hb_24"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_25": {
+      "approved_text": "延吉網紅牆",
+      "asset_keys": [
+        "harbin_tw_9d_hb_25"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_26": {
+      "approved_text": "海蘭台朝鮮民俗區",
+      "asset_keys": [
+        "harbin_tw_9d_hb_26"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_30": {
+      "approved_text": "天池雪峰",
+      "asset_keys": [
+        "harbin_tw_9d_hb_30"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_31": {
+      "approved_text": "長白山雪景",
+      "asset_keys": [
+        "harbin_tw_9d_hb_31"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_32": {
+      "approved_text": "聚龍溫泉",
+      "asset_keys": [
+        "harbin_tw_9d_hb_32"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_37": {
+      "approved_text": "中央大街拱門夜景",
+      "asset_keys": [
+        "harbin_tw_9d_hb_37"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_45": {
+      "approved_text": "長白山雪地摩托",
+      "asset_keys": [
+        "harbin_tw_9d_hb_45"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_47": {
+      "approved_text": "雪圈",
+      "asset_keys": [
+        "harbin_tw_9d_hb_47"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_48": {
+      "approved_text": "小孔冰釣",
+      "asset_keys": [
+        "harbin_tw_9d_hb_48"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_51": {
+      "approved_text": "鐵鍋燉",
+      "asset_keys": [
+        "harbin_tw_9d_hb_51"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_53": {
+      "approved_text": "延吉烤肉",
+      "asset_keys": [
+        "harbin_tw_9d_hb_53"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_59": {
+      "approved_text": "雪鄉千人秧歌",
+      "asset_keys": [
+        "harbin_tw_9d_hb_59"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_60": {
+      "approved_text": "冬捕大魚",
+      "asset_keys": [
+        "harbin_tw_9d_hb_60"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_61": {
+      "approved_text": "馬迭爾冰棍",
+      "asset_keys": [
+        "harbin_tw_9d_hb_61"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    },
+    "image_64": {
+      "approved_text": "吉林霧凇（江邊）",
+      "asset_keys": [
+        "harbin_tw_9d_hb_64"
+      ],
+      "delivery_mode": "assets_only",
+      "initial_delivery": false,
+      "evidence_refs": [
+        "service.requirements"
+      ]
+    }
+  },
+  "content_sequence": [
+    "intro"
+  ],
+  "fixed_answers": [],
+  "followup_policy": {
+    "enabled": true,
+    "checkpoints": {
+      "daily_wait": 1440
+    },
+    "daily_sequence": [
+      "follow_1",
+      "follow_2",
+      "follow_3",
+      "follow_4",
+      "follow_5",
+      "follow_6"
+    ],
+    "allow_repeat_invitation": false,
+    "guidance": "只在原渠道允許且客人未回、未拒聯、未留資、未轉人工時評估。第1、2、3、5、7天按序選一個未談過的話題，之後最多收尾一次。客人回話即停止舊追蹤。"
+  }
+}

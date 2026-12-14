@@ -52,3 +52,5 @@ __pycache__/
 
 # Local storage inventories contain machine paths rather than project source
 /docs/development/storage-cleanup-candidates-*.csv
+
+/.offline/
