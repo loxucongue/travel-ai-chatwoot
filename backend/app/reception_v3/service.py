@@ -406,7 +406,8 @@ def parts_for(db, row, bundle, decision, *, followup=False):
     requested = next(iter(quote_routes)) if len(quote_routes) == 1 else content_route
     intro_key = overview_group(requested, bundle['routes'].get(requested, {}))
     permitted = (not followup and not decision.get('opt_out') and decision.get('action') == 'reply'
-                 and decision.get('route_choice') != 'recommend' and not decision.get('reference_introduction_route')
+                 and (decision.get('route_choice') != 'recommend' or requested == row.controls.get('route_variant'))
+                 and not decision.get('reference_introduction_route')
                  and all(m.get('include_itinerary', True) for m in decision['messages']))
     if (intro_key and permitted and len(quote_routes) <= 1
             and (quoted or decision['start_introduction'] or decision.get('route_choice') == 'selected')):
@@ -430,7 +431,7 @@ def parts_for(db, row, bundle, decision, *, followup=False):
         full_quote = bool(message.get('quote_options') or
                           (message.get('script_id') or '').startswith('price') and not message.get('text'))
         if (full_quote and not followup and message.get('include_itinerary', True)
-                and (len(quote_routes) > 1 or not overview_group(scoped_route, bundle['routes'].get(scoped_route, {})))):
+                and (len(quote_routes) > 1 or not permitted or not overview_group(scoped_route, bundle['routes'].get(scoped_route, {})))):
             maps = [m['key'] for m in previews.get(scoped_route, {}).get('assets', []) if not m['already_delivered']]
             if maps:
                 add('', maps[:1], deduplicate=True, route_hint=scoped_route)

@@ -26,7 +26,8 @@ def update(s):
     requested = next(iter(quote_routes)) if len(quote_routes) == 1 else content_route
     intro_key = overview_group(requested, bundle['routes'].get(requested, {}))
     permitted = (not followup and not decision.get('opt_out') and decision.get('action') == 'reply'
-                 and decision.get('route_choice') != 'recommend' and not decision.get('reference_introduction_route')
+                 and (decision.get('route_choice') != 'recommend' or requested == row.controls.get('route_variant'))
+                 and not decision.get('reference_introduction_route')
                  and all(m.get('include_itinerary', True) for m in decision['messages']))
     if (intro_key and permitted and len(quote_routes) <= 1
             and (quoted or decision['start_introduction'] or decision.get('route_choice') == 'selected')):
@@ -40,7 +41,7 @@ def update(s):
                 seen_texts.add(part['content'].strip())''')
     replace("        if full_quote and not followup and message.get('include_itinerary', True):",
             """        if (full_quote and not followup and message.get('include_itinerary', True)
-                and (len(quote_routes) > 1 or not overview_group(scoped_route, bundle['routes'].get(scoped_route, {})))):""")
+                and (len(quote_routes) > 1 or not permitted or not overview_group(scoped_route, bundle['routes'].get(scoped_route, {})))):""")
     replace("        for key in sequence or spec['introduction_sequence']:\n            group = seasonal_group(spec['groups'][key], row.memory or {})",
             """        for key in sequence or spec['introduction_sequence']:
             group = seasonal_group(spec['groups'][key], row.memory or {})
