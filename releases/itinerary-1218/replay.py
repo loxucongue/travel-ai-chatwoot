@@ -43,9 +43,19 @@ for n in (17798,17737):
     manual=deepcopy(d)
     manual['messages'][0]['asset_keys'].append('ali15_map')
     assert media(plan(r,b,manual)).count(198)==1
-    for field in ('opt_out','reference_introduction_route'):
-        if field=='opt_out':
-            assert 198 not in media(plan(r,b,{**d,field:True}))
+    assert 198 not in media(plan(r,b,{**d,'opt_out':True}))
+    rr=deepcopy(r)
+    rr.messages.append(dict(p[0],direction='outgoing',status='read'))
+    interrupted=plan(rr,b,manual)
+    assert media(interrupted)==[178,177] and interrupted[0]['content']==p[1]['content']
+    assert plan(r,b,{**d,'messages':[], 'action':'wait'})==[]
+    assert plan(r,b,{**d,'messages':[], 'action':'handoff'})==[]
+    only=deepcopy(d)
+    only['messages']=[m for m in only['messages'] if m['is_trip_quote']]
+    assert media(plan(r,b,only))==[198]
+    only['messages'][0]['include_itinerary']=False
+    assert not media(plan(r,b,only))
+    assert not media(plan(r,b,{**only,'route_choice':'unchanged','messages':[dict(only['messages'][0],is_trip_quote=False,include_itinerary=True,text='機票另計')]}))
 r,b,d=read(17797)
 assert d['start_introduction']
 assert s.begin_intake(r,s.state(r),b,ali,db=db)
@@ -73,6 +83,9 @@ for name,spec in b['routes'].items():
             assert not media(parts) and '仁龍巴' in parts[-1]['content']
         else:
             assert len(media(parts))==1 and parts[0]['asset_key'] in spec['groups']['itinerary_overview']['assets']
+        prev=deepcopy(r)
+        prev.messages.extend(drafts)
+        if name!=ali:assert media(s.first_look(db,prev,b,name))==media(parts)
         normal=Decision(route_variant=name,start_introduction=True).model_dump()
         actual=plan(r,b,normal)
         assert all(media(actual).count(i)==1 for i in media(parts))

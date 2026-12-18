@@ -33,6 +33,9 @@ def update(s):
             and (quoted or decision['start_introduction'] or decision.get('route_choice') == 'selected')):
         overview = first_look(db, row, bundle, requested, list(materials.values()))
         parts.extend(overview)
+        if quoted:
+            automatic_maps.update(a['key'] for a in previews.get(requested, {}).get('assets', [])
+                                  if a['already_delivered'])
         for part in overview:
             if part.get('asset_key'):
                 automatic_maps.add(part['asset_key'])
@@ -41,7 +44,7 @@ def update(s):
                 seen_texts.add(part['content'].strip())''')
     replace("        if full_quote and not followup and message.get('include_itinerary', True):",
             """        if (full_quote and not followup and message.get('include_itinerary', True)
-                and (len(quote_routes) > 1 or not permitted or not overview_group(scoped_route, bundle['routes'].get(scoped_route, {})))):""")
+                and (len(quote_routes) > 1 or not overview_group(scoped_route, bundle['routes'].get(scoped_route, {})))):""")
     replace("        for key in sequence or spec['introduction_sequence']:\n            group = seasonal_group(spec['groups'][key], row.memory or {})",
             """        for key in sequence or spec['introduction_sequence']:
             group = seasonal_group(spec['groups'][key], row.memory or {})

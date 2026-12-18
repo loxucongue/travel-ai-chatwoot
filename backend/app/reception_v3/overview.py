@@ -15,6 +15,7 @@ def first_look(db, row, bundle, route, materials=None):
     from app.reception_v3.material_rules import itinerary_previews
     from app.reception_v3.route_choice import rejects_current_route
     from app.reception_v3.seasonal_quotes import seasonal_group
+    from app.reception_v3.traveler_documents import scoped_text
 
     spec = bundle['routes'].get(route, {})
     key = overview_group(route, spec)
@@ -24,14 +25,22 @@ def first_look(db, row, bundle, route, materials=None):
     tenant = tenant_for_session(db, row)
     if not tenant:
         return []
-    text = group.get('text', '')
+    text = scoped_text(group.get('text', ''), row.memory or {})
     result = []
     if group.get('assets'):
         if materials is None:
             materials = candidate_materials(db, tenant)
         assets = itinerary_previews(bundle, materials, row.messages, row.memory).get(route, {}).get('assets', [])
         approved = {a['key']: a for a in assets if a['key'] in group['assets']}
-        if not approved or any(a['already_delivered'] for a in approved.values()):
+        if not approved:
+            return []
+        if any(a['already_delivered'] for a in approved.values()):
+            # An incoming message may cancel the caption between the two sends.
+            ours = [m for m in row.messages if m.get('overview_route') == route
+                    and m.get('direction') == 'outgoing'
+                    and m.get('status') in ('sent','submitted','delivered','read','simulated_delivered')]
+            if text and any(m.get('asset_key') in approved for m in ours) and not any(m.get('content') for m in ours):
+                return [{'content':text, 'content_type':'text', 'overview_route':route}]
             return []
         image = next(k for k in group['assets'] if k in approved)
         try:

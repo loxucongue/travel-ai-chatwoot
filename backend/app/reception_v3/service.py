@@ -413,6 +413,9 @@ def parts_for(db, row, bundle, decision, *, followup=False):
             and (quoted or decision['start_introduction'] or decision.get('route_choice') == 'selected')):
         overview = first_look(db, row, bundle, requested, list(materials.values()))
         parts.extend(overview)
+        if quoted:
+            automatic_maps.update(a['key'] for a in previews.get(requested, {}).get('assets', [])
+                                  if a['already_delivered'])
         for part in overview:
             if part.get('asset_key'):
                 automatic_maps.add(part['asset_key'])
@@ -431,7 +434,7 @@ def parts_for(db, row, bundle, decision, *, followup=False):
         full_quote = bool(message.get('quote_options') or
                           (message.get('script_id') or '').startswith('price') and not message.get('text'))
         if (full_quote and not followup and message.get('include_itinerary', True)
-                and (len(quote_routes) > 1 or not permitted or not overview_group(scoped_route, bundle['routes'].get(scoped_route, {})))):
+                and (len(quote_routes) > 1 or not overview_group(scoped_route, bundle['routes'].get(scoped_route, {})))):
             maps = [m['key'] for m in previews.get(scoped_route, {}).get('assets', []) if not m['already_delivered']]
             if maps:
                 add('', maps[:1], deduplicate=True, route_hint=scoped_route)
