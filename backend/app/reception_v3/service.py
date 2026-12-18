@@ -106,7 +106,10 @@ def opening_parts(db, row, bundle, *, text_only=False):
     return parts
 
 
-def begin_intake(row, value, bundle, route):
+from app.reception_v3.overview import first_look, overview_group, quote_for_preview
+
+
+def begin_intake(row, value, bundle, route, *, db=None):
     intake = {**bundle.get('intake', {}), **(bundle['routes'].get(route, {}).get('intake') or {})}
     field = intake.get('field', 'party_size')
     known = (row.memory.get('departure_window') or row.memory.get('departure_date_start')) if field == 'departure_window' else (row.memory.get('party_size') or row.memory.get('party_size_range'))
@@ -119,7 +122,8 @@ def begin_intake(row, value, bundle, route):
         return True
     value.update(intake_status='sending', intake_field=field, intake_wait_seconds=intake['wait_seconds'],
                  pending_event=None, intake_deadline=None)
-    append_plan(row, value, [{'content': intake['question'], 'content_type': 'input_select',
+    preview = first_look(db, row, bundle, route) if db is not None else []
+    append_plan(row, value, preview + [{'content': intake['question'], 'content_type': 'input_select',
         'content_attributes': {'items': [{'title': option, 'value': option} for option in intake['options']]}}],
         'intake', 1)
     return True
@@ -286,7 +290,7 @@ def add_message(db, row, content, client_key, content_type='text', attachments=N
             # Exact configured advertisement titles only; free text is understood by the Agent.
             from app.reception_v3.route_choice import advertisement_route
             route = advertisement_route(content, bundle['routes'])
-            begin_intake(row, value, bundle, route)
+            begin_intake(row, value, bundle, route, db=db)
         else:
             value['opening_started'] = True
             append_plan(row, value, opening_parts(db, row, bundle), 'opening', bundle['reply'].get('opening_interval_seconds', 2))
@@ -396,6 +400,24 @@ def parts_for(db, row, bundle, decision, *, followup=False):
     from app.reception_v3.material_rules import itinerary_previews
     previews = itinerary_previews(bundle, list(materials.values()), row.messages, row.memory)
     automatic_maps = set()
+    # Only a single unambiguous route may move ahead of vehicle / hotel details.
+    quoted = [m for m in decision['messages'] if quote_for_preview(m)]
+    quote_routes = {message_route(bundle, m, content_route) for m in quoted}
+    requested = next(iter(quote_routes)) if len(quote_routes) == 1 else content_route
+    intro_key = overview_group(requested, bundle['routes'].get(requested, {}))
+    permitted = (not followup and not decision.get('opt_out') and decision.get('action') == 'reply'
+                 and decision.get('route_choice') != 'recommend' and not decision.get('reference_introduction_route')
+                 and all(m.get('include_itinerary', True) for m in decision['messages']))
+    if (intro_key and permitted and len(quote_routes) <= 1
+            and (quoted or decision['start_introduction'] or decision.get('route_choice') == 'selected')):
+        overview = first_look(db, row, bundle, requested, list(materials.values()))
+        parts.extend(overview)
+        for part in overview:
+            if part.get('asset_key'):
+                automatic_maps.add(part['asset_key'])
+                seen_keys.add(part['asset_key'])
+            if part.get('content'):
+                seen_texts.add(part['content'].strip())
     for message in decision['messages']:
         scoped_route = message_route(bundle, message, content_route)
         available = scripts(bundle, scoped_route)
@@ -407,7 +429,8 @@ def parts_for(db, row, bundle, decision, *, followup=False):
         # Presentation order follows a real catalog quote, never customer keywords.
         full_quote = bool(message.get('quote_options') or
                           (message.get('script_id') or '').startswith('price') and not message.get('text'))
-        if full_quote and not followup and message.get('include_itinerary', True):
+        if (full_quote and not followup and message.get('include_itinerary', True)
+                and (len(quote_routes) > 1 or not overview_group(scoped_route, bundle['routes'].get(scoped_route, {})))):
             maps = [m['key'] for m in previews.get(scoped_route, {}).get('assets', []) if not m['already_delivered']]
             if maps:
                 add('', maps[:1], deduplicate=True, route_hint=scoped_route)
@@ -447,6 +470,8 @@ def parts_for(db, row, bundle, decision, *, followup=False):
         sequence = spec.get('switch_introduction_sequence') if switching else None
         for key in sequence or spec['introduction_sequence']:
             group = seasonal_group(spec['groups'][key], row.memory or {})
+            if key == overview_group(route, spec) and group['text'].strip() in seen_texts:
+                group = {**group, 'text': ''}
             add(group['text'], group['assets'], group.get('delivery_mode', 'assets_then_text'),
                 deduplicate=switching or bool(itinerary_keys.intersection(group['assets'])))
     return route, parts
@@ -581,7 +606,7 @@ def apply_decision(db, row, run, bundle, decision):
             and not rejects_current_route(selected_route, row.memory)
             and (decision['start_introduction'] or (not decision['messages'] and decision['action'] == 'wait'
                  and run.input_snapshot.get('event') != 'silence_due'))):
-        if begin_intake(row, value, bundle, decision['route_variant'] or row.controls.get('route_variant', '')):
+        if begin_intake(row, value, bundle, selected_route, db=db):
             save(row, value)
             row.due_at = None
             return
