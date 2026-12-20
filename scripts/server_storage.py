@@ -17,10 +17,11 @@ import shutil
 import sqlite3
 import stat
 import tempfile
+import subprocess
 import time
 
 GIB = 1024 ** 3
-DAILY = re.compile(r"app-\d{8}-\d{6}(?:-\d{6}Z)?\.db(?:\.gz)?\Z")
+DAILY = re.compile(r"app-\d{8}-\d{6}(?:-\d{6}Z)?\.db(?:\.gz|\.zst)?\Z")
 RELEASE = re.compile(r"[A-Za-z0-9_-]*20\d{6}[A-Za-z0-9_-]*\Z")
 
 
@@ -309,7 +310,71 @@ def apply_compression(root, plan, reference_check=referenced_candidates, progres
             'saved_bytes': sum(x['saved_bytes'] for x in archived)}
 
 
-def backup(root, reserve_bytes=2 * GIB):
+def staging(root):
+    path = layout(root) / 'backups/.compact-stage'
+    path.mkdir(exist_ok=True, mode=0o700)
+    if path.is_symlink() or path.resolve() != path or not path.is_dir():
+        raise ValueError('unsafe_backup_stage')
+    return path
+
+
+def cleanup_stage(root):
+    """Under maintenance_lock only. Never match archives or legacy snapshots."""
+    removed = 0
+    for p in staging(root).iterdir():
+        if (re.fullmatch(r'\.app-[a-z0-9_]{8}\.partial(?:-wal|-journal|-shm|\.zst)?', p.name)
+                and stat.S_ISREG(p.lstat().st_mode) and p.stat().st_nlink == 1):
+            p.unlink()
+            removed += 1
+    return {'staged_files_removed': removed}
+
+
+def compact_archive(source, target, reserve):
+    temp = Path(str(source) + '.zst')
+    expected = hashlib.sha256()
+    size = source.stat().st_size
+    with source.open('rb') as reader, temp.open('xb') as output:
+        with subprocess.Popen(['zstd', '-q', '-3', '--long=26', '-T1', '-c'],
+                              stdin=subprocess.PIPE, stdout=output) as z:
+            try:
+                for block in iter(lambda:reader.read(1024**2), b''):
+                    if shutil.disk_usage(source.parent).free < reserve:
+                        raise RuntimeError('compression_disk_reserve_exhausted')
+                    expected.update(block)
+                    z.stdin.write(block)
+                z.stdin.close()
+                if z.wait():
+                    raise RuntimeError('compression_failed')
+            except BaseException:
+                z.kill()
+                raise
+        output.flush()
+        os.fsync(output.fileno())
+    actual = hashlib.sha256()
+    count = 0
+    with subprocess.Popen(['zstd', '-qdc', str(temp)], stdout=subprocess.PIPE) as verify:
+        for block in iter(lambda:verify.stdout.read(1024**2), b''):
+            actual.update(block)
+            count += len(block)
+        if verify.wait() or size != count or actual.digest() != expected.digest():
+            raise RuntimeError('archive_roundtrip_failed')
+    if shutil.disk_usage(source.parent).free < reserve:
+        raise RuntimeError('compression_disk_reserve_exhausted')
+    # Atomic publish without overwriting any previous verified archive.
+    os.link(temp, target)
+    temp.unlink()
+    if os.name == 'posix':
+        directory = os.open(target.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    return {'path':str(target), 'bytes':target.stat().st_size, 'source_bytes':size,
+            'sha256':expected.hexdigest(), 'integrity':'ok', 'roundtrip_verified':True}
+
+
+
+def backup(root, reserve_bytes=2 * GIB, *, compact=False):
     root = layout(root)
     source = root / 'backend/data/app.db'
     if source.is_symlink() or not source.is_file() or source.resolve() != source:
@@ -325,7 +390,12 @@ def backup(root, reserve_bytes=2 * GIB):
             raise RuntimeError(f'backup_disk_space_insufficient:required={required}:free={free}')
         name = 'app-' + datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%fZ') + '.db'
         target = root / 'backups' / name
-        fd, temporary = tempfile.mkstemp(prefix='.app-', suffix='.partial', dir=root / 'backups')
+        if compact:
+            target = Path(str(target)+'.zst')
+            work = staging(root)
+        else:
+            work = root / 'backups'
+        fd, temporary = tempfile.mkstemp(prefix='.app-', suffix='.partial', dir=work)
         os.close(fd)
         temporary = Path(temporary)
         try:
@@ -336,8 +406,14 @@ def backup(root, reserve_bytes=2 * GIB):
                 # A single snapshot avoids restarting small incremental copies
                 # indefinitely while the live worker updates the source WAL.
                 src.backup(dst, pages=-1, progress=capacity_guard)
+                if compact:
+                    print('consistent copy complete', flush=True)
+                    dst.execute('pragma cache_size=-98304')
                 if dst.execute('pragma integrity_check').fetchall() != [('ok',)]:
                     raise RuntimeError('backup_integrity_failed')
+            if compact:
+                print('integrity check passed', flush=True)
+                return compact_archive(temporary, target, reserve_bytes)
             with temporary.open('r+b') as saved:
                 os.fsync(saved.fileno())
             os.replace(temporary, target)
@@ -373,7 +449,7 @@ def maintenance_lock(root, timeout=120):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=('backup', 'retention', 'compress'))
+    parser.add_argument('operation', choices=('backup', 'retention', 'compress', 'compact-backup', 'cleanup-stage'))
     parser.add_argument('--root', type=Path, default=Path('/opt/china2go-ai'))
     parser.add_argument('--apply', action='store_true')
     parser.add_argument('--daily-days', type=int, default=14)
@@ -384,7 +460,15 @@ def main():
     args = parser.parse_args()
     root = layout(args.root)
     with maintenance_lock(root):
-        if args.operation == 'backup':
+        if args.operation == 'cleanup-stage':
+            result = cleanup_stage(root)
+        elif args.operation == 'compact-backup':
+            cleanup_stage(root)
+            try:
+                result = backup(root, int(args.reserve_gib * GIB), compact=True)
+            finally:
+                cleanup_stage(root)
+        elif args.operation == 'backup':
             result = backup(root, int(args.reserve_gib * GIB))
         elif args.operation == 'compress':
             result = compression_plan(root, min_age_days=args.min_age_days, keep=args.keep)

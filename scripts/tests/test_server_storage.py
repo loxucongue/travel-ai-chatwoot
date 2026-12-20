@@ -446,3 +446,59 @@ def test_failed_original_unlink_leaves_two_recoverable_copies(root, monkeypatch)
         compress(root)
     assert source.read_bytes() == original
     assert gzip.decompress(Path(str(source)+'.gz').read_bytes()) == original
+
+def test_compact_live_wal_and_roundtrip(root):
+    import subprocess
+    p = database(root)
+    db = sqlite3.connect(p)
+    try:
+        db.execute('pragma journal_mode=wal')
+        db.execute("insert into records(content) values ('committed')")
+        db.commit()
+        db.execute("insert into records(content) values ('uncommitted')")
+        result = storage.backup(root, reserve_bytes=0, compact=True)
+        path = Path(result['path'])
+        assert result['roundtrip_verified'] and storage.DAILY.fullmatch(path.name)
+        raw = subprocess.check_output(['zstd', '-qdc', str(path)])
+        assert hashlib.sha256(raw).hexdigest() == result['sha256']
+        copy = root/'check.db'
+        copy.write_bytes(raw)
+        with sqlite3.connect(copy) as c:
+            assert c.execute('pragma integrity_check').fetchall() == [('ok',)]
+            assert c.execute('select count(*) from records').fetchone()[0] == 2
+        c.close()
+    finally:
+        db.close()
+
+
+def test_timeout_stage_ignores_unrelated_files(root):
+    db = database(root)
+    path = storage.staging(root)
+    for ext in ['', '-wal', '-shm', '.zst', '-journal']:
+        (path/('.app-ab1cd_ef.partial'+ext)).touch()
+    unknown = path/'business.db'
+    unknown.touch()
+    outside = path.parent/'.app-ab1cd_ef.partial'
+    outside.touch()
+    assert storage.cleanup_stage(root)['staged_files_removed'] == 5
+    assert db.exists() and outside.exists() and unknown.exists()
+
+
+def test_compact_failure_no_publish(root, monkeypatch):
+    source = database(root)
+    original = source.read_bytes()
+    def bad(*a, **kw):
+        raise RuntimeError('compression_failed')
+    monkeypatch.setattr(storage.subprocess, 'Popen', bad)
+    with pytest.raises(RuntimeError, match='compression_failed'):
+        storage.backup(root, reserve_bytes=0, compact=True)
+    assert not list((root/'backups').glob('*.zst'))
+    assert source.read_bytes() == original
+
+
+def test_zstd_retention(root):
+    for day in range(1,6):
+        p = root/'backups'/f'app-2026100{day}-133422-123456Z.db.zst'
+        p.touch()
+        os.utime(p,(day,day))
+    assert len(storage.retention_plan(root)['candidates'])==2
