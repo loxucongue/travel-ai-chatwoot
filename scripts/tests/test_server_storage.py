@@ -502,3 +502,22 @@ def test_zstd_retention(root):
         p.touch()
         os.utime(p,(day,day))
     assert len(storage.retention_plan(root)['candidates'])==2
+
+
+def test_compact_cli_has_single_result_and_checks_clean_stage(root, monkeypatch, capsys):
+    from contextlib import nullcontext
+    import sys
+    database(root)
+    stage = storage.staging(root)
+    (stage / '.app-abcdef99.partial').write_bytes(b'aborted copy')
+    # The CLI's flock itself is covered by a separate Linux test.
+    if os.name != 'posix':
+        monkeypatch.setattr(storage, 'maintenance_lock', lambda path: nullcontext())
+    monkeypatch.setattr(sys, 'argv', [storage.__file__, 'compact-backup', '--root',
+                                      str(root), '--reserve-gib', '0'])
+    storage.main()
+    captured = capsys.readouterr()
+    summary = json.loads(captured.out)
+    assert summary['roundtrip_verified'] and summary['integrity'] == 'ok'
+    assert Path(summary['path']).is_file() and not list(stage.iterdir())
+    assert 'consistent copy complete' in captured.err
