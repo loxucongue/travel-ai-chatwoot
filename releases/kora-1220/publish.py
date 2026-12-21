@@ -49,7 +49,20 @@ def view(p):
 
 
 def ownership(p):
-    return any(str(p) in line.split() and 'live-reply.lock' in line and 'WRITE*' not in line for line in cmd('lslocks','-no','PID,MODE,PATH','--notruncate').splitlines())
+    # lslocks resolves paths by scanning a busy worker's open fds. Check the
+    # unique kernel holder by file identity instead, excluding blocked waiters.
+    lock = (backend/'data/live-reply.lock').stat()
+    device = f'{os.major(lock.st_dev):02x}:{os.minor(lock.st_dev):02x}:{lock.st_ino}'
+    for _ in range(4):
+        owners=[]
+        for row in Path('/proc/locks').read_text().splitlines():
+            fields=row.split()
+            if fields[1:4]==['FLOCK','ADVISORY','WRITE'] and fields[5]==device:
+                owners.append(int(fields[4]))
+        if owners:
+            return owners == [p]
+        time.sleep(.05)
+    return False
 
 
 def start_standby(digest,new):
@@ -135,7 +148,8 @@ def install(new):
 
 def switch(db,new,digest):
     old=pid(unit)
-    assert old and ownership(old) and not pid(temp)
+    assert old and ownership(old), 'expected live lock owner'
+    assert not pid(temp), 'standby already running'
     previous=view(old)
     standby,tmp=start_standby(digest,new)
     try:
