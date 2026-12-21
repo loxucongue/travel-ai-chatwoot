@@ -18,6 +18,7 @@ import sqlite3
 import stat
 import tempfile
 import subprocess
+import sys
 import time
 
 GIB = 1024 ** 3
@@ -407,12 +408,12 @@ def backup(root, reserve_bytes=2 * GIB, *, compact=False):
                 # indefinitely while the live worker updates the source WAL.
                 src.backup(dst, pages=-1, progress=capacity_guard)
                 if compact:
-                    print('consistent copy complete', flush=True)
+                    print('consistent copy complete', file=sys.stderr, flush=True)
                     dst.execute('pragma cache_size=-98304')
                 if dst.execute('pragma integrity_check').fetchall() != [('ok',)]:
                     raise RuntimeError('backup_integrity_failed')
             if compact:
-                print('integrity check passed', flush=True)
+                print('integrity check passed', file=sys.stderr, flush=True)
                 return compact_archive(temporary, target, reserve_bytes)
             with temporary.open('r+b') as saved:
                 os.fsync(saved.fileno())
