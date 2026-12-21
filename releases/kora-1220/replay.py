@@ -48,7 +48,8 @@ def replay(x, bad, valid, expected):
     # and a synthetic second answer. No calls to providers or channel clients.
     with patch.object(runtime,'interpret',return_value=(None,[],None)), patch.object(runtime,'_post_with_deadline',respond):
         result,logs,_=runtime.run_agent(deepcopy(x))
-    assert len(calls)==2 and expected in calls[0] and any(l['status']=='invalid_json' for l in logs)
+    assert len(calls)==2 and expected in calls[0]
+    assert any(l.get('status')=='invalid_json' for l in logs)
     assert [m['text'] for m in result['messages']]==[m['text'] for m in valid['messages']]
     return result
 
