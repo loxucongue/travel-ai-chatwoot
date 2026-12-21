@@ -151,3 +151,89 @@ def test_service_knowledge():
 def test_build():
     assert all(source(n) for n in BASE)
 
+
+sys.path.insert(0, str(HERE.parents[1] / 'backend'))
+from app.reception_v3.route_understanding import DecisionContractError
+from app.reception_v3 import route_followup
+
+
+def complete():
+    q = '此行幾位同行呢？'
+    return dict(event='introduction_completed',route_variant=ALI,profile={},state={'introduction_route':ALI},
+                buffered_questions=[],messages=[dict(content=q, content_type='input_select',id='card1',
+                direction='outgoing',status='read')], skills={'routes':{ALI:{
+                    'intake':{'field':'party_size','question':q}, 'large_party':{'enabled':True,'minimum':6},
+                    'followup_policy':{'enabled':True,'checkpoints':{'fitness_wait':5,'month_wait':1440,
+                    'fitness_read_check':30,'quote_wait':180,'contact_wait':720}}}}})
+
+
+def wrap(text='想靠近神山看看，還是想體驗朝聖呢？', key='month_wait'):
+    return dict(decision(text),followup_checkpoint=key)
+
+
+@pytest.mark.parametrize('count',[None,1,2,3,4,5])
+def test_ordinary_completion(count):
+    x=complete()
+    x['profile']['party_size']=count
+    before=deepcopy(x)
+    task=c.task(x)
+    assert '本輪是阿里普通拼團介紹收尾' in task['instruction']
+    assert task['asked']['party']=='card1'
+    assert x==before
+    for txt in ['導遊會全程陪走，這次想來朝聖還是看神山呢？','您喜歡爬山沿途的風景嗎？','您想看神山，打算幾月出發呢？']:
+        d=wrap(txt)
+        assert not c.validation_error(d,x)
+        assert route_followup.apply({},d,x['skills'],ALI,x['profile'])==1440
+    assert not c.validation_error({'action':'wait','messages':[]},x)
+
+
+@pytest.mark.parametrize('case',[
+    wrap('請問平常會爬山健走嗎？'), wrap('同行有沒有65歲以上的長輩？'),
+    wrap('您有運動習慣嗎？'),wrap('想先了解一下，這次預計幾位一起去呢？'),
+    wrap('您最想看哪座湖？','fitness_wait'),wrap('您最想看哪座湖？','fitness_read_check')])
+def test_old_survey_and_mismatched_timer(case):
+    with pytest.raises(DecisionContractError):
+        c.validation_error(case,complete())
+
+
+@pytest.mark.parametrize('change',[{'status':'draft'},{'status':'failed'},{'status':'cancelled'},
+    {'private':True},{'content':'要住幾晚？'},{'direction':'incoming'}])
+def test_selector_receipt(change):
+    x=complete()
+    x['messages'][0].update(change)
+    assert 'party' not in c.task(x)['asked']
+    assert not c.validation_error(wrap('這次預計幾位一起去呢？'),x)
+
+
+@pytest.mark.parametrize('change',[{'profile':{'party_size':6}},{'profile':{'party_size_min':8}},
+    {'profile':{'group_type':'private','party_size':4}},{'profile':{'guest_segment':'custom'}},
+    {'profile':{'fitness_review':'needed'}},{'profile':{'contact_value':'captured'}},
+    {'state':{'opt_out':True}},{'state':{'handoff':True}},{'state':{'post_quote_pending':{'id':3}}},
+    {'state':{'route_checkpoint':'quote_wait'}},{'state':{'lead_assist':True}},
+    {'state':{'introduction_route':OTHER}},{'state':{'appointment_pending':True}},
+    {'event':'customer_message'},{'event':'interaction_due'},{'event':'silence_due'},
+    {'route_variant':OTHER},{'buffered_questions':[{'content':'難度高嗎？'}]}])
+def test_no_override(change):
+    x=dict(complete(),**change)
+    assert not c.ali_intro(x)
+    assert '本輪是阿里普通拼團介紹收尾' not in c.task(x)['instruction']
+    assert not c.validation_error(wrap('平常有在健走嗎？','fitness_wait'),x)
+
+
+@pytest.mark.parametrize('flag',['stop_followup','notify_contact','opt_out'])
+def test_protect_contact_and_stop(flag):
+    d=wrap('請問幾位同行？')
+    d[flag]=True
+    assert not c.validation_error(d,complete())
+
+
+def test_preserve_followup_intervals_and_explicit_questions():
+    x=complete()
+    x['buffered_questions']=[dict(direction='incoming',content='徒步有多難？我適合去嗎？')]
+    for key,delay in [('fitness_wait',5),('fitness_read_check',30),('quote_wait',180),('contact_wait',720)]:
+        d=wrap('兩天約24公里，最高5,630米，您平時有健走習慣嗎？',key)
+        assert not c.validation_error(d,x)
+        assert route_followup.apply({},d,x['skills'],ALI,{})==delay
+        for flag in ('opt_out','lead_assist','handoff'):
+            assert route_followup.apply({flag:True},d,x['skills'],ALI,{}) is None
+

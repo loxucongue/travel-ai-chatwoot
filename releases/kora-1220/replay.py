@@ -85,6 +85,7 @@ r=SimpleNamespace(messages=x['messages'], controls={'v3':x['state'],'route_varia
 plan=service.parts_for(db,r,bundle,d)[1]
 assert sum(p['content']==caption for p in plan)==1
 assert not any('需要背夫或馬匹' in p['content'] for p in plan)
+exec(compile((HERE/'intro_replay.py').read_bytes(),'intro_replay.py','exec'))
 db.close()
 sys.argv=[str(HERE.parent/'itinerary-1218/replay.py'), SERVICE]
 runpy.run_path(sys.argv[0],run_name='__main__')

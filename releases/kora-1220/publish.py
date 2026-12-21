@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import datetime
 from contextlib import contextmanager
 import fcntl,os,sys,time,sqlite3,subprocess,json,socket,shutil,threading
-from build import BASE,build,HERE,SERVICE,PACKAGE
+from build import BASE,build,HERE,SERVICE,PACKAGE,OLD_ROOT,OLD,GUIDE
 sys.path.insert(0,str(HERE.parent/'context-budget-20261126'))
 import publish as base
 from publish import ROOT,cmd,pid,sha,atomic,ready,inventory
@@ -19,9 +19,19 @@ src=backend/'app/reception_v3'
 dbfile=backend/'data/app.db'
 python=str(ROOT/'venv/bin/python')
 itinerary=ROOT/'releases/itinerary-86ded308/releases/itinerary-1218/service.new'
-drop=Path('/etc/systemd/system/china2go-worker.service.d/96-kora.conf')
+drop=Path('/etc/systemd/system/china2go-worker.service.d/97-ali-stage.conf')
 paths=' '.join(f'{HERE}/{n}.new:{src}/{n}.py' for n in BASE)
-service_bind=f'BindReadOnlyPaths={itinerary}:{src}/service.py'
+paths += f' {HERE}/ali-stage.md:{src}/{GUIDE}'
+service_path=f'{itinerary}:{src}/service.py'
+old_paths=' '.join(f'{OLD_ROOT}/{n}.new:{src}/{n}.py' for n in BASE)
+def bindings(new):
+    return service_path+' '+(paths if new else old_paths)
+
+
+def check_bindings(new):
+    configured=prop(unit,'BindReadOnlyPaths').split()
+    assert sorted(x.removesuffix(':rbind') for x in configured)==sorted(bindings(new).split()), 'worker binding drift'
+
 
 
 def log(**fields):
@@ -45,7 +55,7 @@ def view(p):
     root=Path(f'/proc/{p}/root')/str(src).lstrip('/')
     assert sha(root/'service.py')==SERVICE
     assert sha(root/'runtime.py')==runtime
-    return {n:sha(root/(n+'.py')) for n in BASE}
+    return {**{n:sha(root/(n+'.py')) for n in BASE},'guide':sha(root/GUIDE)}
 
 
 def ownership(p):
@@ -69,7 +79,7 @@ def start_standby(digest,new):
     tmp=backend/'data'/(temp+'.json')
     cmd('systemd-run','--unit='+temp,'-p','User=china2go','-p','Group=china2go','-p','WorkingDirectory='+str(backend),
         '-p','KillSignal=SIGINT','-p','KillMode=mixed','-p','TimeoutStopSec=300','-p','SendSIGKILL=no',
-        '-p','SuccessExitStatus=SIGINT','-p','MemoryMax=1250M','-p',service_bind+(' '+paths if new else ''),
+        '-p','SuccessExitStatus=SIGINT','-p','MemoryMax=1250M','-p','BindReadOnlyPaths='+bindings(new),
         python,'-B',str(HERE/'standby.py'),'live','--ready',str(tmp))
     p=pid(temp)
     assert p>0
@@ -140,10 +150,11 @@ def heartbeat(db,start):
 
 
 def install(new):
-    if new:atomic(drop,('[Service]\nBindReadOnlyPaths='+paths+'\n').encode())
+    if new:atomic(drop,('[Service]\nBindReadOnlyPaths=\nBindReadOnlyPaths='+bindings(True)+'\n').encode())
     else:drop.unlink(missing_ok=True)
+    cmd('systemd-analyze','verify',unit+'.service')
     cmd('systemctl','daemon-reload')
-    assert str(itinerary) in prop(unit,'BindReadOnlyPaths')
+    check_bindings(new)
 
 
 def switch(db,new,digest):
@@ -181,6 +192,9 @@ def switch(db,new,digest):
             ready(backend/'data/china2go-worker-march.json',pid(unit),runtime)
             assert view(pid(unit))==previous
             stop(temp,standby)
+            ready(backend/'data/china2go-worker-march.json',pid(unit),runtime,True)
+            assert ownership(pid(unit)) and prop(unit,'ActiveState')=='active'
+            heartbeat(db,time.time())
         raise
 
 
@@ -200,24 +214,33 @@ def run(db):
     assert cmd('git','-C',str(HERE),'rev-parse','HEAD')==commit
     assert not cmd('git','-C',str(HERE),'status','--porcelain','--untracked-files=no')
     readiness()
-    assert not drop.exists() and pid(unit)==886494 and view(pid(unit))==BASE
+    check_bindings(False)
+    assert not drop.exists() and pid(unit)==916279 and view(pid(unit))==OLD
+    assert sha(src/GUIDE)==OLD['guide']
+    assert all(sha(OLD_ROOT/(n+'.new'))==OLD[n] for n in BASE)
     cmd('nginx','-t')
     before=inventory()
     assert '127.0.0.1:8080' in before['nginx'] and '127.0.0.1:8000' in before['tunnel']
     (back/'before.json').write_text(json.dumps(before))
+    active=Path(f'/proc/{pid(unit)}/root')/str(src).lstrip('/')
     for n in BASE:
-        shutil.copy2(src/(n+'.py'),back/(n+'.old'))
+        shutil.copy2(active/(n+'.py'),back/(n+'.old'))
+    shutil.copy2(active/GUIDE,back/'guide.old')
     build(src)
     digest={n:sha(HERE/(n+'.new')) for n in BASE}
+    digest['guide']=sha(HERE/'ali-stage.md')
+    assert digest['interaction_followup']==OLD['interaction_followup']
+    assert digest['guide']!=OLD['guide']
     proc=subprocess.run(['systemd-run','-q','--wait','--pipe','--collect','--uid=china2go','-p','WorkingDirectory='+str(backend),
-              '-p',service_bind+' '+paths,'-p','PrivateNetwork=yes','-p','RuntimeMaxSec=180','-p','MemoryMax=700M',
+              '-p','BindReadOnlyPaths='+bindings(True),'-p','PrivateNetwork=yes','-p','RuntimeMaxSec=180','-p','MemoryMax=700M',
               python,'-B',str(HERE/'replay.py')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=200)
     (back/'isolated-tests.log').write_bytes(proc.stdout)
     proc.check_returncode()
     log(replay='passed',digest=digest,commit=commit)
     check('before')
     readiness()
-    assert pid(unit)==886494 and view(pid(unit))==BASE and not drop.exists()
+    check_bindings(False)
+    assert pid(unit)==916279 and view(pid(unit))==OLD and not drop.exists()
     try:
         switch(db,True,digest)
         check('after')
@@ -226,16 +249,18 @@ def run(db):
         for k in ['nginx','tunnel','schema','assets','settings','files','api_pid']:assert before[k]==after[k],k
         for u in ('china2go-playground','china2go-api'):
             assert before['units'][u]==after['units'][u]
+            assert sha(Path(f'/proc/{pid(u)}/root')/str(src).lstrip('/')/GUIDE)==OLD['guide']
             assert all(sha(Path(f'/proc/{pid(u)}/root')/str(src).lstrip('/')/(n+'.py'))==BASE[n] for n in BASE)
         assert pid('china2go-playground')==869564 and pid('china2go-cloudflared')==829117
+        check_bindings(True)
         assert view(pid(unit))==digest and ownership(pid(unit)) and not pid(temp)
         log(status='passed',commit=commit,pid=pid(unit),digest=digest,heartbeat=live_beat(db),backlog=backlog(db))
     except Exception:
         if drop.exists() and pid(unit) and ownership(pid(unit)) and not pid(temp):
             log(rollback=True)
-            switch(db,False,BASE)
+            switch(db,False,OLD)
             check('after')
-            assert view(pid(unit))==BASE
+            assert view(pid(unit))==OLD
             log(status='rolled_back')
         raise
 
