@@ -1,0 +1,235 @@
+"""Pinned 1.0 worker-only overlays and sequential lock-based handoff."""
+from pathlib import Path
+from datetime import datetime
+from contextlib import contextmanager
+import fcntl,os,sys,time,sqlite3,subprocess,json,socket,shutil,threading
+from build import BASE,build,HERE,SERVICE,PACKAGE
+sys.path.insert(0,str(HERE.parent/'context-budget-20261126'))
+import publish as base
+from publish import ROOT,cmd,pid,sha,atomic,ready,inventory
+
+commit=sys.argv[1]
+unit='china2go-worker'
+temp=unit+'-kora-'+commit[:8]
+back=ROOT/'backups'/('kora-'+commit[:8])
+base.BACK=back
+runtime='4db28833e1be14c6ad0797e353be0ecccc3d17fc4a0913635ac1e536bebfef3a'
+backend=ROOT/'backend'
+src=backend/'app/reception_v3'
+dbfile=backend/'data/app.db'
+python=str(ROOT/'venv/bin/python')
+itinerary=ROOT/'releases/itinerary-86ded308/releases/itinerary-1218/service.new'
+drop=Path('/etc/systemd/system/china2go-worker.service.d/96-kora.conf')
+paths=' '.join(f'{HERE}/{n}.new:{src}/{n}.py' for n in BASE)
+service_bind=f'BindReadOnlyPaths={itinerary}:{src}/service.py'
+
+
+def log(**fields):
+    base.record(fields)
+    with (back/'events.jsonl').open('a') as f:print(json.dumps(dict(at=time.time(),**fields)),file=f)
+
+
+def prop(u,k):
+    return cmd('systemctl','show',u,'--value','-p',k)
+
+
+def check(mode):
+    script=HERE.parent/'itinerary-1218/public_verify.py'
+    subprocess.run([python,'-B',str(script),mode,str(back)],check=True,timeout=280,stdout=subprocess.DEVNULL)
+    result=json.loads((back/f'public-auth-{mode}.json').read_text())
+    assert result['status']=='passed' and result['temporary_identity_disabled']
+    log(public=mode,routes=result['route_count'])
+
+
+def view(p):
+    root=Path(f'/proc/{p}/root')/str(src).lstrip('/')
+    assert sha(root/'service.py')==SERVICE
+    assert sha(root/'runtime.py')==runtime
+    return {n:sha(root/(n+'.py')) for n in BASE}
+
+
+def ownership(p):
+    return any(str(p) in line.split() and 'live-reply.lock' in line and 'WRITE*' not in line for line in cmd('lslocks','-no','PID,MODE,PATH','--notruncate').splitlines())
+
+
+def start_standby(digest,new):
+    tmp=backend/'data'/(temp+'.json')
+    cmd('systemd-run','--unit='+temp,'-p','User=china2go','-p','Group=china2go','-p','WorkingDirectory='+str(backend),
+        '-p','KillSignal=SIGINT','-p','KillMode=mixed','-p','TimeoutStopSec=300','-p','SendSIGKILL=no',
+        '-p','SuccessExitStatus=SIGINT','-p','MemoryMax=1250M','-p',service_bind+(' '+paths if new else ''),
+        python,'-B',str(HERE/'standby.py'),'live','--ready',str(tmp))
+    p=pid(temp)
+    assert p>0
+    try:
+        ready(tmp,p,runtime)
+        assert view(p)==digest
+        return p,tmp
+    except Exception:
+        if pid(temp)==p and ownership(pid(unit)):stop(temp,p)
+        raise
+
+
+def stop(u,p):
+    cmd('systemctl','stop',u)
+    assert not Path(f'/proc/{p}').exists() and prop(u,'Result')=='success'
+
+
+def live_beat(db):
+    return db.execute("select last_seen_at from worker_heartbeats where worker_id='live-reply-worker'").fetchone()[0]
+
+
+def backlog(db):
+    return db.execute("select count(*) from webhook_events where status in ('pending','retry')").fetchone()[0]
+
+
+@contextmanager
+def monitor():
+    times=[]
+    done=threading.Event()
+    def sample():
+        with sqlite3.connect('file:'+str(dbfile)+'?mode=ro',uri=True,isolation_level=None) as db:
+            while not done.is_set():
+                times.append(datetime.fromisoformat(live_beat(db)).timestamp())
+                done.wait(.35)
+    t=threading.Thread(target=sample,daemon=True)
+    t.start()
+    try:
+        yield
+    finally:
+        done.set()
+        t.join(8)
+        assert not t.is_alive() and len(times)>1 and times[-1]>times[0]
+        gap=round(max(y-x for x,y in zip(times,times[1:])),3)
+        log(max_gap_seconds=gap,heartbeat_samples=len(times))
+        assert gap<60, 'heartbeat exceeded one minute'
+
+
+def drain(db,old,standby,old_digest,standby_digest):
+    def report():
+        return db.execute('select refreshed_at from bi_refresh where id=1').fetchone()[0]
+    marker=report()
+    log(waiting_for_report=True,old=old,standby=standby)
+    until=time.monotonic()+2400
+    while report()==marker:
+        if time.monotonic()>until:raise TimeoutError('BI did not reach drain point')
+        time.sleep(.1)
+    assert pid(unit)==old and pid(temp)==standby and ownership(old)
+    assert view(old)==old_digest and view(standby)==standby_digest
+    stop(unit,old)
+
+
+def heartbeat(db,start):
+    until=time.monotonic()+160
+    while time.monotonic()<until:
+        if db.execute("select count(*) from worker_heartbeats where worker_id in ('live-reply-worker','live-maintenance-worker') and unixepoch(last_seen_at)>?",(int(start),)).fetchone()[0]==2 and backlog(db)==0:return
+        time.sleep(1)
+    raise TimeoutError('worker heartbeat or queue')
+
+
+def install(new):
+    if new:atomic(drop,('[Service]\nBindReadOnlyPaths='+paths+'\n').encode())
+    else:drop.unlink(missing_ok=True)
+    cmd('systemctl','daemon-reload')
+    assert str(itinerary) in prop(unit,'BindReadOnlyPaths')
+
+
+def switch(db,new,digest):
+    old=pid(unit)
+    assert old and ownership(old) and not pid(temp)
+    previous=view(old)
+    standby,tmp=start_standby(digest,new)
+    try:
+        assert pid(unit)==old and ownership(old) and pid(temp)==standby
+        install(new)
+        with monitor():
+            drain(db,old,standby,previous,digest)
+            ready(tmp,standby,runtime,True)
+            assert ownership(standby)
+            log(standby_active=standby,old_result=prop(unit,'Result'))
+            cmd('systemctl','start',unit)
+            final=pid(unit)
+            record=backend/'data/china2go-worker-march.json'
+            ready(record,final,runtime)
+            assert view(final)==digest and pid(temp)==standby and ownership(standby)
+            stop(temp,standby)
+            ready(record,final,runtime,True)
+            assert ownership(final) and prop(unit,'ActiveState')=='active' and prop(unit,'Result')=='success'
+            log(active=final,standby_result=prop(temp,'Result'),digest=digest)
+            heartbeat(db,time.time())
+    except Exception:
+        if pid(unit)==old and ownership(old):
+            install(not new)
+            if pid(temp):stop(temp,standby)
+        elif pid(temp)==standby and ownership(standby):
+            if pid(unit):stop(unit,pid(unit))
+            install(not new)
+            cmd('systemctl','start',unit)
+            ready(backend/'data/china2go-worker-march.json',pid(unit),runtime)
+            assert view(pid(unit))==previous
+            stop(temp,standby)
+        raise
+
+
+def readiness():
+    assert socket.gethostname()=='iZt4n729nx7wezpcx0v6z1Z' and dbfile.stat().st_ino==784970
+    assert sha(backend/'app/live_reply_worker.py')=='618be8ceb4f6ac0368c54ace20b89cb01383ef8fc2a88dc8f2c5af25c8b0cac1'
+    assert sha(backend/'data/route-packages/tibet_ali_15d/route-package.json')==PACKAGE
+    assert sha(itinerary)==SERVICE and sha(src/'runtime.py')==runtime
+    assert sha(src/'service.py')=='3d3124ae5c4eaa0dfdf0d80e20be84681d5c5c349bbbea3513581264c3ede80c'
+    assert pid('china2go-api')==869563 and pid('china2go-playground')==869564 and pid('china2go-cloudflared')==829117
+    assert shutil.disk_usage(ROOT).free>5*1024**3
+    assert int(next(x.split()[1] for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:')))>1100000
+    assert not pid(temp) and ownership(pid(unit))
+
+
+def run(db):
+    assert cmd('git','-C',str(HERE),'rev-parse','HEAD')==commit
+    assert not cmd('git','-C',str(HERE),'status','--porcelain','--untracked-files=no')
+    readiness()
+    assert not drop.exists() and pid(unit)==886494 and view(pid(unit))==BASE
+    cmd('nginx','-t')
+    before=inventory()
+    assert '127.0.0.1:8080' in before['nginx'] and '127.0.0.1:8000' in before['tunnel']
+    (back/'before.json').write_text(json.dumps(before))
+    for n in BASE:
+        shutil.copy2(src/(n+'.py'),back/(n+'.old'))
+    build(src)
+    digest={n:sha(HERE/(n+'.new')) for n in BASE}
+    proc=subprocess.run(['systemd-run','-q','--wait','--pipe','--collect','--uid=china2go','-p','WorkingDirectory='+str(backend),
+              '-p',service_bind+' '+paths,'-p','PrivateNetwork=yes','-p','RuntimeMaxSec=180','-p','MemoryMax=700M',
+              python,'-B',str(HERE/'replay.py')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=200)
+    (back/'isolated-tests.log').write_bytes(proc.stdout)
+    proc.check_returncode()
+    log(replay='passed',digest=digest,commit=commit)
+    check('before')
+    readiness()
+    assert pid(unit)==886494 and view(pid(unit))==BASE and not drop.exists()
+    try:
+        switch(db,True,digest)
+        check('after')
+        after=inventory()
+        (back/'after.json').write_text(json.dumps(after))
+        for k in ['nginx','tunnel','schema','assets','settings','files','api_pid']:assert before[k]==after[k],k
+        for u in ('china2go-playground','china2go-api'):
+            assert before['units'][u]==after['units'][u]
+            assert all(sha(Path(f'/proc/{pid(u)}/root')/str(src).lstrip('/')/(n+'.py'))==BASE[n] for n in BASE)
+        assert pid('china2go-playground')==869564 and pid('china2go-cloudflared')==829117
+        assert view(pid(unit))==digest and ownership(pid(unit)) and not pid(temp)
+        log(status='passed',commit=commit,pid=pid(unit),digest=digest,heartbeat=live_beat(db),backlog=backlog(db))
+    except Exception:
+        if drop.exists() and pid(unit) and ownership(pid(unit)) and not pid(temp):
+            log(rollback=True)
+            switch(db,False,BASE)
+            check('after')
+            assert view(pid(unit))==BASE
+            log(status='rolled_back')
+        raise
+
+
+if __name__=='__main__':
+    os.umask(0o022)
+    with (ROOT/'deploy.lock').open('a') as lock,sqlite3.connect('file:'+str(dbfile)+'?mode=ro',uri=True,isolation_level=None) as db:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        back.mkdir(mode=0o700)
+        run(db)
+
