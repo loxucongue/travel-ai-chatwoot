@@ -1,0 +1,61 @@
+"""Read-only replay of the four P1 decisions. Never load a writable session."""
+from copy import deepcopy
+from types import SimpleNamespace
+
+from campaign import ALI, RULE, OLD_KEY, OLD_TEXT, CAPTIONS, PICTURES, _test_session
+
+
+def verify_old_daily(db, bundle, service, original):
+    from sqlalchemy import text
+    from app.reception_v3.material_rules import eligible_rules, rule_digest
+    from app.reception_v3.runtime import Decision
+    from app.reception_v3.route_understanding import DecisionContractError
+
+    binding = db.execute(text('select id from inbox_bindings where id=6 and tenant_id=1')).scalar_one()
+    current = next(r for r in bundle['material_rules'] if r['id'] == RULE)
+    result = {}
+    for rid in (18939, 18940, 19075, 19087):
+        x, d = original(rid)
+        decision = Decision.model_validate(d).model_dump()
+        messages = decision['messages']
+        assert x['event'] == 'silence_due' and x['route_variant'] == ALI, rid
+        assert not messages[0]['material_rule_id'] and messages[0]['asset_keys'] == [OLD_KEY], rid
+        assert messages[0]['text'].strip() == OLD_TEXT, rid
+        row = _test_session(binding)
+        row.virtual_now = x['now']
+        row.controls['v3'] = deepcopy(x['state'])
+        row.controls['simulation']['last_wall_at'] = row.virtual_now
+        row.memory = deepcopy(x.get('profile') or {})
+        row.messages = deepcopy(x['messages'])
+        run = SimpleNamespace(id=-rid, generation=row.generation, input_snapshot={**x, 'skills': bundle}, trace={})
+        # A second, foreign key in a historical decision must not be dropped
+        # silently or grant the raw-asset exception.
+        unsafe = deepcopy(decision)
+        unsafe['messages'][0]['asset_keys'].append('not_approved')
+        try:
+            service.parts_for(db, row, bundle, unsafe, followup=True)
+        except DecisionContractError:
+            pass
+        else:
+            raise AssertionError(f'foreign asset was accepted: {rid}')
+        service.apply_decision(db, row, run, bundle, decision)
+        batch = [m for m in row.messages if m.get('run_id') == -rid]
+        assert len(batch) == 5 and len({m['plan_id'] for m in batch}) == 1, rid
+        assert [m['content'] for m in batch[::2]] == CAPTIONS, rid
+        assert [m['asset_key'] for m in batch[1::2]] == PICTURES, rid
+        assert all(m['proactive'] and m['material_rule_id'] == RULE and not m.get('interaction_touch')
+                   and not m.get('contact_invitation') for m in batch), rid
+        for part in batch:
+            assert part['material_rule_digest'] == rule_digest(current), rid
+            assert RULE in {r['id'] for r in eligible_rules(bundle, [], ALI, [], 'silence_due', [], row.memory)}, rid
+            assert not service.skip_undecided_delivery(row, part, bundle['silence']), rid
+            service.complete_delivery(row, part['id'], 'simulated_delivered')
+        assert all(m['status'] == 'simulated_delivered' for m in row.messages if m.get('run_id') == -rid), rid
+        assert service.state(row)['route_checkpoint'] == 'daily', rid
+        assert RULE not in {r['id'] for r in eligible_rules(bundle, [], ALI, [], 'silence_due',
+                                                           row.messages, row.memory)}, rid
+        result[str(rid)] = {'from': x['state'].get('route_checkpoint'), 'input_items': len(messages),
+                            'output_parts': len(batch), 'themes': 1, 'proactive_runs': 1}
+    assert result['19075']['input_items'] >= 2
+    return {'historical': result, 'foreign_asset_rejected': True, 'no_repeat': True,
+            'mode': 'in_memory_replay'}
