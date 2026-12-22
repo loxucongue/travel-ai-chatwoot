@@ -5,23 +5,38 @@ from types import SimpleNamespace
 from campaign import ALI, RULE, OLD_KEY, OLD_TEXT, CAPTIONS, PICTURES, _test_session
 
 
-def verify_old_daily(db, bundle, service, original):
+def verify_old_daily(db, bundle, service, original, *, production_capture=False):
     from sqlalchemy import text
     from app.reception_v3.material_rules import eligible_rules, rule_digest
     from app.reception_v3.runtime import Decision
     from app.reception_v3.route_understanding import DecisionContractError
 
     binding = db.execute(text('select id from inbox_bindings where id=6 and tenant_id=1')).scalar_one()
+    def binding_for(rid):
+        if not production_capture:
+            return binding
+        return db.execute(text('select b.id from automation_runs r join automation_sessions s '
+            'on r.session_id=s.id join inbox_bindings b on b.id=s.inbox_binding_id '
+            'where b.tenant_id=1 and r.id=:rid'),{'rid':rid}).scalar_one()
     current = next(r for r in bundle['material_rules'] if r['id'] == RULE)
     result = {}
-    for rid in (18939, 18940, 19075, 19087):
+    ids = [18939, 18940, 19075, 19087]
+    if production_capture:
+        ids.append(19113)
+    for rid in ids:
         x, d = original(rid)
         decision = Decision.model_validate(d).model_dump()
         messages = decision['messages']
         assert x['event'] == 'silence_due' and x['route_variant'] == ALI, rid
-        assert not messages[0]['material_rule_id'] and messages[0]['asset_keys'] == [OLD_KEY], rid
-        assert messages[0]['text'].strip() == OLD_TEXT, rid
-        row = _test_session(binding)
+        if rid == 19113:
+            assert binding_for(rid) == 8 and x['state']['route_checkpoint']=='month_wait'
+            assert [m['script_id'] for m in messages]==[RULE,ALI+'_followup_read']
+            assert all(not m['material_rule_id'] and not m['asset_keys'] for m in messages)
+            assert messages[0]['text'].strip()==CAPTIONS[0]
+        else:
+            assert not messages[0]['material_rule_id'] and messages[0]['asset_keys'] == [OLD_KEY], rid
+            assert messages[0]['text'].strip() == OLD_TEXT, rid
+        row = _test_session(binding_for(rid))
         row.virtual_now = x['now']
         row.controls['v3'] = deepcopy(x['state'])
         row.controls['simulation']['last_wall_at'] = row.virtual_now
@@ -54,6 +69,8 @@ def verify_old_daily(db, bundle, service, original):
         assert all(m['proactive'] and m['material_rule_id'] == RULE and not m.get('interaction_touch')
                    and not m.get('contact_invitation') for m in batch), rid
         for part in batch:
+            if rid==19113:
+                assert not service.skip_revoked_contact(db, row, part)
             assert part['material_rule_digest'] == rule_digest(current), rid
             assert RULE in {r['id'] for r in eligible_rules(bundle, [], ALI, [], 'silence_due', [], row.memory)}, rid
             assert not service.skip_undecided_delivery(row, part, bundle['silence']), rid
@@ -67,7 +84,7 @@ def verify_old_daily(db, bundle, service, original):
     assert result['19075']['input_items'] >= 2
     x,d = original(18942)
     assert len(d['messages'])==7
-    row = _test_session(binding)
+    row = _test_session(binding_for(18942))
     row.virtual_now, row.controls['v3'] = x['now'], deepcopy(x['state'])
     row.messages, row.memory = deepcopy(x['messages']), deepcopy(x['profile'])
     assert any(m.get('material_rule_id')==RULE for m in row.messages)

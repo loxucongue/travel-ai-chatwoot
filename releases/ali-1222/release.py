@@ -1,4 +1,4 @@
-"""Pinned 1.0 worker-only overlays and sequential lock-based handoff."""
+"""Second 1.0 worker handoff. Preserve 46da08fc knowledge, assets and controls."""
 from pathlib import Path
 from datetime import datetime
 from contextlib import contextmanager
@@ -26,9 +26,11 @@ dbfile=backend/'data/app.db'
 python=str(ROOT/'venv/bin/python')
 itinerary=ROOT/'releases/itinerary-86ded308/releases/itinerary-1218'
 ali=ROOT/'releases/kora-e440809a/releases/kora-1220'
-drop=Path('/etc/systemd/system/china2go-worker.service.d/99-ali.conf')
+drop=Path('/etc/systemd/system/china2go-worker.service.d/99-zali.conf')
+prior=ROOT/'backups/ali-46da08fc'
+prior_code=ROOT/'releases/ali-46da08fc/releases/ali-1222'
 ctx=ROOT/'releases/context-2d552fa6/releases/context-1221'
-old_pid=932609
+old_pid=946158
 PACKAGE='bd7ce9d1678f55c9e494d3aec724d85533faa391b0fe9ff1a4a64680263b96b8'
 MOUNTS={
     'reception_v3/service.py':ctx/'service.new',
@@ -62,6 +64,10 @@ dropins={
 SHARED['notification_dispatch.py']='2a5878a86284b8dcb2db2f8a7a2e186b0f2ecbbd909fc7046c5a46f01741d7ef'
 OLD['notification_dispatch.py']='5167234dd4f06968747c193485cccc2835df036c52ba48e1f0041f935c52c44b'
 assert set(CHANGES)==set(OLD)-{'notification_dispatch.py','reception_v3/interaction_followup.py'}
+dropins['99-ali.conf']='5dec111f82b36baa18699fe46edb845ac68a5bb7ce47f634bc04a95557610a2b'
+OLD.update(json.loads((prior_code/'manifest.json').read_text()))
+MOUNTS.update({k:prior_code/v for k,v in CHANGES.items()})
+CHANGES={'reception_v3/service.py':'service.new'}
 
 
 def bindings(new):
@@ -301,14 +307,24 @@ def run(db):
         assert sha(dest)==OLD[n]
     (back/'old-worker.json').write_text(json.dumps(dict(digest=OLD,pid=old_pid,bindings=bindings(False),
         dropins=dropins,started_at=prop(unit,'ActiveEnterTimestamp'))))
-    assert build(active)==json.loads((HERE/'manifest.json').read_text())
+    assert cmd('git','-C',str(prior_code),'rev-parse','HEAD')=='46da08fc34541a564e8c6ef66630959ed541ae77'
+    assert json.loads((prior/'progress.json').read_text())['digest']==OLD
+    candidate=build(prior/'previous')
+    assert candidate==json.loads((HERE/'manifest.json').read_text())
+    assert {k for k in candidate if candidate[k]!=OLD[k]}==set(CHANGES)
+    assets=json.loads((prior/'assets.json').read_text())
+    assert [(a['key'],a['aid'],a['mid']) for a in assets]==[('ali15_kora_map_2d',346,353),('ali15_kora_north_wall',347,354)]
+    for row in assets:
+        assert db.execute('select file_hash,available from material_assets where id=? and asset_key=?',
+            (row['aid'],row['key'])).fetchone()==(row['hash'],1)
+    shutil.copy2(prior/'assets.json',back/'assets.json')
     media.inspect()
     digest=dict(OLD)
     for target,name in CHANGES.items():
         if target.endswith('.py'):compile((HERE/name).read_bytes(),target,'exec')
         digest[target]=sha(HERE/name)
         assert digest[target]!=OLD[target]
-    isolated('stage')
+    isolated('registered')
     log(replay='passed',digest=digest,commit=commit)
     if mode=='preflight':
         ensure_old()
@@ -318,12 +334,7 @@ def run(db):
     assert test==dict(status='preflight_passed',digest=digest,commit=commit)
     check('before')
     ensure_old()
-    added=None
     try:
-        added=media.install(back)
-        assert len(added)==2
-        isolated('registered')
-        ensure_old()
         switch(db,True,digest)
         assert view(pid(unit))==digest
         isolated('live')
@@ -331,13 +342,7 @@ def run(db):
         after=inventory()
         (back/'after.json').write_text(json.dumps(after))
         for k in ['nginx','tunnel','schema','settings','files','api_pid']:assert before[k]==after[k],k
-        ids={r['aid'] for r in added}
-        assert len(after['assets'])==len(before['assets'])+2
-        assert [r for r in after['assets'] if r[0] not in ids]==before['assets']
-        for row in added:
-            actual=db.execute('select file_hash,available,json_extract(metadata_json,\'$.stored_media_id\') from material_assets where id=? and asset_key=?',
-                             (row['aid'],row['key'])).fetchone()
-            assert actual==(row['hash'],1,row['mid'])
+        assert after['assets']==before['assets']
         for u in ('china2go-playground','china2go-api'):
             assert before['units'][u]==after['units'][u]
             assert view(pid(u))==SHARED
@@ -350,9 +355,7 @@ def run(db):
         if drop.exists() and pid(unit) and ownership(pid(unit)) and not pid(temp):
             log(rollback=True)
             switch(db,False,OLD)
-        if added and not drop.exists() and ownership(pid(unit)) and view(pid(unit))==OLD:
-            media.deactivate(back)
-            (back/'rollback').touch()
+        if not drop.exists() and ownership(pid(unit)) and view(pid(unit))==OLD:
             check('after')
             check_bindings(False)
             assert view(pid(unit))==OLD

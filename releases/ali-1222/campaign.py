@@ -93,10 +93,18 @@ def _ali_first_available(row, bundle, rule, allowed_materials, materials):
         and m.get('status') in DELIVERED | {'submitting', 'submission_unknown', 'unknown', 'draft'})
 
 
-def _ali_series_reference(message):
-    """A bare caption or route script is still the controlled first article."""
-    return (message.get('material_rule_id') == RULE
-            or message.get('script_id') in ('followup_kora', RULE)
+def _ali_topic_refs(bundle):
+    policy = bundle['routes'].get(ALI, {}).get('followup_policy') or {}
+    return {alias: ALI + '_' + name for name in policy.get('daily_sequence', [])
+            for alias in (name, ALI + '_' + name)}
+
+
+def _ali_series_reference(message, refs, route):
+    """Do not let an ineligible reference fall through to an ordinary text reply."""
+    script = (message.get('script_id') or '').strip()
+    return ((message.get('material_rule_id') or '').strip() in ('followup_kora', RULE)
+            or script in ('followup_kora', RULE)
+            or script in refs and (script == refs[script] or (message.get('route') or route) == ALI)
             or (message.get('text') or '').strip() in (OLD_TEXT, *CAPTIONS)
             or any(key in (OLD_KEY, *PICTURES) for key in message.get('asset_keys', [])))
 
@@ -151,15 +159,23 @@ def _ali_daily_choice(row, bundle, decision, rules, allowed_materials, materials
                 'reference_introduction_route', 'stop_followup', 'followup_topic', 'interrupt'))
             or not _ali_daily_allowed(row, bundle['silence']) or policy_for(bundle, ALI, row.memory or {})):
         return
-    sequence = bundle['routes'][ALI]['followup_policy']['daily_sequence']
-    topics = {ALI + '_' + key for key in sequence}
+    refs = _ali_topic_refs(bundle)
+    topics = set(refs.values())
     candidates = [r for rid, r in rules.items() if rid in topics
                   and r['purpose'] == 'followup' and r['route_variants'] == [ALI]]
     choices = []
     for message in messages:
-        rid, keys, text = message.get('material_rule_id'), message['asset_keys'], message['text'].strip()
+        rid = (message.get('material_rule_id') or '').strip()
+        script = (message.get('script_id') or '').strip()
+        keys, text = message['asset_keys'], message['text'].strip()
+        # Run 19113 supplied the exact approved IDs as script_id. Both
+        # fields, when provided, must point to the same daily rule.
+        if (rid and rid not in refs or script and script not in refs
+                or script and rid and refs[script] != refs[rid]):
+            return
+        reference = refs.get(rid or script)
         if (message.get('purpose') != 'reply' or message.get('route') not in ('', ALI)
-                or message.get('script_id') or message.get('quote_options')
+                or message.get('quote_options')
                 or message.get('alternative_offer_route') or message.get('is_trip_quote')
                 or len(keys) != len(set(keys))):
             return
@@ -169,13 +185,13 @@ def _ali_daily_choice(row, bundle, decision, rules, allowed_materials, materials
         matches = []
         for rule in candidates:
             first = rule['id'] == RULE and rule.get('kora_captions')
-            if rid and rid != rule['id']:
+            if reference and reference != rule['id']:
                 continue
             if keys and not (set(keys) <= set(rule['asset_keys']) or first and keys == [OLD_KEY]):
                 continue
-            if not rid and not keys and text != rule['approved_text']:
+            if not reference and not keys and text != rule['approved_text']:
                 continue
-            if first and not rid and text and text not in (OLD_TEXT, rule['approved_text']):
+            if first and (script or not rid) and text and text not in (OLD_TEXT, rule['approved_text']):
                 continue
             if not first and text and text != rule['approved_text']:
                 continue
@@ -187,9 +203,11 @@ def _ali_daily_choice(row, bundle, decision, rules, allowed_materials, materials
     if first['id'] == RULE:
         if not _ali_first_available(row, bundle, first, allowed_materials, materials):
             raise DecisionContractError('ali_campaign_unavailable')
-    elif len(messages) == 1 and not messages[0]['asset_keys']:
+    elif (len(messages) == 1 and not messages[0]['asset_keys'] and not messages[0].get('script_id')
+          and not messages[0].get('material_rule_id')):
         return
-    decision['messages'] = [{**messages[0], 'asset_keys': [], 'text': '', 'material_rule_id': first['id']}]
+    decision['messages'] = [{**messages[0], 'asset_keys': [], 'text': '', 'script_id': '',
+                             'material_rule_id': first['id']}]
     return first if first['id'] == RULE else None
 
 
@@ -216,7 +234,7 @@ def patch_service(source):
     if configured_only and route == ALI and not alternative_task:
         series = _ali_daily_choice(row, bundle, decision, rules, allowed_materials, materials)
     if (configured_only and not series and any(r.get('kora_captions') for r in bundle.get('material_rules', []))
-            and any(_ali_series_reference(m) for m in decision['messages'])):
+            and any(_ali_series_reference(m, _ali_topic_refs(bundle), route) for m in decision['messages'])):
         raise DecisionContractError('ali_campaign_invalid_reference')
 """ + anchor)
     source = _replace(source, "        message['asset_keys'] = selected_asset(rule, row.id, row.generation)",
@@ -267,7 +285,8 @@ def patch_service(source):
         return True
 """ + anchor)
     return source + _constants() + '\n\n'.join(map(getsource, (
-        _ali_daily_allowed, _ali_first_available, _ali_series_reference, _ali_approved_files,
+        _ali_daily_allowed, _ali_first_available, _ali_topic_refs,
+        _ali_series_reference, _ali_approved_files,
         _ali_media_still_approved, _ali_daily_choice)))
 
 

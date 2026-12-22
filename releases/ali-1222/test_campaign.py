@@ -126,6 +126,79 @@ def test_legacy_and_group_asset_selection(case, key, checkpoint):
     assert all(p['asset_key'] != c.OLD_KEY for p in parts(case, [message])[1::2])
 
 
+def test_19113_two_rule_ids_in_script_field(case):
+    from app.reception_v3.message_references import validate_references
+    batch = [dict(text=r['approved_text'], script_id=r['id'], asset_keys=[], material_rule_id='')
+             for r in case.bundle['material_rules'][:2]]
+    data = decision(batch)
+    validate_references(data, case.bundle, c.ALI)
+    expected = parts(case)
+    assert parts(case, batch) == expected
+    apply(case, batch)
+    assert len(case.row.messages) == 5
+    assert {m['material_rule_id'] for m in case.row.messages} == {c.RULE}
+    assert [m['asset_key'] for m in case.row.messages[1::2]] == c.PICTURES
+    assert len({m['plan_id'] for m in case.row.messages}) == 1
+
+
+@pytest.mark.parametrize('ref', [dict(script_id='followup_kora'), dict(script_id=c.RULE),
+    dict(script_id='  '+c.RULE+' ', material_rule_id=' '),
+    dict(script_id=c.RULE, material_rule_id=c.RULE), dict(material_rule_id='followup_kora')])
+def test_daily_reference_execution_with_blank_text(case, ref):
+    assert parts(case, [dict(text='  ', **ref)]) == parts(case)
+    case.row.messages = [dict(status='submitted', direction='outgoing', material_rule_id=c.RULE)]
+    with pytest.raises(DecisionContractError):
+        parts(case, [ref])
+
+
+@pytest.mark.parametrize('other', [
+    dict(script_id='price_06'), dict(script_id='tibet_overview_10d_followup_kora'),
+    dict(script_id=c.RULE, material_rule_id=c.ALI+'_followup_read'),
+    dict(script_id=c.RULE, route='tibet_overview_10d'),
+    dict(script_id=c.RULE, asset_keys=['foreign']), dict(script_id=c.RULE, text='其他承諾'),
+])
+def test_script_wrong_reference_or_mixed_topics_cannot_authorize(case, other):
+    with pytest.raises(DecisionContractError):
+        parts(case, [dict(script_id=c.RULE, text=c.CAPTIONS[0]), other])
+
+
+@pytest.mark.parametrize('restriction', ['private', 'declined', 'disabled', 'wrong_label', 'pending', 'other_route'])
+def test_script_uses_all_original_permissions(case, restriction):
+    if restriction == 'private':
+        case.row.memory['group_type'] = 'private'
+    elif restriction == 'declined':
+        case.row.memory['contact_capture_declined'] = True
+    elif restriction == 'disabled':
+        case.bundle['material_rules'][0]['enabled'] = False
+    elif restriction == 'wrong_label':
+        case.bundle['material_rules'][0]['any_labels'] = ['not-granted']
+    elif restriction == 'pending':
+        case.catalog[c.PICTURES[1]].metadata_json['review_state'] = 'pending'
+    elif restriction == 'other_route':
+        case.row.controls['route_variant'] = 'tibet_overview_10d'
+    with pytest.raises(DecisionContractError):
+        parts(case, [dict(script_id=c.RULE, text=c.CAPTIONS[0])],
+              route_variant=case.row.controls['route_variant'])
+
+
+def test_later_script_resolves_to_only_one_existing_theme(case):
+    case.row.messages = [dict(status='submitted', direction='outgoing', material_rule_id=c.RULE)]
+    later = case.bundle['material_rules'][1:]
+    for batch in (later[:1], later):
+        result = parts(case, [dict(script_id=r['id'], text=r['approved_text']) for r in batch])
+        assert len(result) == 1 and result[0]['material_rule_id'] == later[0]['id']
+        assert result[0]['content'] == later[0]['approved_text']
+
+
+def test_foreign_route_keeps_its_own_same_named_short_script(case):
+    other = 'tibet_overview_10d'
+    case.row.controls['route_variant'] = other
+    case.bundle['routes'][other]['groups']['followup_read'] = dict(text='全覽行程看過了嗎？', assets=[])
+    result = parts(case, [dict(script_id='followup_read')], route_variant=other)
+    assert len(result) == 1 and result[0]['content'] == '全覽行程看過了嗎？'
+    assert 'material_rule_id' not in result[0]
+
+
 @pytest.mark.parametrize('checkpoint', ['month_wait', 'daily', 'contact_wait'])
 def test_multiple_confirmed_daily_groups_one_plan(case, checkpoint):
     case.row.controls['v3']['route_checkpoint'] = checkpoint

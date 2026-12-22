@@ -97,9 +97,10 @@ with Session(create_engine('sqlite:///file:/opt/china2go-ai/backend/data/app.db?
     print('PASS entry and resumption',verify_intro_runs(db,bundle,service,original),flush=True)
     verify_knowledge(bundle,consultation,runtime,*original(18937))
     print('PASS campaign',verify_campaign(service,bundle,db,SimpleNamespace(inbox_binding_id=6)),flush=True)
-    print('PASS archived choices',verify_old_daily(db,bundle,service,original),flush=True)
+    print('PASS archived choices',verify_old_daily(db,bundle,service,original,production_capture=True),flush=True)
     print('PASS preserved',verify_preserved(db,bundle,service,original),flush=True)
     assert db.execute(text('pragma query_only')).scalar_one()==1
+runpy.run_path(str(HERE/'probe_delivery.py'),run_name='__main__')
 sys.argv=[str(HERE.parent/'itinerary-1218/replay.py'),hashlib.sha256(Path(service.__file__).read_bytes()).hexdigest()]
 runpy.run_path(sys.argv[0],run_name='__main__')
 print('PASS old itinerary checks, no model traffic or external messages',flush=True)
