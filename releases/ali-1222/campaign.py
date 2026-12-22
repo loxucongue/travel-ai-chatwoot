@@ -1,11 +1,15 @@
 """Compile the approved Ali P1 into the 1.0 material-rule and delivery path."""
 from inspect import getsource
 
+from media import ASSETS
+
 ALI = 'tibet_ali_15d'
 RULE = ALI + '_followup_kora'
 OLD_KEY = 'ali15_followup_kora'
 OLD_TEXT = '藏族文化裡，轉山是一段很有意義的旅程。分享一張轉山路上的畫面～'
 PICTURES = ['ali15_kora_map_2d', 'ali15_kora_north_wall']
+PICTURE_HASHES = {key: digest for key, _, _, digest in ASSETS}
+assert list(PICTURE_HASHES) == PICTURES
 CAPTIONS = [
     '對了！一定要跟您分享我們轉山最大的特色～\n'
     '一團最多6位，導遊能照顧到每一位。更特別的是，我們用兩天走完轉山的「精華路段」！',
@@ -50,6 +54,8 @@ def _ali_daily_allowed(row, silence):
     return (silence.get('enabled') and silence.get('material_selection') == 'configured_rules'
             and (row.environment != 'live' or silence.get('live_enabled'))
             and row.controls.get('route_variant') == ALI and not row.controls.get('human')
+            and value.get('intake_status') not in ('sending', 'waiting')
+            and value.get('delivery_kind') not in ('intake', 'introduction', 'large_party')
             and not (row.controls.get('human_followup') or {}).get('enabled')
             and eligible(value, profile) and not profile.get('contact_capture_declined')
             and profile.get('contact_status') not in ('declined', 'deferred')
@@ -66,7 +72,10 @@ def _ali_first_available(row, bundle, rule, allowed_materials, materials):
     from app.reception_v3.interaction_followup import DELIVERED
     if (not _ali_daily_allowed(row, bundle['silence']) or policy_for(bundle, ALI, row.memory or {})
             or rule.get('asset_keys') != PICTURES or rule.get('kora_captions') != CAPTIONS
-            or not set(PICTURES).issubset({m['key'] for m in allowed_materials})):
+            or not set(PICTURES).issubset({m['key'] for m in allowed_materials})
+            or any(materials[k].get('media_hash') != PICTURE_HASHES[k]
+                   or materials[k].get('review_state', 'approved') != 'approved'
+                   or materials[k].get('live_approved', True) is not True for k in PICTURES)):
         return False
     # Include the pre-rule legacy photo / text. Never roll existing leads
     # backwards to P1 after another article or a partially sent P1.
@@ -81,7 +90,48 @@ def _ali_first_available(row, bundle, rule, allowed_materials, materials):
         or previous.get('media_hash') and m.get('media_hash') == previous['media_hash']
         or m.get('asset_key') in PICTURES or (m.get('content') or '').strip() in prior_texts
         for m in row.messages if m.get('direction') == 'outgoing'
-        and m.get('status') in DELIVERED | {'submission_unknown', 'unknown', 'draft'})
+        and m.get('status') in DELIVERED | {'submitting', 'submission_unknown', 'unknown', 'draft'})
+
+
+def _ali_series_reference(message):
+    """A bare caption or route script is still the controlled first article."""
+    return (message.get('material_rule_id') == RULE
+            or message.get('script_id') in ('followup_kora', RULE)
+            or (message.get('text') or '').strip() in (OLD_TEXT, *CAPTIONS)
+            or any(key in (OLD_KEY, *PICTURES) for key in message.get('asset_keys', [])))
+
+
+def _ali_approved_files(db, tenant_id, pictures):
+    """Check the pinned bytes and active review, not just an available alias."""
+    from app.material_library import catalog_assets
+    if len(pictures) != 2 or {p.get('asset_key'): p.get('media_hash') for p in pictures} != PICTURE_HASHES:
+        return False
+    if tenant_id is None:
+        return False
+    assets = [a for a in catalog_assets(db, tenant_id) if a.asset_key in PICTURES]
+    current = {p['asset_key']: p.get('media_id') for p in pictures}
+    return (len(assets) == 2 and {a.asset_key for a in assets} == set(PICTURES)
+            and all(a.available and current[a.asset_key] and a.file_hash == PICTURE_HASHES[a.asset_key]
+                    and a.metadata_json.get('stored_media_id') == current[a.asset_key]
+                    and a.metadata_json.get('live_approved') is True
+                    and a.metadata_json.get('review_state') == 'approved' for a in assets))
+
+
+def _ali_media_still_approved(db, row, part):
+    """Re-check the two approved bindings without treating prior parts as a replay."""
+    tenant = tenant_for_session(db, row)
+    pictures = [m for m in row.messages if m.get('plan_id') == part.get('plan_id')
+                and m.get('content_type') == 'image']
+    if not _ali_approved_files(db, tenant, pictures):
+        return False
+    if part.get('content_type') != 'image':
+        return True
+    try:
+        resolved = resolve_materials(db, [part['asset_key']], ALI, tenant)
+    except (OSError, ValueError):
+        return False
+    return (len(resolved) == 1 and resolved[0].get('media_id') == part.get('media_id')
+            and resolved[0].get('media_hash') == PICTURE_HASHES.get(part['asset_key']))
 
 
 def _ali_daily_choice(row, bundle, decision, rules, allowed_materials, materials):
@@ -151,7 +201,7 @@ def _replace(source, old, new):
 
 def _constants():
     return '\n\n' + ''.join(f'{key} = {globals()[key]!r}\n'
-                            for key in ('ALI', 'RULE', 'PICTURES', 'OLD_KEY', 'OLD_TEXT', 'CAPTIONS'))
+                            for key in ('ALI', 'RULE', 'PICTURES', 'PICTURE_HASHES', 'OLD_KEY', 'OLD_TEXT', 'CAPTIONS'))
 
 
 def patch_skills(source):
@@ -165,6 +215,9 @@ def patch_service(source):
     source = _replace(source, anchor, """    series = None
     if configured_only and route == ALI and not alternative_task:
         series = _ali_daily_choice(row, bundle, decision, rules, allowed_materials, materials)
+    if (configured_only and not series and any(r.get('kora_captions') for r in bundle.get('material_rules', []))
+            and any(_ali_series_reference(m) for m in decision['messages'])):
+        raise DecisionContractError('ali_campaign_invalid_reference')
 """ + anchor)
     source = _replace(source, "        message['asset_keys'] = selected_asset(rule, row.id, row.generation)",
                       """        if rule.get('kora_captions') and rule is not series:
@@ -179,7 +232,8 @@ def patch_service(source):
             add(caption, PICTURES[index:index+1], route_hint=route)
         if (len(parts) != 5 or len(split_parts(parts)) != 5
                 or [p.get('asset_key') for p in parts] != [None, PICTURES[0], None, PICTURES[1], None]
-                or any(p['content_type'] != 'image' for p in parts[1::2])):
+                or any(p['content_type'] != 'image' for p in parts[1::2])
+                or not _ali_approved_files(db, tenant_id, parts[1::2])):
             raise DecisionContractError('ali_campaign_incomplete')
         digest = rule_digest(series)
         for part in parts:
@@ -201,8 +255,20 @@ def patch_service(source):
     revoked = revoked or campaign_revoked""")
     source = _replace(source, "followup_skip_reason='undecided_followup_disabled')",
                       "followup_skip_reason='ali_campaign_revoked' if campaign_revoked else 'undecided_followup_disabled')")
+    anchor = "    if not part.get('contact_invitation'):\n        return False\n    bundle = compile_skills(db)"
+    source = _replace(source, anchor, """    if part.get('kora_series') and not _ali_media_still_approved(db, row, part):
+        row.messages = [{**m, 'status': 'cancelled', 'cancel_reason': 'ali_material_revoked'}
+                        if m.get('plan_id') == part.get('plan_id') and m.get('status') == 'draft' else m
+                        for m in row.messages]
+        value = state(row)
+        value.update(delivery_kind=None, delivery_due_at=None, next_check_at=None,
+                     next_check_minutes=None, followup_skip_reason='ali_material_revoked')
+        save(row, value)
+        return True
+""" + anchor)
     return source + _constants() + '\n\n'.join(map(getsource, (
-        _ali_daily_allowed, _ali_first_available, _ali_daily_choice)))
+        _ali_daily_allowed, _ali_first_available, _ali_series_reference, _ali_approved_files,
+        _ali_media_still_approved, _ali_daily_choice)))
 
 
 def _test_session(inbox_binding_id):
@@ -241,6 +307,7 @@ def verify_campaign(service, bundle, db, row):
     for part in session.messages:
         # live.deliver rechecks with empty history. Do not re-evaluate the
         # first-touch test here once a legitimate series is in flight.
+        assert not service.skip_revoked_contact(db, session, part)
         assert not service.skip_undecided_delivery(session, part, bundle['silence'])
         assert part['material_rule_id'] in {r['id'] for r in eligible_rules(
             bundle, [], ALI, [], 'silence_due', [], session.memory)}

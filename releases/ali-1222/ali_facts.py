@@ -25,7 +25,7 @@ def enrich_ali(route, digest):
     revise('itinerary_overview', opening.replace('繞三大聖湖', '走訪三大聖湖'), lake)
     revise('holy_lakes', '2027年藏曆羊年，當地信眾特別重視轉湖祈福～'
            '這趟會到羊卓雍措、瑪旁雍措和納木措三大聖湖湖邊看風景，沒有安排徒步繞湖一整圈。', lake)
-    revise('kora', f'精華轉山分兩天走，第一天約{first}到止熱寺，第二天約{second}，'
+    revise('kora', f'精華轉山安排在行程第7、8天。轉山第一天約{first}到止熱寺，第二天約{second}，'
            f'會翻越海拔{height}的卓瑪拉山口。頭尾兩段接駁都含在團費裡，山口那段仍需要體力準備喔～')
     revise('party_intake', '問團體規模時說明拼團4人成團、每團最多6人，一車一位導遊，轉山時前後照應大家。'
            '4～5位不自動當包團。6位（含）以上或明確包團走獨立團流程，日期與路線由顧問核對。'

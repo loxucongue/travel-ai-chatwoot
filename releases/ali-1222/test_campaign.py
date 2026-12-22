@@ -67,11 +67,17 @@ def case(monkeypatch):
         return [dict(asset_key=key, content_type=source['content_type'], route_variant=route,
                      media_id=source['media_id'], media_hash=source['media_hash'])]
 
+    from app import material_library
+    catalog = {key: SimpleNamespace(asset_key=key, file_hash=data['media_hash'], available=True,
+                                   metadata_json=dict(stored_media_id=data['media_id'], live_approved=True,
+                                                      review_state='approved'))
+               for key, data in assets.items()}
+    monkeypatch.setattr(material_library, 'catalog_assets', lambda db, tenant: list(catalog.values()) if tenant == 1 else [])
     monkeypatch.setattr(service, 'candidate_materials',
                         lambda db, tenant_id: list(assets.values()) if tenant_id == 1 else [])
     monkeypatch.setattr(service, 'tenant_for_session', lambda db, target: int(target.inbox_binding_id == 1222))
     monkeypatch.setattr(service, 'resolve_materials', resolve)
-    return SimpleNamespace(row=row, cfg=cfg, bundle=bundle, assets=assets)
+    return SimpleNamespace(row=row, cfg=cfg, bundle=bundle, assets=assets, catalog=catalog)
 
 
 def decision(messages=None, **overrides):
@@ -87,6 +93,14 @@ def parts(case, messages=None, followup=True, **overrides):
 def apply(case, messages=None):
     run = SimpleNamespace(id=82, input_snapshot=dict(event='silence_due', now=case.row.virtual_now), trace={})
     service.apply_decision(None, case.row, run, case.bundle, decision(messages))
+
+
+@pytest.mark.parametrize('changes', [{'intake_status':'waiting'}, {'intake_status':'sending'},
+    {'delivery_kind':'introduction'}, {'delivery_kind':'intake'}, {'delivery_kind':'large_party'}])
+def test_no_daily_during_intake_or_intro(case, changes):
+    case.row.controls['v3'].update(changes)
+    with pytest.raises(DecisionContractError):
+        parts(case)
 
 
 def test_verify_real_path_and_digest(case):
@@ -234,6 +248,9 @@ def test_other_images_and_other_routes_preserve_guards(case):
         parts(case, [dict(asset_keys=[c.OLD_KEY])], route_variant=target)
     with pytest.raises(DecisionContractError):
         parts(case, [dict(material_rule_id=c.RULE)], route_variant=target)
+    for ref in [dict(script_id='followup_kora'), dict(text=c.CAPTIONS[0]), dict(text=c.OLD_TEXT)]:
+        with pytest.raises(DecisionContractError):
+            parts(case, [ref], route_variant=target, followup_checkpoint='')
     assert parts(case, [dict(text='您好')], route_variant=target, followup_checkpoint='')[0]['content'] == '您好'
 
 
@@ -268,10 +285,13 @@ def test_replay_adapter_on_synthetic_fixtures(case, monkeypatch):
 
     def sample(rid):
         state = deepcopy(case.row.controls['v3'])
-        state.update(route_checkpoint='daily' if rid == 18940 else 'month_wait')
-        choices = [dict(text=r['approved_text'], asset_keys=r['asset_keys'])
-                   for r in case.cfg['material_rules'][:2 if rid == 19075 else 1]]
-        return dict(state=state, messages=[], profile={}, event='silence_due',
+        state.update(route_checkpoint='daily' if rid in (18940, 18942) else 'month_wait')
+        rules = case.cfg['material_rules']
+        selected = rules[1:] if rid == 18942 else rules[:2 if rid == 19075 else 1]
+        choices = [dict(text=r['approved_text'], asset_keys=r['asset_keys']) for r in selected]
+        sent = [dict(direction='outgoing', status='read', material_rule_id=c.RULE)] if rid == 18942 else []
+        profile = dict(group_type='private') if rid == 18940 else {}
+        return dict(state=state, messages=sent, profile=profile, event='silence_due',
                     route_variant=c.ALI, now=case.row.virtual_now), decision(choices)
 
     monkeypatch.setattr(service, 'tenant_for_session', lambda db, row: int(row.inbox_binding_id == 6))
@@ -280,8 +300,8 @@ def test_replay_adapter_on_synthetic_fixtures(case, monkeypatch):
         conn.execute(text('insert into inbox_bindings values (6,1)'))
         conn.execute(text('pragma query_only=on'))
         result = verify_old_daily(conn, case.bundle, service, sample)
-    assert len(result['historical']) == 4
-    assert all(item['output_parts'] == 5 for item in result['historical'].values())
+    assert {key: item['output_parts'] for key, item in result['historical'].items()} == {
+        '18939': 5, '18940': 0, '18942': 1, '19075': 5, '19087': 5}
 
 
 def test_queue_timer_and_one_delivery_per_step(case):
@@ -293,3 +313,66 @@ def test_queue_timer_and_one_delivery_per_step(case):
         assert sum(m['status'] == 'simulated_delivered' for m in case.row.messages) == index + 1
     value = service.state(case.row)
     assert value['next_check_at'] == service.later(case.row.virtual_now, 24*60*60)
+
+
+@pytest.mark.parametrize('message', [
+    dict(text=c.CAPTIONS[0]), dict(text=c.CAPTIONS[1]), dict(text=c.CAPTIONS[2]),
+    dict(script_id='followup_kora'), dict(text=c.OLD_TEXT),
+])
+@pytest.mark.parametrize('condition', ['declined', 'private', 'legacy', 'later'])
+def test_p1_no_text_or_script_fallback(case, message, condition):
+    if condition == 'declined':
+        case.row.memory.update(contact_capture_declined=True)
+    elif condition == 'private':
+        case.row.memory.update(group_type='private')
+    elif condition == 'legacy':
+        case.row.messages = [dict(direction='outgoing', status='sent', asset_key=c.OLD_KEY)]
+    else:
+        case.row.messages = [dict(direction='outgoing', status='sent',
+                                  material_rule_id=c.ALI + '_followup_stars')]
+    with pytest.raises(DecisionContractError):
+        parts(case, [message])
+    assert parts(case, [dict(text='您想了解哪一段呢？')])[0]['content'] == '您想了解哪一段呢？'
+
+
+@pytest.mark.parametrize('status', ['submitting', 'submission_unknown', 'unknown', 'draft'])
+def test_no_overlap_with_pending_or_uncertain_plan(case, status):
+    case.row.messages = [dict(direction='outgoing', status=status, material_rule_id=c.RULE)]
+    with pytest.raises(DecisionContractError):
+        parts(case)
+
+
+@pytest.mark.parametrize('condition', ['bytes', 'catalog', 'binding', 'revoked', 'pending', 'resolver'])
+@pytest.mark.parametrize('key', c.PICTURES)
+def test_only_approved_bound_bytes_at_assembly_and_delivery(case, condition, key, monkeypatch):
+    apply(case)
+    obj = case.catalog[key]
+    pos = 1 if key == c.PICTURES[0] else 3
+    for m in case.row.messages[:pos]:
+        assert not service.skip_revoked_contact(None, case.row, m)
+        service.complete_delivery(case.row, m['id'], 'submitted')
+    if condition == 'bytes':
+        case.assets[key]['media_hash'] = 'replacement'
+    if condition == 'catalog':
+        obj.file_hash = 'replacement'
+    if condition == 'binding':
+        obj.metadata_json['stored_media_id'] = 999
+    if condition == 'revoked':
+        obj.metadata_json['live_approved'] = False
+    if condition == 'pending':
+        obj.metadata_json['review_state'] = 'pending'
+    if condition == 'resolver':
+        original = service.resolve_materials
+
+        def changed(db, selected, route, tenant):
+            items = original(db, selected, route, tenant)
+            if key in selected:
+                items[0]['media_hash'] = 'rebound'
+            return items
+
+        monkeypatch.setattr(service, 'resolve_materials', changed)
+    assert service.skip_revoked_contact(None, case.row, case.row.messages[pos])
+    assert [m['status'] for m in case.row.messages] == ['submitted'] * pos + ['cancelled'] * (5-pos)
+    case.row = c._test_session(1222)
+    with pytest.raises(DecisionContractError):
+        parts(case)

@@ -159,3 +159,28 @@ def test_2359_comparison(bundle, consultation):
     assert '阿里15天完整介紹已發' not in consultation.task(x)['instruction']
     x['route_variant'] = 'tibet_overview_10d'
     assert not consultation.validation_error(decision, x)
+
+
+@pytest.mark.parametrize('text, unsupported', [
+    ('我們可以幫您轉介', True),
+    ('我可以幫您轉介尼泊爾合作旅行社', True),
+    ('我們在尼泊爾有合作夥伴', True),
+    ('我們可推薦尼泊爾合作旅行社', True),
+    ('我们没有尼泊尔合作伙伴，也不能转介。', False),
+    ('您想知道我們在尼泊爾有合作夥伴嗎？', False),
+    ('我們可以比較尼泊爾與阿里徒步的差別。', False),
+    ('我們可以幫您轉介本社顧問。', False),
+    ('我們可以協助轉介給西藏顧問。', False),
+])
+def test_2359_unsupported_referral(bundle, consultation, text, unsupported):
+    x = question_context(bundle, '尼泊爾徒步跟阿里轉山怎麼選？')
+    decision = dict(action='reply', messages=[dict(text=text)])
+    assert bool(consultation.validation_error(decision, x)) is unsupported
+
+
+def test_trip_days_are_distinct_from_kora_days(bundle, consultation):
+    for question in ('第一天從哪裡出發？', '第二天去布達拉宮嗎？', '第13天去哪？', '第2天的行程'):
+        assert '卓瑪拉山口' not in consultation.ali_advice(question_context(bundle, question))
+    for question in ('轉山第一天走哪段？', '转山第二天呢？', '全程第七天', '第8天走多久？', 'D7行程'):
+        advice = consultation.ali_advice(question_context(bundle, question))
+        assert '轉山第一天（全程第7天）' in advice and '轉山第二天（全程第8天）' in advice

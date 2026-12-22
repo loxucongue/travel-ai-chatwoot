@@ -210,6 +210,8 @@ class IntroRegression(unittest.TestCase):
     def test_entry(self):
         x, d, t = _example()
         self.assertEqual(verify(self.s, x, d, self.bundle, None, t)['mode'], 'prepared')
+        self.assertEqual(verify(self.s, x, {**d, 'followup_checkpoint':'month_wait'},
+                                self.bundle, None, t)['mode'], 'prepared')
         d.update(messages=[], start_introduction=True)
         self.assertEqual(verify(self.s, x, d, self.bundle, None, t)['mode'], 'configured')
 
@@ -270,6 +272,27 @@ class IntroRegression(unittest.TestCase):
         self.assertFalse(self.s.state(row).get('ali_intro_paused'))
         self.assertEqual(self.s.state(row)['delivery_kind'], 'reply')
 
+    def test_comparison_uses_rendered_quote_route(self):
+        target = 'tibet_overview_10d'
+        script = 'price_group_12280_shared_1'
+        other = {'name':'全覽', 'scripts':[{'id':script, 'answer_text':'全覽10天核定價。','status':'active'}]}
+        bundle = {**self.bundle, 'routes':{**self.bundle['routes'],target:other}}
+        for explicit in ('', target):
+            for recommend in (False, True):
+                with self.subTest(explicit=explicit, recommend=recommend):
+                    row = self.setup_entry(16)
+                    self.s.add_message(None, row, '那全覽10天的費用呢？', 'b')
+                    d = {'route_variant':ALI, 'interrupt':True, 'answer_before_introduction':True,
+                         'messages':[{'script_id':script, 'route':explicit}]}
+                    if recommend:
+                        d.update(route_choice='recommend', profile={'discussion_route':target})
+                    _run(self.s, row, bundle, d, rid=-3)
+                    self.assertEqual(_deliver(self.s, row), 1)
+                    self.assertEqual(row.messages[-1]['content'], '全覽10天核定價。')
+                    self.assertEqual(row.controls['route_variant'], ALI)
+                    self.assertFalse(self.s.state(row).get('ali_intro_paused'))
+                    self.assertFalse(self.s.state(row).get('completed_introductions'))
+
     def test_changed_captions(self):
         row = self.setup_entry(16)
         for m in row.messages:
@@ -280,6 +303,51 @@ class IntroRegression(unittest.TestCase):
         _run(self.s, row, self.bundle, _quote(True), rid=-3)
         self.assertFalse(any(m.get('status') == 'draft' and m.get('ali_intro_group') in
                          ('itinerary_overview','kora','holy_lakes') for m in row.messages))
+
+    def test_non_price_interruption_keeps_progress(self):
+        for checkpoint in ('', 'month_wait', 'fitness_wait'):
+            with self.subTest(checkpoint=checkpoint):
+                row = self.setup_entry(16)
+                remaining = [(m.get('content'), m.get('asset_key')) for m in row.messages if m.get('status') == 'draft']
+                self.s.add_message(None, row, '夏天的天氣呢？', 'b')
+                _run(self.s, row, self.bundle, {'route_variant':ALI, 'interrupt':True, 'followup_checkpoint':checkpoint,
+                     'messages':[{'text':'夏天多雨'}]}, rid=-3)
+                self.assertEqual(_deliver(self.s, row), 1)
+                self.assertTrue(self.s.state(row)['ali_intro_paused'])
+                self.s.add_message(None, row, '請繼續介紹', 'c')
+                _run(self.s, row, self.bundle, {'route_variant':ALI,'start_introduction':True}, rid=-4)
+                self.assertEqual([(m.get('content'), m.get('asset_key')) for m in row.messages
+                                  if m.get('status') == 'draft'], remaining)
+                _deliver(self.s, row)
+                _assert_intro(self.s, row)
+
+    def test_conflicting_start_suppressed(self):
+        for paused in (False, True):
+            for conflict in ({'opt_out':True}, {'profile':{'contact_capture_declined':True}},
+                             {'profile':{'_departure_check':{'route':ALI,'result':{'status':'unavailable'}}}}):
+                with self.subTest(paused=paused, condition=conflict):
+                    row = self.setup_entry(16)
+                    if paused:
+                        self.s.add_message(None, row, '價錢？', 'b')
+                        _run(self.s, row, self.bundle, _quote(False), rid=-3)
+                        _deliver(self.s, row)
+                    self.s.add_message(None, row, '先不要了', 'c')
+                    trace = _run(self.s, row, self.bundle, {'route_variant':ALI,'route_choice':'selected',
+                                 'start_introduction':True, **conflict}, rid=-4)
+                    self.assertTrue(trace.get('ali_resume_suppressed'))
+                    self.assertFalse(self.s.state(row).get('ali_intro_paused'))
+                    self.assertFalse(self.s.state(row).get('delivery_kind'))
+                    self.assertFalse(any(m.get('status') == 'draft' for m in row.messages))
+                    self.assertFalse(self.s.state(row).get('completed_introductions'))
+
+    def test_suppression_keeps_answer(self):
+        row = self.setup_entry(7)
+        self.s.add_message(None, row, '一月可以走嗎？', 'b')
+        _run(self.s, row, self.bundle, {'route_variant':ALI,'start_introduction':True,
+             'profile':{'_departure_check':{'route':ALI,'result':{'status':'unavailable'}}},
+             'messages':[{'text':'一月沒有安排。'}]}, rid=-3)
+        self.assertEqual(_deliver(self.s, row), 1)
+        self.assertEqual(row.messages[-1]['content'], '一月沒有安排。')
 
     def test_entry_guards(self):
         for profile in ({'party_size':2}, {'party_size_range':'2-3'}, {'contact_capture_declined':True},

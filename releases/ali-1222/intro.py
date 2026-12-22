@@ -21,9 +21,29 @@ def patch(source: str) -> str:
                 if route == 'tibet_ali_15d':
                     part['ali_intro_group'] = key""")
     edit('    if (selected_route and not decision[\'messages\']',
-         """    ali_flow = _ali_intro_flow(row, value, run, decision, selected_route, bundle)
+         """    try:
+        ali_flow = _ali_intro_flow(row, value, run, decision, selected_route, bundle)
+    except DecisionContractError:
+        row.memory = previous_memory
+        raise
     if ali_flow == 'resume':
         decision = {**decision, 'start_introduction': True, 'interrupt': True}
+    elif ali_flow == 'other_route':
+        # Keep normal comparison/quotation rendering and its own itinerary.
+        decision = {**decision, 'start_introduction': False, 'interrupt': True,
+                    'answer_before_introduction': False}
+    elif ali_flow == 'suppress':
+        # A conflicting start flag must not fall through to the generic
+        # full-introduction branch. Stop stale drafts but preserve direct answers.
+        answers = [] if row.controls.get('human') or value.get('handoff') else decision['messages']
+        decision = {**decision, 'start_introduction': False, 'interrupt': True,
+                    'answer_before_introduction': False,
+                    'messages': [{**m, 'include_itinerary': False} for m in answers]}
+        if decision.get('route_choice') == 'selected':
+            decision['route_choice'] = 'unchanged'
+        if decision.get('reference_introduction_route') == selected_route:
+            decision['reference_introduction_route'] = ''
+        run.trace = {**(run.trace or {}), 'ali_resume_suppressed': True}
     if (selected_route and not decision['messages']""")
     edit("    if decision['opt_out'] is True:\n        value['opt_out'] = True",
          """    if ali_flow == 'intake' and begin_intake(row, value, bundle, route, prepared=parts, run_id=run.id):
@@ -73,23 +93,34 @@ def _ali_intro_flow(row, value, run, decision, route, bundle):
     """A pause is a hint for a future customer turn, never an outbound job."""
     if run.input_snapshot.get('event') != 'customer_message':
         return
+    current = row.controls.get('route_variant')
+    if (route != 'tibet_ali_15d' or route not in bundle['routes'] or current and current != route
+            or route in value.get('completed_introductions', [])):
+        value.pop('ali_intro_paused', None)
+        return
     profile = row.memory or {}
     messages = decision['messages']
-    current = row.controls.get('route_variant')
     dialogue = profile.get('_route_dialogue') or {}
     if dialogue.get('run_id') != run.id:
         dialogue = {}
     travel = dialogue.get('travel_time') or {}
     check = profile.get('_departure_check') or {}
-    availability = check.get('result') or {} if check.get('route') == route else {}
-    if (route != 'tibet_ali_15d' or route not in bundle['routes'] or current and current != route
-            or decision['action'] != 'reply' or decision.get('route_choice') == 'recommend'
-            or any(decision.get(k) for k in ('opt_out', 'notify_contact', 'stop_followup',
-                'reference_introduction_route', 'next_check_minutes'))
-            or decision.get('followup_checkpoint') not in (None, '', 'quote_wait')
+    availability = (check.get('result') or {}) if check.get('route') == route else {}
+    partial = current == route and value.get('introduction_route') == route
+    in_progress = partial and value.get('delivery_kind') == 'introduction'
+    pending = current == route and (partial or value.get('intake_answered') or value.get('ali_intro_paused'))
+    # The renderer can resolve an unqualified script ID to another product.
+    # Apply the same catalog lookup before continuing a paused Ali introduction.
+    if decision.get('route_choice') == 'recommend' or (pending and decision['action'] == 'reply'
+            and any(message_route(bundle, m, route) != route for m in messages)):
+        value.pop('ali_intro_paused', None)
+        if pending and (in_progress or decision['start_introduction']):
+            return 'other_route'
+        return
+    if (any(decision.get(k) for k in ('opt_out', 'notify_contact', 'stop_followup',
+                'reference_introduction_route'))
             or row.controls.get('human') or any(value.get(k) for k in ('opt_out', 'handoff', 'lead_assist',
                 'group_advisor_pending', 'entry_comparison', 'human_followup', 'handoff_after_plan'))
-            or route in value.get('completed_introductions', [])
             or rejects_current_route(route, profile) or profile.get('reception_status') == 'abusive'
             or profile.get('contact_value') or profile.get('contact_capture_declined')
             or profile.get('contact_status') in ('captured', 'self_reported_added', 'provided', 'attachment_pending_verification')
@@ -104,10 +135,15 @@ def _ali_intro_flow(row, value, run, decision, route, bundle):
                    or m.get('alternative_offer_route') or m.get('script_id') == 'contact_request'
                    or not m.get('include_itinerary', True) for m in messages)):
         value.pop('ali_intro_paused', None)
+        if pending and (in_progress or decision['start_introduction'] or decision.get('answer_before_introduction')):
+            return 'suppress'
+        return
+    if decision['action'] != 'reply':
         return
     intake = {**bundle.get('intake', {}), **(bundle['routes'][route].get('intake') or {})}
     if (decision.get('route_choice') == 'selected' and not decision['start_introduction']
-            and not decision['interrupt'] and not decision.get('followup_checkpoint')
+            and not decision['interrupt'] and decision.get('followup_checkpoint') in (None, '', 'month_wait')
+            and not decision.get('next_check_minutes')
             and intake.get('field', 'party_size') == 'party_size'
             and not value.get('intake_status') and not value.get('delivery_kind')
             and not any(profile.get(k) for k in ('party_size', 'party_size_min', 'party_size_range'))
@@ -117,8 +153,7 @@ def _ali_intro_flow(row, value, run, decision, route, bundle):
             and not any(messages[0].get(k) for k in ('asset_keys', 'material_rule_id', 'quote_options', 'script_id', 'is_trip_quote'))
             and not any(m.get('direction') == 'outgoing' for m in row.messages)):
         return 'intake'
-    active = (value.get('delivery_kind') == 'introduction' and value.get('introduction_route') == route
-              and decision['interrupt'])
+    active = in_progress and decision['interrupt']
     # Merged customer turns can consume intake_answered before a price answer.
     # With no live marker, only mark a pause. Never auto-send from stored messages.
     if (current == route and value.get('intake_status') == 'done' and not value.get('introduction_route')
@@ -130,14 +165,24 @@ def _ali_intro_flow(row, value, run, decision, route, bundle):
                 and any(m.get('overview_route') == route or m.get('asset_key') == 'ali15_map' for m in sent)):
             value['ali_intro_paused'] = True
         return
-    if current != route or not (active or value.get('intake_answered') or value.get('ali_intro_paused')):
+    if not pending:
+        return
+    # Checkpoints schedule future contact. They are not evidence of completion.
+    # Do not replace a scheduled callback with an unsolicited continuation.
+    if (decision.get('next_check_minutes') or decision.get('followup_checkpoint') not in
+            (None, '', 'quote_wait', 'month_wait')):
+        if active and messages and not decision.get('next_check_minutes'):
+            value['ali_intro_paused'] = True
+        if decision['start_introduction']:
+            return 'suppress'
         return
     # A combined itinerary/price answer must be requested by the model. Neither
     # the presence of an itinerary map nor an old unanswered turn is permission.
-    if (decision['start_introduction'] and (active or value.get('ali_intro_paused'))
-            or decision['interrupt'] and messages and decision.get('answer_before_introduction')):
+    if (decision['start_introduction'] and (partial or value.get('ali_intro_paused'))
+            or decision['interrupt'] and messages and decision.get('answer_before_introduction')
+            and (active or value.get('intake_answered') or value.get('ali_intro_paused'))):
         return 'resume'
-    if not decision['start_introduction'] and messages:
+    if not decision['start_introduction'] and messages and (active or value.get('intake_answered')):
         value['ali_intro_paused'] = True
 
 

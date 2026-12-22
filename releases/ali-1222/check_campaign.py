@@ -38,6 +38,14 @@ def verify_old_daily(db, bundle, service, original):
             pass
         else:
             raise AssertionError(f'foreign asset was accepted: {rid}')
+        if rid == 18940:
+            assert row.memory.get('group_type') == 'private'
+            try:
+                service.parts_for(db, row, bundle, decision, followup=True)
+            except DecisionContractError:
+                result[str(rid)] = {'excluded': 'private', 'output_parts': 0}
+                continue
+            raise AssertionError('private party should not receive public group campaign')
         service.apply_decision(db, row, run, bundle, decision)
         batch = [m for m in row.messages if m.get('run_id') == -rid]
         assert len(batch) == 5 and len({m['plan_id'] for m in batch}) == 1, rid
@@ -57,5 +65,14 @@ def verify_old_daily(db, bundle, service, original):
         result[str(rid)] = {'from': x['state'].get('route_checkpoint'), 'input_items': len(messages),
                             'output_parts': len(batch), 'themes': 1, 'proactive_runs': 1}
     assert result['19075']['input_items'] >= 2
+    x,d = original(18942)
+    assert len(d['messages'])==7
+    row = _test_session(binding)
+    row.virtual_now, row.controls['v3'] = x['now'], deepcopy(x['state'])
+    row.messages, row.memory = deepcopy(x['messages']), deepcopy(x['profile'])
+    assert any(m.get('material_rule_id')==RULE for m in row.messages)
+    parts=service.parts_for(db, row, bundle, Decision.model_validate(d).model_dump(), followup=True)[1]
+    assert len(parts)==1 and parts[0]['material_rule_id']==ALI+'_followup_read'
+    result['18942'] = {'input_items':7,'output_parts':1,'repeated_first':False}
     return {'historical': result, 'foreign_asset_rejected': True, 'no_repeat': True,
             'mode': 'in_memory_replay'}
