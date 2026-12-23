@@ -2,6 +2,7 @@
 import asyncio,json,time,threading
 import httpx
 from copy import deepcopy
+from dataclasses import dataclass
 from app.config import settings
 _model_tls=None
 _model_tls_lock=threading.Lock()
@@ -9,6 +10,15 @@ _transport=threading.local()
 _primary_lock=threading.Lock()
 _primary_failures={}
 _fallback_failures={}
+_PROBE_BACKOFF_SECONDS = 10
+_MIN_PROBE_SECONDS = .25  # Ignore timer jitter at the end of an exhausted HTTP budget.
+
+
+@dataclass
+class _FallbackCooldown:
+    until: float
+    probe_after: float | None
+    probing: bool = False
 
 
 def gemini_endpoint():
@@ -27,7 +37,65 @@ def _fallback_identity():
 
 def _fallback_ready():
     with _primary_lock:
-        return gemini_available() and _fallback_failures.get(_fallback_identity(), 0) <= time.monotonic()
+        state = _fallback_failures.get(_fallback_identity())
+        return gemini_available() and (state is None or not state.probing and state.until <= time.monotonic())
+
+
+def _can_retry_transport(exc):
+    # A rejected credential, rate limit, malformed draft or budget refusal must
+    # not result in a second paid request to the same endpoint.
+    if isinstance(exc, httpx.HTTPStatusError):
+        return exc.response.status_code in (408, 500, 502, 503, 504) and 'retry-after' not in exc.response.headers
+    if isinstance(exc, httpx.ReadError) and str(exc) == 'invalid_model_response_format':
+        return False
+    return isinstance(exc, (httpx.NetworkError, httpx.RemoteProtocolError, httpx.TimeoutException, TimeoutError))
+
+
+def _claim_probe(key, primary_error, deadline):
+    # Only a confirmed outage on the primary justifies probing a cooling backup.
+    unavailable = (isinstance(primary_error, httpx.HTTPStatusError)
+                   and primary_error.response.status_code in (401, 402, 403, 429))
+    if not (unavailable or _can_retry_transport(primary_error)):
+        return None
+    with _primary_lock:
+        now = time.monotonic()
+        state = _fallback_failures.get(key)
+        if (not gemini_available() or key != _fallback_identity() or deadline - now < _MIN_PROBE_SECONDS
+                or state is None or state.probing or state.probe_after is None or now < state.probe_after):
+            return None
+        state.probing = True
+        return state
+
+
+def _attempt_fallback(payload, deadline, identity, key, reason, probe=None):
+    try:
+        translated = _gemini_payload(payload)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError('model_deadline_exceeded')
+        response = _metered_attempt(translated, remaining, settings.model_fallback_provider, reason)
+    except Exception as exc:
+        now = time.monotonic()
+        # A broken stream can be retried once immediately. Back off after an
+        # unsuccessful probe or explicit server error, shared across all
+        # threads in this process. Hard failures retain the full cooldown.
+        retry_at = None
+        if _can_retry_transport(exc):
+            retry_at = now + (_PROBE_BACKOFF_SECONDS if probe or isinstance(exc, httpx.HTTPStatusError) else 0)
+        with _primary_lock:
+            current = _fallback_failures.get(key)
+            if (current is probe or current is None or retry_at is None
+                    or not current.probing and current.until <= now):
+                _fallback_failures[key] = _FallbackCooldown(now + settings.model_fallback_cooldown_seconds, retry_at)
+            _primary_failures.pop(identity, None)
+        raise
+    with _primary_lock:
+        current = _fallback_failures.get(key)
+        if current is probe or current is not None and not current.probing and current.until <= time.monotonic():
+            _fallback_failures.pop(key, None)
+        if probe and current is probe:
+            _primary_failures[identity] = time.monotonic() + settings.model_primary_cooldown_seconds
+    return response
 
 
 def _retryable(exc):
@@ -89,39 +157,44 @@ def _post_with_deadline(payload: dict, timeout: float) -> httpx.Response:
     with _primary_lock:
         cooling = _primary_failures.get(identity, 0) > time.monotonic()
     reason = 'turn_continuation' if sticky else 'primary_cooldown' if cooling else None
-    primary_attempted = False
-    if not available or not (sticky or cooling):
-        primary_attempted = True
-        # Normal 30-second call budget gives primary its full 20 seconds and
-        # leaves 10 seconds for fallback. Respect a shorter enclosing deadline.
-        primary_timeout = min(timeout * 2 / 3, settings.model_primary_probe_seconds) if available else timeout
+    if available and (sticky or cooling):
         try:
-            response = _metered_attempt(payload, primary_timeout, 'deepseek')
-            with _primary_lock:
-                _primary_failures.pop(identity, None)
-            return response
-        except Exception as exc:
-            if not available:
+            return _attempt_fallback(payload, deadline, identity, fallback_identity, reason)
+        except Exception:
+            if deadline <= time.monotonic():
                 raise
+        available = False
+        reason = 'fallback_unavailable'
+    else:
+        reason = None
+
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError('model_deadline_exceeded')
+    primary_timeout = min(remaining * 2 / 3, settings.model_primary_probe_seconds) if available else remaining
+    try:
+        response = _metered_attempt(payload, primary_timeout, 'deepseek', reason)
+    except Exception as exc:
+        if available and _fallback_ready():
             reason = 'http_' + str(exc.response.status_code) if isinstance(exc, httpx.HTTPStatusError) else type(exc).__name__
             with _primary_lock:
                 _primary_failures[identity] = time.monotonic() + settings.model_primary_cooldown_seconds
             if deadline <= time.monotonic():
                 raise
-    try:
-        response = _metered_attempt(_gemini_payload(payload), max(0, deadline-time.monotonic()), settings.model_fallback_provider, reason)
-        with _primary_lock:
-            _fallback_failures.pop(fallback_identity, None)
-        return response
-    except Exception as exc:
-        with _primary_lock:
-            _fallback_failures[fallback_identity] = time.monotonic() + settings.model_fallback_cooldown_seconds
-            # An unavailable backup must never keep a recovered primary bypassed.
-            _primary_failures.pop(identity, None)
-        remaining = deadline - time.monotonic()
-        if primary_attempted or remaining <= 0:
-            raise
-        return _metered_attempt(payload, remaining, 'deepseek', 'fallback_unavailable')
+            try:
+                return _attempt_fallback(payload, deadline, identity, fallback_identity, reason)
+            except Exception:
+                probe = _claim_probe(fallback_identity, exc, deadline)
+                if probe is None:
+                    raise
+        else:
+            probe = _claim_probe(fallback_identity, exc, deadline)
+            if probe is None:
+                raise
+        return _attempt_fallback(payload, deadline, identity, fallback_identity, 'fallback_recovery_probe', probe)
+    with _primary_lock:
+        _primary_failures.pop(identity, None)
+    return response
 
 
 def _metered_attempt(payload, timeout, provider, fallback_reason=None):
