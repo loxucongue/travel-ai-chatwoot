@@ -36,9 +36,9 @@ assert runtime.settings.outbound_mode == 'disabled' and not runtime.settings.cha
 assert not runtime.settings.live_sop_enabled
 ADVISOR = ROOT/'releases/advisor26-d680c17f/releases/advisor-1226'
 sys.path.insert(1,str(ADVISOR))
-from verify_advisor import cases
+from verify_scoped import cases
 
-assert Path(sys.modules[cases.__module__].__file__).resolve() == ADVISOR/'verify_advisor.py'
+assert Path(sys.modules[cases.__module__].__file__).resolve() == HERE/'verify_scoped.py'
 prior = ROOT/'releases/recovery-29071346/releases/recovery-1223'
 last = ROOT/'releases/ali24-00707cac/releases/ali-1224'
 current = ROOT/'releases/ali25-9c1958a8/releases/ali-1225'
