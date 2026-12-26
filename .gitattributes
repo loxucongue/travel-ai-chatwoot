@@ -12,3 +12,5 @@ releases/quote-labels-20261129/** text eol=lf
 
 /releases/harbin-tw-20261213/** text=auto eol=lf
 /releases/harbin-tw-20261213/media/*.jpg binary
+/releases/guard-1226/** text eol=lf
+/releases/guard-1226/*.patch whitespace=-blank-at-eol

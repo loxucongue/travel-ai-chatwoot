@@ -1,0 +1,545 @@
+--- a/backend/tests/test_business_feedback_20261019.py
++++ b/backend/tests/test_business_feedback_20261019.py
+@@ -94,9 +94,9 @@
+     assert queue(session_factory, '四月想看桃花', complete=True)
+ 
+ 
+ @pytest.mark.parametrize('kind', ['human', 'paused', 'global_off', 'empty'])
+-def test_no_tag_outside_ai_reception(session_factory, monkeypatch, kind):
++def test_effective_reply_tracks_engagement_without_changing_reception(session_factory, monkeypatch, kind):
+     seed(session_factory, monkeypatch)
+     with session_factory() as db:
+         row = live.session_for(db, 1)
+         if kind == 'human': live.handoff(db, row, 'custom', '人工接待')
+@@ -104,9 +104,37 @@
+         if kind == 'global_off':
+             from app.operations import save_setting
+             save_setting(db, 'global_message_sending', {'enabled': False})
+         db.commit()
+-    assert queue(session_factory, '' if kind == 'empty' else '你好') is None
++        controls = deepcopy(row.controls)
++        conversation = db.get(ConversationState, 1)
++        access = live.permitted(db, conversation)
++        labels = list(conversation.labels)
++    # A real inbound is engagement even during a pause. Its business label
++    # is never an instruction to restore automatic reception or follow-up.
++    job = queue(session_factory, '' if kind == 'empty' else '你好')
++    with session_factory() as db:
++        if kind == 'empty':
++            assert job is None
++        else:
++            assert job.label == '已開口' and job.status == 'pending'
++            source = db.get(MessageEvent, job.source_message_id)
++            assert (source.chatwoot_message_id, source.direction, source.content) == (103, 'incoming', '你好')
++        conversation = db.get(ConversationState, 1)
++        assert labels == conversation.labels
++        assert live.permitted(db, conversation) == access
++        row = live.session_for(db, 1)
++        assert row.controls == controls
++        if kind in ('human', 'paused'):
++            assert row.controls['simulation']['status'] == 'stopped'
++        if kind in ('global_off', 'human'):
++            assert not access
++        if kind == 'human':
++            assert db.get(ConversationLabelSync, 1).target == 'human'
++        else:
++            assert db.get(ConversationLabelSync, 1) is None
++        assert db.get(ConversationLabelAddition, (1, engaged.RETURNED_LABEL)) is None
++        assert not db.scalar(select(OutboundMessage.id))
+ 
+ 
+ def test_sync_retry_does_not_pause_ai_and_preserves_labels(session_factory, monkeypatch):
+     seed(session_factory, monkeypatch); queue(session_factory)
+@@ -122,9 +150,9 @@
+         assert live.permitted(db, db.get(ConversationState, 1))
+         job.due_at = utcnow(); db.commit()
+     monkeypatch.setattr(fake, 'set_conversation_labels', original)
+     assert engaged.process_label_addition(session_factory)
+-    assert set(fake.current_labels) == {'ai', '外部新增', '以開口'}
++    assert sorted(fake.current_labels) == sorted(['ai', '外部新增', '已開口'])
+     assert not engaged.process_label_addition(session_factory)
+     with session_factory() as db:
+         assert live.permitted(db, db.get(ConversationState, 1))
+         assert not db.scalar(select(OutboundMessage.id))
+@@ -145,30 +173,53 @@
+         def during(*args):
+             handoff()
+             return original(*args)
+         monkeypatch.setattr(fake, 'set_conversation_labels', during)
+-    engaged.process_label_addition(session_factory)
++    assert engaged.process_label_addition(session_factory)
+     if phase == 'during_http': monkeypatch.setattr(fake, 'set_conversation_labels', original)
+     assert conversation_labels.process_label_sync(session_factory)
+-    assert set(fake.current_labels) == {'人工接管', '外部新增', '以開口'}
+-    with session_factory() as db:
+-        db.get(ConversationLabelAddition, (1, engaged.ENGAGED_LABEL)).due_at = utcnow(); db.commit()
+-    engaged.process_label_addition(session_factory)
++    # Control sync retains an already-written business label, but must not
++    # copy an unverified pending title when the handoff won before the POST.
++    expected = ['人工接管', '外部新增'] + (['已開口'] if phase == 'during_http' else [])
++    assert sorted(fake.current_labels) == sorted(expected)
++    with session_factory() as db:
++        assert not live.permitted(db, db.get(ConversationState, 1))
++        assert db.get(ConversationLabelSync, 1).target == 'human'
++        job = db.get(ConversationLabelAddition, (1, engaged.ENGAGED_LABEL))
++        assert job.status == 'pending'
++        job.due_at = utcnow()
++        db.commit()
++    assert engaged.process_label_addition(session_factory)
++    assert sorted(fake.current_labels) == sorted(['人工接管', '外部新增', '已開口'])
++    assert not engaged.process_label_addition(session_factory)
+     with session_factory() as db:
+         assert not live.permitted(db, db.get(ConversationState, 1))
+         assert db.get(ConversationLabelAddition, (1, engaged.ENGAGED_LABEL)).status == 'synced'
++        assert db.get(ConversationLabelSync, 1).status == 'synced'
++        assert not db.scalar(select(OutboundMessage.id))
+ 
+ 
+ @pytest.mark.parametrize('active', [False, True])
+-def test_followup_customer_reply_tagged_only_after_ai_resume(session_factory, monkeypatch, active):
++def test_followup_reply_records_engagement_but_returns_to_human(session_factory, monkeypatch, active):
+     task = prepared(session_factory, monkeypatch); arm(session_factory, task)
+     fake = sync(session_factory, monkeypatch)
+     if active:
+         activate(session_factory); sync(session_factory, monkeypatch, fake)
+     with session_factory() as db:
++        from app.reception_v3 import human_followup
++        row = live.session_for(db, 1)
++        assert human_followup.enabled(row)
++        assert bool(human_followup.waiting(row)) == (not active)
++        assert db.get(ConversationLabelSync, 1).target == ('followup' if active else 'human')
+         event(db, 'message_created', fake.current_labels, 50, 105, 'incoming')
+         job = db.get(ConversationLabelAddition, (1, engaged.ENGAGED_LABEL))
+-        assert bool(job) == active
++        assert job.label == '已開口' and job.status == 'pending'
++        assert db.get(MessageEvent, job.source_message_id).chatwoot_message_id == 105
++        assert not human_followup.enabled(row)
++        assert not human_followup.waiting(row)
++        assert row.controls['human'] and row.controls['simulation']['status'] == 'stopped'
++        assert not service.state(row).get('pending_event')
++        assert not db.scalar(select(OutboundMessage.id))
+         assert db.get(ConversationLabelSync, 1).target == 'human'
+         assert not live.permitted(db, db.get(ConversationState, 1))
+ 
+ 
+--- a/backend/tests/test_entry_followup_incidents_20261106.py
++++ b/backend/tests/test_entry_followup_incidents_20261106.py
+@@ -49,10 +49,12 @@
+         route, parts = service.parts_for(db, row, spec, decision, followup=True)
+         assert route == 'nine' and row.memory == {'discussion_route': 'eleven'}
+         assert [p['asset_key'] for p in parts if p['content_type'] == 'image'] == ['shared']
+         row.messages += [{**p, 'direction': 'outgoing', 'status': 'read'} for p in parts]
+-        _, again = service.parts_for(db, row, spec, decision, followup=True)
+-        assert not any(p['content_type'] == 'image' for p in again)
++        before = deepcopy(row.messages)
++        with pytest.raises(DecisionContractError, match='material_rule_not_eligible'):
++            service.parts_for(db, row, spec, decision, followup=True)
++        assert row.messages == before and row.memory == {'discussion_route':'eleven'}
+ 
+ 
+ @pytest.mark.parametrize('rule_id', ['old-only', 'new-only', 'unknown'])
+ def test_specific_or_unknown_rule_is_not_sent_as_shared(session_factory, monkeypatch, rule_id):
+--- a/backend/tests/test_itinerary_preview_20261025.py
++++ b/backend/tests/test_itinerary_preview_20261025.py
+@@ -45,16 +45,35 @@
+ 
+ 
+ def test_private_group_entry_model_sees_map_without_product_skill(monkeypatch):
+     c = preview_context()
+-    requests = model(monkeypatch,[final(messages=[{'text':'先給您看11日參考行程。','asset_keys':['map-11']}],
+-        profile={'party_size_range':'4位以上','party_size_min':4,'group_type':'private'})])
++    evidence = {'kind':'actual', 'message_id':'entry', 'quote':'我人數有4位以上'}
++    profile = {'party_size_range':'4位以上','party_size_min':4,'group_type':'private'}
++    # No destination evidence. Private-group interest alone cannot expose a
++    # whole map catalogue or promise an introduction without its action.
++    requests = model(monkeypatch, [
++        final(messages=[{'text':'先給您看11日參考行程。','asset_keys':['map-11']}],
++              party_evidence=evidence, profile=profile),
++        final(messages=[{'text':'您有特別想去的地方嗎？'}], party_evidence=evidence, profile=profile)])
++    first, logs, _ = runtime.run_agent(c)
++    assert task_payload(requests[0])['itinerary_previews'] == {}
++    assert len(requests) == 2 and any('reference_introduction_route' in (m.get('error_code') or '') for m in logs)
++    assert not first['route_variant'] and not first['messages'][0]['asset_keys']
++    # An inquiry permits a scoped map without accepting the product.
++    c['messages'].append({'id':'interest','direction':'incoming','content':'想先看桃花11日的路線圖。'})
++    c['route_understanding'] = {'intent':'inquire', 'selected_route':'', 'discussed_routes':['peach_11d_2027'],
++                                'has_question':True, 'answer_topics':['itinerary']}
++    requests = model(monkeypatch, [final(messages=[{'text':'這張是桃花11日的路線圖。','asset_keys':['map-11']}],
++                                         party_evidence=evidence, profile=profile)])
+     decision,logs,_ = runtime.run_agent(c)
+     task = task_payload(requests[0])
++    assert set(task['itinerary_previews']) == {'peach_11d_2027'}
+     assert task['itinerary_previews']['peach_11d_2027']['assets'][0]['key'] == 'map-11'
+     assert decision['messages'][0]['asset_keys'] == ['map-11']
+     assert decision['route_variant'] == '' and not decision['start_introduction']
+     assert 'party_size' not in decision['profile']
++    assert decision['party_evidence'] == evidence
++    assert decision['profile'] == {'party_size_range':'4位以上','party_size_min':4,'group_type':'private'}
+     assert len(requests) == 1
+ 
+ 
+ def test_420_following_request_keeps_unselected_status_and_one_map(monkeypatch):
+--- a/backend/tests/test_lead_priority.py
++++ b/backend/tests/test_lead_priority.py
+@@ -204,9 +204,12 @@
+         {'content':json.dumps(invitation(),ensure_ascii=False)}])
+     monkeypatch.setattr('app.reception_v3.repetition.review',lambda d,*a:(d,[{'node':'repetition_review','status':'completed'}],None))
+     result,logs,_=runtime.run_agent(c)
+     assert result['messages'][0]['purpose']=='contact_invitation'
+-    assert len(requests)==2 and logs[0]['status']=='lead_priority_rejected'
++    assert len(requests)==2
++    assert [x.get('status') for x in logs if x.get('node') != 'context_budget'] == [
++        'lead_priority_rejected', 'completed']
++    assert all('看看风景' not in message['text'] for message in result['messages'])
+     assert 'lead_priority_task' in json.dumps(requests[0],ensure_ascii=False)
+ 
+ 
+ def test_config_save_roundtrip_and_invalid_threshold(authenticated):
+--- a/backend/tests/test_manual_lead_assist.py
++++ b/backend/tests/test_manual_lead_assist.py
+@@ -102,9 +102,16 @@
+         row.messages = [{'id': 'queued-answer', 'content': 'not sent yet', 'status': 'draft'}]
+         if signal == 'human_reply':
+             event(db, 'message_created', ['ai'], 20, 120, 'outgoing')
+             task = db.scalar(select(HandoffTask))
+-            assert task.status == 'claimed' and task.sla_due_at is None
++            assert task.status == 'pending' and not task.claimed_at and task.sla_due_at is None
++            assert task.ai_assist_allowed and live.permitted(db, db.get(ConversationState, 1))
++            assert row.controls['simulation']['status'] == 'running'
++            assert next(m for m in row.messages if m['id'] == 'queued-answer')['status'] == 'cancelled'
++            assert not human_followup.enabled(row)
++            event(db, 'message_created', ['ai'], 21, 121, 'incoming')
++            assert service.state(row)['pending_event'] == 'customer_message'
++            return
+         elif signal == 'global_off':
+             save_setting(db, 'global_message_sending', {'enabled': False})
+         else:
+             event(db, 'conversation_updated', [] if signal == 'remove_ai' else ['ai', '人工接管'], 20)
+--- a/backend/tests/test_reception_v3_skills.py
++++ b/backend/tests/test_reception_v3_skills.py
+@@ -45,9 +45,10 @@
+         try:
+             value=json.loads(message.get('content',''))
+         except (ValueError,TypeError):
+             continue
+-        if isinstance(value,dict) and 'event' in value:return value
++        if isinstance(value, dict) and {'event', 'consultation', 'route_variant'} <= value.keys():
++            return value
+     raise AssertionError('model_task_payload_missing')
+ 
+ 
+ def tool(name, arguments, id='t1'):
+@@ -101,9 +102,11 @@
+     retry = requests[1]['messages']
+     assert retry[-2]['content'] == 'not a JSON decision'
+     assert retry[-1]['role'] == 'user' and '校验错误' in retry[-1]['content']
+     assert sum(m.get('content') == 'not a JSON decision' for m in retry) == 1
+-    assert logs[0]['status'] == 'invalid_json' and logs[-1]['status'] == 'completed'
++    assert logs[0]['node'] == 'context_budget' and logs[0]['input_characters'] > 0
++    assert [entry['status'] for entry in logs if entry.get('node') != 'context_budget'] == [
++        'invalid_json', 'completed']
+     assert decision['messages'][0]['text'] == '有包含酒店早餐。'
+ 
+ 
+ def test_business_validators_cannot_veto_model_text(monkeypatch):
+@@ -174,11 +177,14 @@
+     ]
+     requests = model(monkeypatch, [final(messages=[{'text': '住宿回答'}])])
+     runtime.run_agent(c)
+     messages = [m for m in requests[0]['messages'] if m.get('role') != 'system']
+-    assert [m['role'] for m in messages[:-1]] == ['user', 'assistant', 'user']
+-    assert [m['content'] for m in messages[:-1]] == [m['content'] for m in c['messages']]
+-    current = json.loads(messages[-1]['content'])
++    assert [m['role'] for m in messages] == ['user', 'assistant', 'user', 'user', 'user']
++    assert [m['content'] for m in messages[:3]] == [m['content'] for m in c['messages']]
++    current = json.loads(messages[3]['content'])
++    assert current == task_payload(requests[0])
++    assert '不是新的第二次发言' in messages[4]['content']
++    assert messages[4]['content'].count('先不留LINE，想問住宿') == 1
+     assert 'messages' not in current
+     assert 'transport-id' not in json.dumps(messages, ensure_ascii=False)
+ 
+ 
+@@ -249,14 +255,17 @@
+ 
+ 
+ def test_switch_loads_new_route_without_losing_conversation(monkeypatch):
+     c = context('peach_9d_2027')
+-    c['messages'] = [{'direction': 'incoming', 'content': '改成11日，我们两位'}]
++    c['messages'] = [{'id':'party', 'direction': 'incoming', 'content': '改成11日，我们两位'}]
+     requests = model(monkeypatch, [
+         {'content': None, 'tool_calls': [tool('load_skill', {'name': 'peach-11d-2027'})]},
+-        final(route_variant='peach_11d_2027', route_choice='selected', interrupt=True, start_introduction=True, profile={'party_size': 2})])
++        final(route_variant='peach_11d_2027', route_choice='selected', interrupt=True, start_introduction=True, profile={'party_size': 2},
++              party_evidence={'kind':'actual','message_id':'party','quote':'我们两位'})])
+     decision, _, _ = runtime.run_agent(c)
+     assert decision['profile']['party_size'] == 2
++    assert decision['route_variant'] == 'peach_11d_2027' and decision['start_introduction']
++    assert decision['party_evidence']['message_id'] == 'party'
+     assert '改成11日' in requests[1]['messages'][1]['content']
+ 
+ 
+ def test_timer_uses_same_selected_skill_and_preserves_output(monkeypatch):
+--- a/backend/tests/test_route_understanding_20261031.py
++++ b/backend/tests/test_route_understanding_20261031.py
+@@ -108,9 +108,10 @@
+ 
+ def test_inquiry_then_explicit_selection_are_separate_turns(monkeypatch):
+     c = ctx('桃花9日多少錢？')
+     requests = semantic_model(monkeypatch, [result(c, 'inquire')])
+-    bad = final(route_variant=NINE, route_choice='selected', interrupt=True)
++    bad = final(route_variant=NINE, route_choice='selected', interrupt=True,
++                messages=[{'text':'九日費用先給您參考。'}])
+     good = final(route_variant=ELEVEN, route_choice='recommend', profile={'discussion_route': NINE},
+                  interrupt=True, messages=[{'text': '先看九日費用的說明。'}])
+     model(monkeypatch, [bad, good, good])
+     d, logs, _ = runtime.run_agent(c)
+@@ -120,19 +121,28 @@
+ 
+ def test_choice_repair_contains_rejected_candidate_and_authority_after_product_tools(monkeypatch):
+     c = ctx('桃花9日多少錢？')
+     semantic_model(monkeypatch, [result(c, 'inquire')])
+-    bad = final(route_variant=NINE, route_choice='selected', interrupt=True)
++    bad = final(route_variant=NINE, route_choice='selected', interrupt=True,
++                messages=[{'text':'九日費用先給您參考。'}])
+     good = final(route_variant=ELEVEN, route_choice='recommend', profile={'discussion_route': NINE},
+                  messages=[{'text': '這裡先提供九日的費用資料。'}])
+     requests = model(monkeypatch, [bad, good, good])
+     decision, _, _ = runtime.run_agent(c)
+     assert decision['route_choice'] == 'recommend' and decision['route_variant'] == ELEVEN
+     assert any(m['role'] == 'assistant' and '"route_choice": "selected"' in (m.get('content') or '')
+                for m in requests[1]['messages'])
++    assert len(requests) == 2
+     for request in requests:
+-        assert request['messages'][-1]['role'] == 'system'
+-        assert any('"intent": "inquire"' in m['content'] for m in request['messages'] if m['role'] == 'system')
++        from test_reception_v3_skills import task_payload
++        task = task_payload(request)
++        assert task['route_understanding']['intent'] == 'inquire'
++        assert task['route_variant'] == ELEVEN and 'inquire' in task['route_understanding_instruction']
++    # The rejected response and correction must be adjacent at the tail, after
++    # all recurring reminders. Do not hide the validation reason behind a banner.
++    assert requests[1]['messages'][-2]['role'] == 'assistant'
++    assert requests[1]['messages'][-1]['role'] == 'user'
++    assert 'route_choice_conflicts_with_customer_evidence' in requests[1]['messages'][-1]['content']
+ 
+ 
+ def test_semantic_nonselection_allows_existing_route_introduction_after_intake():
+     c = ctx('我們兩位，四月初'); c['route_understanding'] = result(c, 'other', ELEVEN)
+@@ -183,15 +193,19 @@
+     run = SimpleNamespace(input_snapshot=c, trace={'logs': logs})
+     assert semantic.from_run(run) == value
+     run.input_snapshot = deepcopy(c)
+     run.input_snapshot['messages'].append({'id': 'new', 'direction': 'incoming', 'content': '不換了'})
+-    with pytest.raises(semantic.DecisionContractError): semantic.from_run(run)
+-
+-
+-def test_schema_repair_is_bounded_and_classified_as_nonretryable(monkeypatch):
+-    c = ctx(); requests = semantic_model(monkeypatch, [{}, {}])
+-    with pytest.raises(EvaluationCallError) as error: semantic.interpret(c, time.monotonic() + 20)
+-    assert len(requests) == 2 and semantic.contract_failure(error.value)
++    assert semantic.from_run(run) is None
++    assert semantic.from_run(SimpleNamespace(input_snapshot=c, trace={'logs': logs})) == value
++
++
++def test_schema_repair_is_bounded_then_drops_unverified_inference(monkeypatch):
++    c = ctx(); requests = semantic_model(monkeypatch, [{}, {}, {}])
++    value, logs, _ = semantic.interpret(c, time.monotonic() + 20)
++    assert len(requests) == 3 and value is None
++    assert [x['status'] for x in logs] == ['invalid_contract'] * 3 + ['degraded']
++    assert logs[-1]['generation_continues'] and logs[-1]['error_code'] == 'route_understanding_not_validated'
++    assert semantic.from_run(SimpleNamespace(input_snapshot=c, trace={'logs':logs})) is None
+ 
+ 
+ def test_semantic_schema_uses_live_catalog_and_repairs_actual_invalid_value(monkeypatch):
+     c = ctx(); bad = result(c); bad['discussed_routes'] = ['invented-product']
+@@ -222,20 +236,30 @@
+     d, logs, _ = runtime.run_agent(c)
+     assert d['action'] == 'wait' and not any(l.get('node') == 'route_understanding' for l in logs)
+ 
+ 
++def finish_failed_turn(row, monkeypatch, tick):
++    for expected_attempt in (1, 2):
++        pending = service.state(row)
++        assert pending['attempts'] == expected_attempt and not pending.get('handoff')
++        assert row.due_at == pending['retry_at']
++        assert not any(m.get('status') == 'draft' for m in row.messages)
++        monkeypatch.setattr(service, 'utcnow', lambda instant=service.later(pending['retry_at'],1):instant)
++        tick()
++    assert service.state(row)['attempts'] == 3 and service.state(row)['handoff']
++
++
+ def test_contract_failure_ends_once_while_transport_keeps_retry(session_factory, monkeypatch):
+     from test_reception_v3 import create, step
+     failure = semantic.DecisionContractError('route_choice_not_validated')
+     def broken(c): raise failure
+     monkeypatch.setattr(service, 'run_agent', broken)
+     with session_factory() as db:
+         row = create(db, monkeypatch)
+         step(db, row); step(db, row)
+-        assert service.state(row)['handoff']
++        finish_failed_turn(row, monkeypatch, lambda:step(db, row))
+         runs = list(db.scalars(select(AutomationRun).where(AutomationRun.session_id == row.id)))
+-        assert len(runs) == 1 and runs[0].trace['failure_kind'] == 'decision_contract'
+-        assert service.state(row)['attempts'] == 1
++        assert len(runs) == 3 and all(r.trace['failure_kind'] == 'decision_contract' for r in runs)
+ 
+ 
+ def test_offer_set_and_choice_are_persisted_from_audited_node(session_factory, monkeypatch):
+     from test_linzhi_route_20261020 import setup_row
+@@ -294,8 +318,11 @@
+         value.update(opening_started=True,delivery_kind=None,delivery_due_at=None,model_not_before=None,
+                      pending_event=event,buffered_questions=([row.messages[0]['id']] if unanswered else []))
+         service.save(row,value);db.commit()
+         step(db,row,0)
++        if unanswered:
++            assert service.state(row)['buffered_questions'] == [row.messages[0]['id']]
++            finish_failed_turn(row, monkeypatch, lambda:step(db,row,0))
+         assert bool(service.state(row).get('handoff')) == unanswered
+         run=db.scalar(select(AutomationRun))
+         assert run.trace['failure_kind']=='decision_contract'
+         if not unanswered:
+@@ -320,18 +347,20 @@
+         row.messages=[{'id':'cw-100','direction':'incoming','content':'test','created_at':row.virtual_now}]
+         v=service.state(row);v.update(opening_started=True,buffered_questions=['cw-100'])
+         service.save(row,v);db.commit()
+         service.tick(db,session_id=row.id,environment='live',advance_clock=False)
++        finish_failed_turn(row, monkeypatch, lambda:service.tick(db,session_id=row.id,environment='live',advance_clock=False))
+         assert service.state(row)['handoff']
+         first=list(db.scalars(select(Notification)))
+         assert first
+         conv=db.get(ConversationState,1)
+         conv.labels=['ai']
+         live.return_by_ai_label(db,conv);db.commit()
+         assert service.state(row)['pending_event']=='customer_message'
+         service.tick(db,session_id=row.id,environment='live',advance_clock=False)
++        finish_failed_turn(row, monkeypatch, lambda:service.tick(db,session_id=row.id,environment='live',advance_clock=False))
+         runs=list(db.scalars(select(AutomationRun).order_by(AutomationRun.id)))
+-        assert len(runs)==2 and runs[-1].trace.get('duplicate_contract_incident'), [(r.status,r.error_code,r.trace) for r in runs]
++        assert len(runs)==6 and runs[-1].trace.get('duplicate_contract_incident'), [(r.status,r.error_code,r.trace) for r in runs]
+         assert len(list(db.scalars(select(Notification))))==len(first)
+         assert service.state(row)['handoff']
+         tasks=list(db.scalars(select(HandoffTask).order_by(HandoffTask.id)))
+         assert tasks[0].status=='cancelled' and tasks[-1].status=='pending'
+--- a/backend/tests/test_seven_day_followup_20261020.py
++++ b/backend/tests/test_seven_day_followup_20261020.py
+@@ -31,9 +31,9 @@
+     with session_factory() as db:
+         row = create(db, monkeypatch)
+         monkeypatch.setattr(service, 'compile_skills', lambda db: spec())
+         calls = []
+-        monkeypatch.setattr(service, 'run_agent', lambda c: (calls.append(c) or answer(messages=[{'text': '一則跟進'}])))
++        monkeypatch.setattr(service, 'run_agent', lambda c: (calls.append(c) or answer(messages=[{'text': f'跟進第{len(calls)}則'}])))
+         row.virtual_now = '2026-10-18T20:00:00+08:00'
+         row.messages = [{'id':'customer', 'direction':'incoming', 'content':'先看看', 'created_at':row.virtual_now}]
+         value = {'opening_started': True, 'followup_last_customer_at':row.virtual_now, 'followup_settings':spec()['silence']}
+         service.schedule_followup(value, spec(), row.virtual_now, reset=True)
+@@ -42,8 +42,9 @@
+             assert dt(service.state(row)['next_check_at']).day == day
+             assert dt(service.state(row)['next_check_at']).astimezone(ZoneInfo('Asia/Taipei')).hour == 9
+             service.advance_next(row); db.commit(); step(db, row, 0); step(db, row, 2)
+         assert len(calls) == len(delivered(row)) == 7
++        assert delivered(row) == [f'跟進第{index}則' for index in range(1,8)]
+         assert service.state(row)['next_check_at'] is None
+         assert dt(service.state(row)['followup_until']) == dt('2026-10-25T20:00:00+08:00')
+ 
+ 
+--- a/backend/tests/test_small_fixes_20261024.py
++++ b/backend/tests/test_small_fixes_20261024.py
+@@ -231,9 +231,22 @@
+     c['now'] = '2026-10-24T01:00:00+00:00'
+     c['messages'] = [{'id':'month', 'direction':'incoming', 'content':'希望十月份'}]
+     requests = model(monkeypatch, [final(action='wait')])
+     runtime.run_agent(c)
++    unknown = task_payload(requests[0])['departure_review']
++    assert unknown['result']['traveler_permit_status'] == 'unknown'
++    assert unknown['result']['status'] == 'ask_document'
++    assert '證件' in unknown['result']['reason']
++    # Confirming the document changes the notice check, never the month.
++    c['messages'].insert(0, {'id':'document', 'direction':'incoming', 'content':'我這次使用台胞證'})
++    c['profile'] = {'_traveler_documents':{'document':'taiwan_permit', 'scope':'self',
++        'evidence':[{'message_id':'document','quote':'我這次使用台胞證'}]}}
++    requests = model(monkeypatch, [final(action='wait')])
++    runtime.run_agent(c)
+     checked = task_payload(requests[0])['departure_review']
++    assert checked['start'] == unknown['start'] == '2026-10-24'
++    assert checked['end'] == unknown['end'] == '2026-10-31'
++    assert checked['result']['traveler_permit_status'] == 'required'
+     assert checked['result']['status'] == 'advisor'
+     assert '不足30天' in checked['result']['reason']
+ 
+ 
+--- a/backend/tests/test_v3_business_corrections.py
++++ b/backend/tests/test_v3_business_corrections.py
+@@ -25,9 +25,11 @@
+         assert 'service.medical_support' in tool_result['content']
+         row = create(db, monkeypatch)
+         _, parts = service.parts_for(db, row, compiled, decision)
+         assert len(parts) == 1
+-        assert parts[0]['content'].startswith('行程沒有安排隨隊醫師')
++        assert parts[0]['content'] == service.scripts(compiled, '')['tour_doctor_service']['text']
++        assert parts[0]['content'].startswith('我們沒有安排隨車醫生')
++        assert '協助聯絡正規醫院或診所' in parts[0]['content']
+         assert '正規醫院' in parts[0]['content']
+ 
+ 
+ def test_operator_can_override_or_disable_common_service_script(session_factory, monkeypatch):
+--- a/backend/tests/test_v3_intake_followup.py
++++ b/backend/tests/test_v3_intake_followup.py
+@@ -60,9 +60,12 @@
+ def test_any_ordinary_answer_starts_intro_and_keeps_question(session_factory,monkeypatch,reply,profile,wait_seconds):
+     seen=[]
+     def model(context):
+         seen.append(context)
+-        return answer(profile=profile) if context['event']=='customer_message' else answer(messages=[{'text':'林芝集合。'}])
++        if context['event']=='customer_message':
++            assert context['buffered_questions'][-1]['content'] == reply
++            return answer(profile=profile, route_variant='nine', start_introduction=True)
++        return answer(messages=[{'text':'林芝集合。'}])
+     with session_factory() as db:
+         row=create(db,monkeypatch,model=model,wait_seconds=wait_seconds)
+         step(db,row,0)
+         service.add_message(db,row,reply,'party');db.commit()
+@@ -72,8 +75,9 @@
+         assert not service.state(row)['intake_deadline']
+         for _ in range(4):step(db,row,2)
+         assert seen[-1]['event']=='introduction_completed'
+         assert any(m['content']==reply for m in seen[-1]['buffered_questions'])
++        assert [c['event'] for c in seen] == ['customer_message', 'introduction_completed']
+         if profile:assert row.memory==profile and 'party_size' not in row.memory
+ 
+ 
+ def test_first_message_known_party_skips_intake(session_factory,monkeypatch):
+--- a/releases/advisor-1226/test_ali_buffered.py
++++ b/releases/advisor-1226/test_ali_buffered.py
+@@ -115,8 +115,12 @@
+     for key in ('price_05', 'price_ali_from'):
+         with pytest.raises(ValueError):
+             resolve(x, dict(script_id=key), checks=[check])
+     x['profile']['party_size'] = 4
++    with pytest.raises(ValueError):
++        resolve(x, dict(script_id='price_05'), checks=[lookup(x, 5)])
++    x = context('我們四位想問5月費用')
++    x['profile']['party_size'] = 4
+     assert '5月10日' in resolve(x, dict(script_id='price_05'), checks=[lookup(x, 5)])['messages'][0]['text']
+ 
+ 
+ @pytest.mark.parametrize('profile', [{'group_type': 'private'}, {'guest_segment': 'custom'}, {'party_size': 7}])
+--- a/releases/ali-1224/test_ali_quote.py
++++ b/releases/ali-1224/test_ali_quote.py
+@@ -122,9 +122,14 @@
+         quote(fixture(),'price_05',5,**extra)
+ 
+ 
+ def test_approved_may_october():
+-    assert '5月10日' in quote(fixture(),'price_05',5,count=4)
++    with pytest.raises(ValueError):
++        quote(fixture(),'price_05',5,count=4)
++    x=fixture()
++    x['messages'] = [dict(id='a', direction='incoming', content='我們4位想問五月團費')]
++    x['profile']['party_size'] = 4
++    assert '5月10日' in quote(x,'price_05',5,count=4)
+     assert '10月10日' in quote(fixture(),'price_10',10)
+ 
+ 
+ @pytest.mark.parametrize('change', ['price','disabled','fee','date'])
