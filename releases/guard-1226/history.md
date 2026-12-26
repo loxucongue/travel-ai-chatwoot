@@ -29,3 +29,42 @@
 - 合并候选对照见 [check_baseline.py](check_baseline.py)。清单哈希前缀 `2f361ae7d8b3` 对应 104 个应用文件未变、11 个按清单更新。10 条线路的 160 组任务、60 组指定日期和 360 组按月核价均与原版一致，400 组首轮请求连同工具逐字段相同。另核验阿里 11 组、冬季 3 组和 20 条知识及线路隔离检查。该对照使用同一份固定产品数据，不代表实际客户一定获得同样的模型输出。合并版复跑额外 15 条和相邻 7 条共 22 项通过。见本地 `catalog-final.log` 和 `adjacent-combined.log`。
 - 历史中仅有一项调整用例名。原 `test_schema_repair_is_bounded_and_classified_as_nonretryable` 对应 `test_schema_repair_is_bounded_then_drops_unverified_inference`，继续核验连续无效输出不会进入额外重试。
 - 本地证据位于 `tmp/advisor-1226/hist-quote.log` 和 `tmp/guard-1226/hist/` 下的 `final.log`、`negative.log`、`adjacent-prior.log`、`adjacent-done.log`。唯一警告来自 Starlette 测试客户端的依赖弃用提示。所有测试禁用外联，真实会话回放、合并后验收和上线情况另行记录。
+
+## 逐条复测索引
+
+从原始失败日志提取 32 个用例编号，在最终候选上按编号另跑一次。第 18 项使用上文列出的新测试名。逐条核对输出后得到 32 项通过，未重复计入总数。见本机 `tmp/guard-1226/reverify-32.log`。
+
+| 编号 | 复测用例 | 类别 | 结果 |
+|---:|---|---|---|
+| 1 | `tests/test_advisor_followup_boundaries_20261029.py::test_replay_493_followup_roles_and_reprice_suppression` | 业务行为 | 通过 |
+| 2 | `tests/test_advisor_followup_boundaries_20261029.py::test_followup_review_failure_waits_without_replaying_or_escalating[timeout]` | 业务行为 | 通过 |
+| 3 | `tests/test_advisor_followup_boundaries_20261029.py::test_followup_review_failure_waits_without_replaying_or_escalating[invalid_ids]` | 业务行为 | 通过 |
+| 4 | `tests/test_advisor_followup_boundaries_20261029.py::test_followup_review_failure_waits_without_replaying_or_escalating[malformed]` | 业务行为 | 通过 |
+| 5 | `tests/test_advisor_followup_boundaries_20261029.py::test_novel_followup_allowed_then_repeated_question_is_suppressed` | 业务行为 | 通过 |
+| 6 | `tests/test_advisor_followup_boundaries_20261029.py::test_timer_review_wait_has_no_outbound_and_customer_returns_to_advisor` | 业务行为 | 通过 |
+| 7 | `tests/test_entry_followup_incidents_20261106.py::test_comparison_allows_only_shared_materials_and_keeps_route` | 模拟或协议 | 通过 |
+| 8 | `tests/test_lead_priority.py::test_finite_same_day_slots_move_to_next_day_without_exhaustion` | 业务行为 | 通过 |
+| 9 | `tests/test_lead_priority.py::test_model_protocol_repairs_priority_without_sending_first_wash` | 业务行为 | 通过 |
+| 10 | `tests/test_manual_lead_assist.py::test_lead_assistance_stops_on_operator_or_global_control[human_reply]` | 业务行为 | 通过 |
+| 11 | `tests/test_manual_lead_assist.py::test_overdue_reminder_does_not_take_back_ai_and_advisor_reply_cancels_reminder` | 业务行为 | 通过 |
+| 12 | `tests/test_reception_v3_skills.py::test_protocol_repair_follows_recurring_context_and_preserves_reply` | 模拟或协议 | 通过 |
+| 13 | `tests/test_reception_v3_skills.py::test_dialogue_and_customer_preferences_remain_in_current_context` | 模拟或协议 | 通过 |
+| 14 | `tests/test_reception_v3_skills.py::test_switch_loads_new_route_without_losing_conversation` | 模拟或协议 | 通过 |
+| 15 | `tests/test_route_understanding_20261031.py::test_inquiry_then_explicit_selection_are_separate_turns` | 业务行为 | 通过 |
+| 16 | `tests/test_route_understanding_20261031.py::test_choice_repair_contains_rejected_candidate_and_authority_after_product_tools` | 模拟或协议 | 通过 |
+| 17 | `tests/test_route_understanding_20261031.py::test_execution_reuses_verified_inference_and_rejects_stale_input` | 模拟或协议 | 通过 |
+| 18 | `tests/test_route_understanding_20261031.py::test_schema_repair_is_bounded_then_drops_unverified_inference` | 模拟或协议 | 通过 |
+| 19 | `tests/test_route_understanding_20261031.py::test_contract_failure_ends_once_while_transport_keeps_retry` | 模拟或协议 | 通过 |
+| 20 | `tests/test_route_understanding_20261031.py::test_optional_failed_outreach_waits_but_does_not_hide_customer_question[introduction_completed-True]` | 模拟或协议 | 通过 |
+| 21 | `tests/test_route_understanding_20261031.py::test_operator_retry_keeps_incident_and_does_not_notify_again` | 模拟或协议 | 通过 |
+| 22 | `tests/test_seven_day_followup_20261020.py::test_seven_daily_touches_then_stop_without_customer_reply` | 模拟或协议 | 通过 |
+| 23 | `tests/test_v3_business_corrections.py::test_service_facts_and_original_script_reach_generation_and_delivery` | 模拟或协议 | 通过 |
+| 24 | `tests/test_v3_intake_followup.py::test_any_ordinary_answer_starts_intro_and_keeps_question[60-4～6位-profile0]` | 模拟或协议 | 通过 |
+| 25 | `tests/test_v3_intake_followup.py::test_any_ordinary_answer_starts_intro_and_keeps_question[60-先介紹吧-profile1]` | 模拟或协议 | 通过 |
+| 26 | `tests/test_v3_intake_followup.py::test_any_ordinary_answer_starts_intro_and_keeps_question[60-在哪裡集合？-profile2]` | 模拟或协议 | 通过 |
+| 27 | `tests/test_v3_intake_followup.py::test_any_ordinary_answer_starts_intro_and_keeps_question[90-4～6位-profile0]` | 模拟或协议 | 通过 |
+| 28 | `tests/test_v3_intake_followup.py::test_any_ordinary_answer_starts_intro_and_keeps_question[90-先介紹吧-profile1]` | 模拟或协议 | 通过 |
+| 29 | `tests/test_v3_intake_followup.py::test_any_ordinary_answer_starts_intro_and_keeps_question[90-在哪裡集合？-profile2]` | 模拟或协议 | 通过 |
+| 30 | `tests/test_v3_intake_followup.py::test_any_ordinary_answer_starts_intro_and_keeps_question[120-4～6位-profile0]` | 模拟或协议 | 通过 |
+| 31 | `tests/test_v3_intake_followup.py::test_any_ordinary_answer_starts_intro_and_keeps_question[120-先介紹吧-profile1]` | 模拟或协议 | 通过 |
+| 32 | `tests/test_v3_intake_followup.py::test_any_ordinary_answer_starts_intro_and_keeps_question[120-在哪裡集合？-profile2]` | 模拟或协议 | 通过 |
