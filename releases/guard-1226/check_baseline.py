@@ -33,7 +33,8 @@ def check_files(source, candidate):
         assert previous[path] == digest, ('prior worker mismatch', path)
     changed = {'conversation_labels.py', 'delivery_status.py', 'engagement_labels.py',
                'unknown_delivery.py', 'business_labels.py', 'notification_dispatch.py',
-               'handoff_text.py', 'live_reply_worker.py', 'reception_v3/live.py', stage.RUNTIME, quote.SERVICE}
+               'handoff_text.py', 'live_reply_worker.py', 'reception_v3/live.py',
+               'reception_v3/human_followup.py', stage.RUNTIME, quote.SERVICE}
     baseline = json.loads((HERE/'baseline.json').read_bytes())
     overlay = json.loads((HERE/'manifest.json').read_bytes())
     assert set(baseline) == set(overlay) == changed

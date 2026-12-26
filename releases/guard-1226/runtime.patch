@@ -388,7 +388,24 @@
                          if future.done():
                              pending_sync.remove(future)
                              try:
-@@ -168,8 +186,10 @@
+@@ -147,11 +165,15 @@
+                         try:
+                             finished_report.result()
+                         except Exception as exc:
+                             logger.warning('live_reporting_failed code=%s', type(exc).__name__)
++                        # Refresh can take several minutes. Keep the requested gap
++                        # after completion so handoff cannot race an immediate rescan.
++                        next_reporting = time.monotonic() + 60
++                    if stopping:
++                        break
+                     if pending_reporting is None and time.monotonic() >= next_reporting:
+                         pending_reporting = reporting.submit(reporting_tick, True)
+-                        next_reporting = time.monotonic() + 60
+                     if pending_maintenance is not None and pending_maintenance.done():
+                         finished = pending_maintenance
+                         pending_maintenance = None
+                         finished.result()
+@@ -168,8 +190,10 @@
              relay_client.close()
          if "scheduler" in locals():
              scheduler.close()
@@ -447,6 +464,25 @@
          db.commit()
      client = None
      submitted = False
+--- a/reception_v3/human_followup.py
++++ b/reception_v3/human_followup.py
+@@ -80,8 +80,16 @@
+     messages = list(row.messages)
+     history = db.scalars(select(MessageEvent).where(MessageEvent.conversation_state_id == row.conversation_state_id,
+         MessageEvent.private.is_(False), MessageEvent.direction.in_(['incoming', 'outgoing']))
+         .order_by(MessageEvent.chatwoot_message_id)).all()
++    # Callers also use the returned sequence for outstanding questions. Never
++    # present a withdrawn IG input to a new session or re-arm it after takeover.
++    if any((m.content_attributes or {}).get('deleted') is True for m in history):
++        from app.models import ConversationState
++        from app.reception_v3.live import ig_tombstone
++        conversation = db.get(ConversationState, row.conversation_state_id)
++        if conversation:
++            history = [m for m in history if not ig_tombstone(conversation, m)]
+     for m in history:
+         if str(m.chatwoot_message_id) in seen or m.status == 'failed':
+             continue
+         messages.append({'id':f'cw-{m.chatwoot_message_id}', 'chatwoot_message_id':m.chatwoot_message_id,
 --- a/reception_v3/live.py
 +++ b/reception_v3/live.py
 @@ -1,8 +1,8 @@
@@ -459,7 +495,38 @@
  from sqlalchemy.orm.exc import StaleDataError
  from app.automation_models import AutomationSession
  from app.chatwoot_service import client_for, payload_dict
-@@ -118,8 +118,29 @@
+@@ -78,9 +78,9 @@
+     if row:
+         from app.reception_v3.human_followup import sync_history
+         previous = service.state(row)
+         service.control(row, 'stop')
+-        sync_history(db, row)
++        history = sync_history(db, row)
+         service.control(row, 'resume')
+         row.controls = {**row.controls, 'last_advisor_event_id': max(
+             row.controls.get('last_advisor_event_id', 0), message.chatwoot_message_id)}
+         value = service.state(row)
+@@ -92,15 +92,12 @@
+             value['post_quote_pending'] = previous['post_quote_pending']
+         if previous.get('alternative_pending'):
+             value['alternative_pending'] = previous['alternative_pending']
+         # A delayed advisor webhook must not swallow a newer customer question.
+-        newer = db.scalar(select(MessageEvent).where(
+-            MessageEvent.conversation_state_id == conversation.id,
+-            MessageEvent.private.is_(False),
+-            MessageEvent.direction.in_(['incoming', 'outgoing']),
+-            MessageEvent.chatwoot_message_id > message.chatwoot_message_id)
+-            .order_by(MessageEvent.chatwoot_message_id.desc()))
+-        if newer and newer.direction == 'incoming':
++        # Reuse the same visible, ordered history for both the model and the
++        # trigger. A later IG tombstone is neither a question nor an answer.
++        newer = history[-1] if history else None
++        if newer and newer.direction == 'incoming' and newer.chatwoot_message_id > message.chatwoot_message_id:
+             value.update(pending_event='customer_message',
+                          buffered_questions=[f'cw-{newer.chatwoot_message_id}'])
+             row.due_at = utcnow()
+         service.save(row, value)
+@@ -118,8 +115,29 @@
          row.controls = {**row.controls, 'channel_return_requested': None}
      if row:
          row.controls = {**row.controls, 'last_advisor_event_id': message.chatwoot_message_id}
@@ -489,7 +556,7 @@
                {'message_id': message.chatwoot_message_id})
          return
      if advisor_replied(db, conversation, session_for(db, conversation.id), message):
-@@ -913,70 +934,163 @@
+@@ -913,70 +931,163 @@
      if message and not message.private and ig_tombstone(conversation, message):
          return conversation.inbox.chatwoot_inbox_id
  
@@ -704,7 +771,7 @@
      return True
  
  
-@@ -999,28 +1113,10 @@
+@@ -999,28 +1110,10 @@
      matches = [mid for mid, attrs in deleted if attrs.get('deleted') is True
                 and not attrs.get('external_echo') and f'cw-{mid}' in inputs]
      if not matches:
@@ -733,7 +800,7 @@
      return True
  
  
-@@ -1064,13 +1160,18 @@
+@@ -1064,13 +1157,18 @@
      original = db.scalar(select(MessageEvent).where(MessageEvent.conversation_state_id == conversation.id,
          MessageEvent.chatwoot_message_id == payload['id'])) if conversation else None
      if original and (original.private or original.direction != 'incoming'):
@@ -752,7 +819,7 @@
      if not ig_deleted(payload):
          return False
      description = _ig_description(original)
-@@ -1081,16 +1182,41 @@
+@@ -1081,16 +1179,41 @@
      original.content, original.attachments, original.content_attributes = '', [], {'deleted':True}
      row = session_for(db, conversation.id)
      _ig_revoke(db, row, original.chatwoot_message_id)
@@ -953,7 +1020,7 @@
      u = context.get('route_understanding') or {}
      routes = context['skills']['routes']
      return (_ALI_ID in routes and (routes[_ALI_ID].get('seasonal_pricing') or {}).get('schedule_mode') == 'fixed_dates'
-@@ -1062,64 +1143,173 @@
+@@ -1062,64 +1143,187 @@
      if not _ali_relevant(context):
          return ''
      u = context.get('route_understanding') or {}
@@ -1028,27 +1095,41 @@
 +def _ali_confirmed(context, day):
 +    """A catalog advisory requires an earlier delivered warning and a later customer answer."""
 +    import re
-+    warned = confirmed = False
++    # A month in a comparison or an options question is not consent. Require
++    # a positive choice tied to this date, or a direct answer to its warning.
++    target = (rf'(?:{day.year}[年/.-])?(?:0?{day.month}|{consultation._MONTH_WORDS[day.month]})'
++              rf'(?:月(?:0?{day.day}[號号日])?|[/.-]0?{day.day})')
++    choice = (r'(?:好的?[,。!]?)?(?:我[們们]?)?(?:[還还]是|仍然?|照[樣样]|就)?'
++              r'(?:(?:[確确][認认定]|[決决]定|[堅坚]持)(?:要)?(?:[選选][擇择]?)?|(?:想要?|要)?[選选][擇择]?)'
++              + target + r'(?:的?(?:[團团]期?|出[發发]))?[!。~]*')
++    warned = direct = confirmed = False
 +    for m in context.get('messages', []):
 +        if m.get('private') or m.get('id') in (context.get('product_title_message_ids') or []):
 +            continue
 +        text = m.get('content') or ''
 +        if m.get('direction') == 'outgoing' and m.get('status') in consultation.DELIVERED:
++            direct = False
 +            if m.get('route_variant') in ('', None, _ALI_ID) and re.search(r'封山|山口.{0,6}[關关封][閉闭]', text):
-+                warned = any(month == day.month and year in (0, day.year) and n in (0, day.day)
-+                             for year, month, n in _ali_dates(text))
++                dates = _ali_dates(text)
++                warned = bool(dates) and all(month == day.month and year in (0, day.year) and n in (0, day.day)
++                                             for year, month, n in dates)
++                direct = warned and re.search(
++                    r'(?:[選选][擇择]?|[確确][認认定]|接受|[還还]想|仍想)'
++                    r'.{0,8}(?:[這这]個?日期|[這这][天團团]|[團团]期|風險|风险|出[發发]|參加|参加|'
++                    + target + r')[嗎吗呢?？]', _ali_date_text(text))
 +                confirmed = False
 +            elif m.get('question_topic') or re.search('[？?]', text):
 +                warned = False
-+        elif warned and m.get('direction') == 'incoming':
++        elif (warned or confirmed) and m.get('direction') == 'incoming':
 +            dates = _ali_dates(text)
-+            if re.search(r'不[想要選选去行能會会確确]|取消|改[成為为]|[暫暂]不', text) or (
-+                    dates and not any(month == day.month and year in (0, day.year) and n in (0, day.day)
-+                                      for year, month, n in dates)):
++            reply = _ali_date_text(text)
++            if re.search(r'不[想要選选去行能會会確确]|取消|改[成為为]|[暫暂]不', text) or any(
++                    month != day.month or year not in (0, day.year) or n not in (0, day.day) for year, month, n in dates):
 +                warned = confirmed = False
-+            elif (dates and re.search(r'仍|[還还]是|[選选]|[確确][認认]|[堅坚]持|照[樣样]', text)
-+                  or re.fullmatch(r'\s*(?:是的?|對的?|[確确][認认]|好[的啊]?|可以|沒問題|没问题)[！!。~～\s]*', text)):
++            elif (warned and re.fullmatch(choice, re.split(r'[,。](?=[請请麻費费團团價价])', reply, 1)[0])
++                  or direct and re.fullmatch(r'(?:是的?|對的?|[確确][認认]|好[的啊]?|可以|沒問題|没问题)[!。~]*', reply)):
 +                confirmed = True
++            direct = False
 +    return confirmed
 +
 +
@@ -1140,7 +1221,7 @@
              for c in checked.values())):
          raise ValueError('有明確日期或已有核價結果，不套通用起價。核完月份用quoted返回的ID，不能報價則只說待確認。')
      rows = {}
-@@ -1243,9 +1433,9 @@
+@@ -1243,9 +1447,9 @@
          if not has_ref or raw.strip() or (m.get('quote_options') and m.get('script_id')):
              raise ValueError('阿里團費不可自行填寫。請單獨用空text與price_ali_from（未知月份）或已核對的price_XX，其他答覆另寫。')
          reference = keys == [_ALI_FROM]

@@ -89,6 +89,11 @@ def october(answer, **flags):
     ('好的', {'status': 'failed'}), ('是', {'private': True}), ('可以', {'route_variant': OVERVIEW}),
     ('好', {'content': '9月可能下雪封山，您還想選這個日期嗎？'}),
     ('不想去10月', {}), ('10月會下雪嗎？', {}), ('想了解風險', {}),
+    ('10月還是有機會封山嗎？', {}), ('10月有哪些選擇？', {}), ('9月還是10月比較好？', {}),
+    ('如果選10月還需要其他費用嗎', {}), ('我選10月嗎？', {}), ('還是想選10月或9月', {}),
+    ('好', {'content': '10月可能下雪封山，要不要我介紹別條線？'}),
+    ('是的', {'content': '10月可能下雪封山，還想了解其他方案嗎？'}),
+    ('可以', {'content': '10月可能下雪封山，您要改選9月嗎？'}),
 ])
 def test_october_requires_real_warning_and_confirmation(answer, flags):
     x = october(answer, **flags)
@@ -96,7 +101,16 @@ def test_october_requires_real_warning_and_confirmation(answer, flags):
         resolve(x, dict(script_id='price_10'), checks=[lookup(x, 10)])
 
 
-@pytest.mark.parametrize('answer', ['好的', '是的', '還是想選十月，請報價'])
+def test_october_short_assent_is_bound_to_the_warning_question():
+    x = october('10月還會下雪嗎？')
+    x['messages'].extend([dict(direction='outgoing', status='delivered', content='要先看路線圖嗎？'),
+                          dict(direction='incoming', id='4', content='好的')])
+    x['buffered_questions'] = x['messages'][-1:]
+    with pytest.raises(ValueError, match='說明日期風險'):
+        resolve(x, dict(script_id='price_10'), checks=[lookup(x, 10)])
+
+
+@pytest.mark.parametrize('answer', ['好的', '是的', '還是想選十月，請報價', '我們確定選10月10日', '我就選10月，費用多少呢？'])
 def test_october_after_confirmation(answer):
     x = october(answer)
     card = resolve(x, dict(script_id='price_10'), checks=[lookup(x, 10)])['messages'][0]['text']

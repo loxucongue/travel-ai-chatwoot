@@ -139,6 +139,96 @@
  
  @pytest.mark.parametrize('rule_id', ['old-only', 'new-only', 'unknown'])
  def test_specific_or_unknown_rule_is_not_sent_as_shared(session_factory, monkeypatch, rule_id):
+--- a/backend/tests/test_gemini_fallback.py
++++ b/backend/tests/test_gemini_fallback.py
+@@ -21,8 +21,12 @@
+     monkeypatch.setattr(settings, 'gemini_model', 'gemini-2.5-flash')
+     monkeypatch.setattr(settings, 'deepseek_base_url', 'https://primary.invalid')
+     monkeypatch.setattr(settings, 'deepseek_api_key', 'primary-test-secret')
+     monkeypatch.setattr(settings, 'model_primary_cooldown_seconds', 60)
++    # MockTransport does no TLS. Load the actual trust store before testing
++    # sub-second request budgets, independent of file order on Windows.
++    tls = transport._model_ssl_context()
++    assert tls.check_hostname and transport._model_ssl_context() is tls
+     original = httpx.AsyncClient
+     requests = []
+     handlers = {}
+     async def handle(request):
+@@ -289,16 +293,45 @@
+     assert saved['usage_known'] and saved['cost_basis'] == 'gateway_estimate'
+     assert saved['charged_or_reserved_cny'] == pytest.approx(.0011)
+ 
+ 
++def test_transport_setup_consumes_the_same_deadline_as_the_response(gateway, monkeypatch):
++    handlers, requests, records = gateway
++    monkeypatch.setattr(settings, 'gemini_fallback_enabled', False)
++    context = transport._model_ssl_context()
++    def slow_init():
++        time.sleep(.25)
++        return context
++    async def otherwise_healthy(request):
++        await asyncio.sleep(.24)
++        return success(request)
++    monkeypatch.setattr(transport, '_model_ssl_context', slow_init)
++    handlers['primary.invalid'] = otherwise_healthy
++    with pytest.raises(TimeoutError):
++        transport._post_with_deadline(payload(), .4)
++    assert len(requests) == len(records) == 1 and records[0]['status'] == 'failed'
++
++
+ def test_slow_healthy_primary_is_not_cut_off_at_half_the_budget(gateway):
+     handlers, requests, records = gateway
++    # Windows 3.11 uses GetTickCount64 with a 15.625 ms resolution.
++    # asyncio coalesces adjacent timers within that resolution. Use a
++    # high-resolution wall clock on this single test loop, never extra time.
++    if time.get_clock_info('monotonic').resolution > .001:
++        runner = transport._transport.runner = asyncio.Runner()
++        loop = runner.get_loop()
++        loop.time = time.perf_counter
++        loop._clock_resolution = time.get_clock_info('perf_counter').resolution
++    started = time.perf_counter()
+     async def healthy_but_slow(request):
++        # Check the real allocated request budget as well as the provider.
++        assert .24 < request.extensions['timeout']['read'] <= .4 * 2 / 3
+         await asyncio.sleep(.24)
+         return success(request)
+     handlers['primary.invalid'] = healthy_but_slow
+     handlers['fallback.invalid'] = lambda request: httpx.Response(503)
+     result = transport._post_with_deadline(payload(), .4)
++    assert .24 <= time.perf_counter()-started < .4
+     assert result.extensions['model_provider'] == 'deepseek'
+     assert len(requests) == len(records) == 1
+ 
+ 
+--- a/backend/tests/test_human_return_20261016.py
++++ b/backend/tests/test_human_return_20261016.py
+@@ -177,9 +177,25 @@
+         requests.append(payload)
+         return httpx.Response(200,request=httpx.Request('POST','https://model.invalid'),json={
+             'choices':[{'message':{'content':json.dumps({'action':'reply','messages':[{'text':'您和家人討論得如何呢？'}]})}}]})
+     monkeypatch.setattr(runtime,'_post_with_deadline',post)
+-    decision,logs,digest=runtime.run_agent({'state':{'human_followup':True},'messages':[]})
++    from app.reception_v3 import repetition
++    from test_advisor_followup_boundaries_20261029 import context, response
++    reviews=[]
++    def review(payload,timeout):
++        reviews.append(payload)
++        return response({'remove_clause_ids':[]})
++    monkeypatch.setattr(repetition,'_post_with_deadline',review)
++    # An armed timer without a due event must not run either model.
++    skipped,trace,_=runtime.run_agent({'state':{'human_followup':True},'messages':[]})
++    assert skipped['action']=='wait' and not skipped['messages']
++    assert trace[0]['error_code']=='not_due' and not requests and not reviews
++
++    # Follow-up #493 has reached its deadline and includes the advisor's actual quote.
++    decision,logs,digest=runtime.run_agent(context())
++    assert len(requests)==len(reviews)==1
++    assert logs[-1]['node']=='repetition_review' and logs[-1]['status']=='completed'
++    assert decision['action']=='reply' and not decision['messages'][0]['quote_options']
+     assert decision['messages'][0]['text']=='您和家人討論得如何呢？'
+     assert requests[0]['max_tokens']==800 and requests[0]['thinking']['type']=='disabled'
+     assert 'tools' not in requests[0] and logs[0]['node']=='advisor_followup'
+ 
 --- a/backend/tests/test_itinerary_preview_20261025.py
 +++ b/backend/tests/test_itinerary_preview_20261025.py
 @@ -45,16 +45,35 @@

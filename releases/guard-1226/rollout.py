@@ -24,10 +24,16 @@ STAGE25 = 'f3b5af977e0f113c3ac3a4a29497d2966de98052'
 QUOTE26 = '9e2cbb0f1f273ca24e64e895cec4fd7d619c9c04'
 MONTH26 = 'fd6285ae48c79bc7c2b6142c6e93eaa1328fbbf9'
 BASE = 'd680c17fe52f7079042d43c395bcb07cba2aed68'
-TARGET = 1024603
+ATTEMPT = 'd3af281f8475c97e1dab1c39d3480911afcecc9c'
+recovery_dir = ROOT/'backups'/('guard26-'+ATTEMPT[:8])
+reverted = json.loads((recovery_dir/'progress.json').read_bytes())
+assert reverted['status']=='rolled_back' and reverted['pid'] > 1
+TARGET = reverted['pid']
 # These files were previously read from the shared app. Only the worker
 # gets private bindings. Check their original bytes on every other service.
+FOLLOWUP = 'reception_v3/human_followup.py'
 NEWLY_BOUND = {
+    FOLLOWUP: "98141191b387d8c35013a8959954811efc659eb3e79846f852d29f6b640ee80c",
     "business_labels.py": "e224c381fc5bf2f73798df200f8c81287679407a7c23c9cc79ecbb002fc80f7a",
     "conversation_labels.py": "c3992090209e4d6d82faa480bb263e67976de376763660faba9f558a6df4ccad",
     "delivery_status.py": "e0f8d2a3451d701a785784e74db9e581d25f02fad2c5617b304b92d98533ebde",
@@ -118,7 +124,16 @@ quote, QUOTE_MOUNTS = layer(QUOTE, ROOT/'backups/quote26-9e2cbb0f', QUOTE26, STA
                             stage['digest'], STAGE_MOUNTS)
 month, MONTH_MOUNTS = layer(MONTH, ROOT/'backups/month26-fd6285ae', MONTH26, QUOTE26, quote['digest'], QUOTE_MOUNTS)
 sig, OLD_MOUNTS = layer(ADVISOR, prior, BASE, MONTH26, month['digest'], MONTH_MOUNTS)
-assert sig['pid'] == TARGET
+assert sig['pid'] == 1024603
+# Successor PID must be a verified rollback of precisely this worker.
+assert json.loads((recovery_dir/'old-worker.json').read_bytes())['pid'] == sig['pid']
+assert json.loads((recovery_dir/'public-auth-after.json').read_bytes())['status']=='passed'
+assert json.loads((recovery_dir/'rolled-back.json').read_bytes())['pids']['china2go-worker']==TARGET
+assert json.loads((recovery_dir/'old-worker.json').read_bytes())['digest']=={
+    **sig['digest'], **{k:v for k,v in NEWLY_BOUND.items() if k != FOLLOWUP}}
+# The earlier attempt did not bind this file. Pin its shared bytes separately.
+assert r.sha(r.app/FOLLOWUP) == NEWLY_BOUND[FOLLOWUP]
+assert r.cmd('git','-C',str(ROOT/'releases'/('guard26-'+ATTEMPT[:8])),'rev-parse','HEAD')==ATTEMPT
 manifest = json.loads((HERE/'manifest.json').read_bytes())
 assert set(manifest) == EXPECTED_CHANGES
 assert set(manifest) - set(OLD_MOUNTS) == set(NEWLY_BOUND)
@@ -258,24 +273,46 @@ def isolated(phase):
 def drain(db, current, standby, new):
     def report():
         return db.execute('select refreshed_at,unixepoch()-unixepoch(refreshed_at) from bi_refresh where id=1').fetchone()
-    assert report()[0]
+    last = report()[0]
+    assert last
     r.log(waiting_for_report=True,old=current,standby=standby)
     until = time.monotonic()+2400
-    while time.monotonic()<until:
-        _, age = report()
-        if 0 <= age < 45 and not r.backlog(db) and not db.execute(
+    checked = 0
+    # Old schedulers could immediately restart a long scan. Validate all
+    # expensive invariants *before* the commit edge. A stale refresh, even
+    # one a few seconds ago, is no evidence that the thread is quiescent.
+    while time.monotonic() < until:
+        if time.monotonic() >= checked:
+            assert r.pid(unit)==current and r.pid(r.temp)==standby and r.ownership(current)
+            worker(current, not new)
+            worker(standby, new)
+            check_config(new)
+            checked = time.monotonic()+5
+            observed = time.monotonic()
+            last = report()[0]
+        prior_poll, observed = observed, time.monotonic()
+        stamp, age = report()
+        if stamp == last:
+            time.sleep(.025)
+            continue
+        last = stamp
+        if not 0 <= age <= 3 or observed-prior_poll > .12:
+            continue
+        if r.backlog(db) or db.execute(
                 "select 1 from automation_runs where id>(select max(id)-200 from automation_runs) "
-                "and status in ('running','processing','leased','pending') limit 1").fetchone() and not db.execute(
+                "and status in ('running','processing','leased','pending') limit 1").fetchone() or db.execute(
                 "select 1 from outbound_messages where id>(select max(id)-200 from outbound_messages) "
                 "and status in ('sending','submitting') limit 1").fetchone():
-            break
-        time.sleep(.35)
+            continue
+        assert r.pid(unit)==current and r.pid(r.temp)==standby and r.ownership(current)
+        assert r.prop(unit, 'SubState')=='running'
+        # refreshed_at is computed before COMMIT, which takes hundreds of ms.
+        # Bound the elapsed time since the last read of the previous row.
+        if time.monotonic()-prior_poll > .2:
+            continue
+        break
     else:
         raise TimeoutError('BI/queue did not reach a safe drain point')
-    assert r.pid(unit)==current and r.pid(r.temp)==standby and r.ownership(current)
-    worker(current, not new)
-    worker(standby, new)
-    check_config(new)
     r.stop(unit,current)
 
 

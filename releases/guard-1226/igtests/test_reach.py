@@ -303,3 +303,74 @@ def test_repeated_withdrawal_does_not_duplicate_notes_or_clear_unrelated_facts(s
         "_consultation_needs": {"departure": {"message_id": f"cw-{MID + 1}", "quote": "日期再確認"}},
     }
     assert len(s.db.scalars(select(Notification)).all()) == 1
+
+
+@pytest.mark.parametrize("other_question", [False, True])
+def test_delayed_public_advisor_response_does_not_rearm_withdrawn_message(
+    setup, monkeypatch, other_question
+):
+    from app.models import utcnow
+
+    s = setup
+    client = prepare(s, monkeypatch)
+    incoming(s, 0, "八月天氣如何？")
+    assert run(s, monkeypatch, ["八月大致溫暖。"]).status == "completed"
+    live.deliver_one(s.db, s.row)
+    assert client.create_text_message.call_count == 1
+    if other_question:
+        incoming(s, 50, "可以介紹風景嗎？")
+    incoming(s, 51, "兩位")
+    mirror(s, mid=MID + 51)
+    advisor = MessageEvent(
+        conversation_state_id=s.conversation.id,
+        chatwoot_message_id=MID + 49,
+        direction="outgoing",
+        content="顧問補充",
+        attribution="inferred_human",
+        status="sent",
+        private=False,
+        created_at=utcnow(),
+    )
+    s.db.add(advisor)
+    s.db.flush()
+    live.record_human_reply(s.db, s.conversation, advisor)
+    s.db.commit()
+    s.db.expire_all()
+    v = service.state(s.row)
+    assert v["buffered_questions"] == ([f"cw-{MID + 50}"] if other_question else [])
+    observed = []
+    result = run(s, monkeypatch, ["風景很美。"], before=lambda ctx: observed.append(ctx))
+    live.deliver_one(s.db, s.row)
+    if other_question:
+        assert v["pending_event"] == "customer_message" and result.status == "completed"
+        (context,) = observed
+        assert [m["content"] for m in context["buffered_questions"]] == ["可以介紹風景嗎？"]
+        assert all(m["id"] != f"cw-{MID + 51}" for m in context["messages"])
+        assert client.create_text_message.call_count == 2
+    else:
+        assert not v.get("pending_event") and not s.row.due_at
+        assert not observed and client.create_text_message.call_count == 1
+
+
+@pytest.mark.parametrize("other_question", [False, True])
+def test_operator_return_excludes_unseen_tombstones_and_keeps_independent_questions(
+    setup, monkeypatch, other_question
+):
+    from app.models import utcnow
+
+    s = setup
+    client = prepare(s, monkeypatch)
+    if other_question:
+        incoming(s, 1, "幾月可以出發？")
+    # A deletion arrived before this session saw any original content.
+    mirror(s, mid=MID + 2, created_at=utcnow())
+    assert all(m["id"] != f"cw-{MID + 2}" for m in s.row.messages)
+    live.return_by_ai_label(s.db, s.conversation)
+    s.db.commit()
+    s.db.expire_all()
+    v = service.state(s.row)
+    assert f"cw-{MID + 2}" not in v["operator_resume_history_ids"]
+    assert all(m["id"] != f"cw-{MID + 2}" for m in s.row.messages)
+    assert v["buffered_questions"] == ([f"cw-{MID + 1}"] if other_question else [])
+    assert v["pending_event"] == ("customer_message" if other_question else None)
+    assert not client.create_text_message.called
