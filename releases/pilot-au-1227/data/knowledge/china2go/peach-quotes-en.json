@@ -1,0 +1,23 @@
+{
+  "locale": "en",
+  "templates": {
+    "peach_9d_2027": {
+      "title": "Tibet peach blossoms · 9 days",
+      "source_sha256": {
+        "shared": "874fee48e8106716b6b69ad0671b8c6924caf32ce2413c3a5081f18018e2836c",
+        "private": "6d73b77f247f40edb30357e95b3044904b0f3c0803a1cda2565740b32dfb7cf2"
+      }
+    },
+    "peach_11d_2027": {
+      "title": "Tibet peach blossoms and Everest · 11 days",
+      "source_sha256": {
+        "shared": "2a6726e56ac376f7f12371fcdfefc59ea8576218183f78d8dccbec733954f921",
+        "private": "35f63585e369d1127d01dec1c9b61755e8d4a9e804c8372658b8a851cdb85572"
+      }
+    }
+  },
+  "shared": "Shared tour (4–6 travellers): CNY {amount} per person",
+  "private": "Private tour: CNY {amount} per person",
+  "inclusions": "Rates assume two people sharing a room. Includes accommodation with oxygen and breakfast, a nine-seat VIP vehicle with oxygen, driver, guide, Tibet entry documents, altitude insurance and admission fees.",
+  "exclusions": "Excludes flights, lunch, dinner, tips and personal expenses."
+}
