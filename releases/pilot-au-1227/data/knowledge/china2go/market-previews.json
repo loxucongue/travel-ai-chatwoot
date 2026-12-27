@@ -1,0 +1,163 @@
+{
+  "revision": "preview-20261222-1",
+  "markets": {
+    "au": {
+      "label": "澳洲华语 · 西藏桃花",
+      "timezone": "Australia/Sydney",
+      "locale": "zh-Hans",
+      "products": [
+        "peach_9d_2027",
+        "peach_11d_2027"
+      ],
+      "channels": [
+        "WhatsApp",
+        "微信"
+      ],
+      "quote_wait": 180,
+      "inherit_cny_pricing": [
+        "peach_9d_2027",
+        "peach_11d_2027"
+      ],
+      "sales_note": "客户问澳元折合多少钱，交顾问核算，不能自行换汇。拼团上限六人，团期、名额及假日加价需再核实。"
+    },
+    "au_guest": {
+      "label": "澳洲外宾 · 西藏原平台咨询",
+      "timezone": "Australia/Sydney",
+      "locale": "en",
+      "products": [
+        "peach_9d_2027",
+        "peach_11d_2027"
+      ],
+      "channels": [],
+      "sales_note": "价格、成团方式和可用团期由本平台顾问接手核实。客户问团费当轮用 action=handoff，handoff_type=knowledge，handoff_reason 写清产品和待核问题。此动作静默交接，不另写告别或承诺。客户使用中文仍适用本规则，不套用华语团价格。"
+    },
+    "my": {
+      "label": "马来西亚 · 哈尔滨双语",
+      "timezone": "Asia/Kuala_Lumpur",
+      "locale": "zh-Hans",
+      "products": [
+        "harbin_winter_9d"
+      ],
+      "channels": [
+        "WhatsApp",
+        "微信"
+      ]
+    },
+    "sg": {
+      "label": "新加坡 · 哈尔滨双语",
+      "timezone": "Asia/Singapore",
+      "locale": "en",
+      "products": [
+        "harbin_winter_9d"
+      ],
+      "channels": [
+        "WhatsApp",
+        "微信"
+      ]
+    }
+  },
+  "products": {
+    "peach_9d_2027": {
+      "source": "西藏英文稿 3.txt L407–427，澳洲中文差异稿 4.txt L93–100",
+      "price_revision": "dde059f96cc23f3e74d56eed184007d002d87dffd2823a43d47895707cf92c55",
+      "zh-Hans": [
+        "西藏桃花 9 日",
+        "这条从林芝开始，先去嘎拉桃花村、波密看桃花，再去拉萨逛八廓街、参观布达拉宫。",
+        "比十一日线少了珠峰大本营和萨迦寺两天，保留赏花段，不用在绒布过夜。",
+        "波密一段有波堆桃花谷和嘎朗湖。花期一般在三月下旬至四月上旬，实际花况随天气变化。",
+        "九日的返程交通尚未确认。按十一日行程删去珠峰和萨迦两天推算，预计也经羊卓雍措和卡若拉冰川，可能从日喀则乘火车回拉萨。选线若取决于火车，需先查九日最终行程表。每日车程待核。"
+      ],
+      "zh-Hant": [
+        "西藏賞桃花 9 日遊",
+        "這趟從林芝出發，先到嘎拉桃花村和波密賞桃花，再到拉薩逛八廓街、參觀布達拉宮。",
+        "和 11 日遊相比，少了珠峰大本營和薩迦寺這兩天，保留賞花行程，也不用在絨布過夜。",
+        "在波密會去波堆桃花谷和嘎朗湖。花期通常在三月下旬到四月上旬，實際花況會隨天氣變化。",
+        "九日遊的回程交通還沒確認。按十一日行程扣掉珠峰和薩迦兩天推算，預計也會經過羊卓雍措和卡若拉冰川，可能從日喀則搭火車回拉薩。若是為了搭火車才選這條線，得先核對九日最終行程表。每天的車程還要確認。"
+      ],
+      "en": [
+        "Tibet in bloom · 9 days",
+        "Start in Nyingchi and see the blossoms around Gala and Bomi. In Lhasa, visit the Potala Palace and wander along Barkhor Street.",
+        "You keep the blossom stops and save two days by skipping Everest Base Camp, the night in Rongbuk and Sakya Monastery.",
+        "The Bomi section includes Bodui Peach Valley and Galang Lake. Late March to early April is the usual season. Actual bloom depends on the weather.",
+        "Return transport is unconfirmed. The provisional nine-day plan is inferred by removing the Everest and Sakya days. Yamdrok Lake and Karola Glacier are expected. The train from Shigatse to Lhasa is possible, pending the final itinerary. Check before recommending the shorter trip on that basis. Daily driving times need confirmation."
+      ],
+      "photos": {
+        "overview": {
+          "sha256": "d512aab30c041c845df5943a5a55d9426ade1e5f73dee33f955897086f48c7d6",
+          "source": "西藏英文图集 S9",
+          "en": "Peach blossoms and snow peaks",
+          "zh-Hans": "桃花与雪山",
+          "zh-Hant": "桃花與雪山"
+        }
+      }
+    },
+    "peach_11d_2027": {
+      "source": "西藏英文稿 3.txt L407–427，澳洲中文差异稿 4.txt L93–100",
+      "price_revision": "a371b1e4311746e83588bf3c37531420059a2344c4caa5586a159c5a6945e5db",
+      "zh-Hans": [
+        "西藏桃花与珠峰 11 日",
+        "前段在林芝和波密看桃花，沿途有波堆桃花谷和嘎朗湖。到了拉萨，可以逛八廓街、参观布达拉宫。",
+        "和九日线相比，十一日线多了珠峰大本营和萨迦寺。第八晚住在绒布一带，具体住宿地点待确认，第二天回日喀则。",
+        "第七天经羊卓雍措、卡若拉冰川去日喀则。第十天从日喀则坐火车回拉萨。三月下旬至四月上旬通常是赏花季，花况和山景视天气而定。"
+      ],
+      "zh-Hant": [
+        "西藏桃花與珠峰 11 日遊",
+        "行程前半段在林芝和波密賞桃花，沿途會去波堆桃花谷和嘎朗湖。到了拉薩，可以逛八廓街、參觀布達拉宮。",
+        "和 9 日遊相比，這趟多了珠峰大本營和薩迦寺。第 8 晚住在絨布一帶，實際住宿地點還要確認，隔天回日喀則。",
+        "第 7 天經羊卓雍措、卡若拉冰川前往日喀則，第 10 天搭火車回拉薩。三月下旬到四月上旬通常是賞花季，花況和山景都要看當時的天氣。"
+      ],
+      "en": [
+        "Tibet in bloom & Everest · 11 days",
+        "The trip starts in Nyingchi and Bomi, taking in Bodui Peach Valley and Galang Lake. In Lhasa, visit the Potala Palace and explore Barkhor Street.",
+        "The extra two days add Everest Base Camp and Sakya Monastery. Night eight is in the Rongbuk area. The exact accommodation needs confirmation. You return to Shigatse the following day.",
+        "Day seven includes Yamdrok Lake and Karola Glacier on the way to Shigatse. Day ten takes you back to Lhasa by train. Blossoms usually peak from late March to early April. Views depend on the weather."
+      ],
+      "photos": {
+        "overview": {
+          "sha256": "d512aab30c041c845df5943a5a55d9426ade1e5f73dee33f955897086f48c7d6",
+          "source": "西藏英文图集 S9",
+          "en": "Peach blossoms and snow peaks",
+          "zh-Hans": "桃花与雪山",
+          "zh-Hant": "桃花與雪山"
+        },
+        "highlights": {
+          "sha256": "f910c812edb760fbf9bebd980eac907c464a9e3f3d274843ac9dc8023432afa1",
+          "source": "西藏英文图集 C1",
+          "en": "Evening light on Everest",
+          "zh-Hans": "珠峰北壁日落",
+          "zh-Hant": "珠峰北壁夕照"
+        }
+      }
+    },
+    "harbin_winter_9d": {
+      "source": "哈尔滨海外双语业务稿 en-main.txt L81–177, L222, L304–329；cn-main.txt",
+      "zh-Hans": [
+        "哈尔滨、雪乡和长白山 9 日",
+        "如果你喜欢冰雕和灯光，可以看哈尔滨冰雪大世界。喜欢暖灯映着厚雪的夜景，可以多留意雪乡。",
+        "这条线还会去长白山。想玩雪的话，也可以聊聊松花湖滑雪和吉林雾凇。",
+        "冰雪大世界通常在十二月中下旬开放，当季开园日期尚需核实。雪乡的开放与积雪情况另查，两处能否同时看到需确认。圣诞、新年和春节的住宿和价格要另核实。资料未说明机票是否包含，也未确认航班起讫点。"
+      ],
+      "zh-Hant": [
+        "哈爾濱、雪鄉與長白山 9 日遊",
+        "想看冰雕和燈光，可以去哈爾濱冰雪大世界。如果喜歡溫暖的燈光映著厚厚積雪的夜景，雪鄉會更適合你。",
+        "這趟也會去長白山。想玩雪的話，我們還可以聊聊到松花湖滑雪或去吉林看霧凇。",
+        "冰雪大世界通常在十二月中下旬開放，當季開園日期還要確認。雪鄉的開放與積雪情況要另外查，能否同時看到兩處還不確定。聖誕節、新年和農曆春節期間的住宿和費用都要另外確認。機票是否包含及航班起訖點尚未確認。"
+      ],
+      "en": [
+        "Harbin, Snow Town & Changbai Mountain · 9 days",
+        "Harbin’s Ice and Snow World is the stop for illuminated ice sculptures. Snow Town has a different feel, with lanterns glowing under snow-covered roofs.",
+        "The route also takes in Changbai Mountain. If you want more time in the snow, we can look at skiing at Songhua Lake or seeing the frosted trees in Jilin.",
+        "Ice and Snow World usually opens in mid to late December. Check the season’s opening announcement. Snow Town access and snow cover need separate checks. Seeing both is not guaranteed. Holiday availability and rates need confirmation. Whether airfare is included and which airports are used are unconfirmed."
+      ],
+      "photos": {
+        "overview": {
+          "sha256": "300c71bd671def87a66045498fa0c6bd621e126d9df21c735b96a5e4eb2a875c",
+          "source": "哈尔滨海外双语资料 HB01",
+          "en": "Ice and Snow World at night",
+          "zh-Hans": "冰雪大世界夜景",
+          "zh-Hant": "冰雪大世界夜景"
+        }
+      }
+    }
+  }
+}
