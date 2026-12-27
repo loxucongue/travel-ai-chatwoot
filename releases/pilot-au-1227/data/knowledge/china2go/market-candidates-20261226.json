@@ -1,0 +1,4961 @@
+{
+  "revision": "inbound-20261227-3",
+  "markets": {
+    "au_page": {
+      "label": "澳洲共用页 · 华语团、外宾与哈尔滨",
+      "timezone": "Australia/Sydney",
+      "locale": "zh-Hans",
+      "style": "au",
+      "channels": [
+        "微信",
+        "WhatsApp"
+      ],
+      "quote_wait": 180,
+      "inherit_cny_pricing": [
+        "peach_9d_2027",
+        "peach_11d_2027"
+      ],
+      "sales_note": "共用页按客户所需服务选资料，服务未定时说明报价前提。",
+      "same_channel_families": [
+        "au_guest"
+      ],
+      "products": [
+        "tibet_overview_10d",
+        "tibet_essence_8d",
+        "tibet_linzhi_8d",
+        "tibet_winter_8d",
+        "peach_11d_2027",
+        "peach_9d_2027",
+        "harbin_winter_9d",
+        "au_guest_t5",
+        "au_guest_t6",
+        "au_guest_a8",
+        "au_guest_b8",
+        "au_guest_c9",
+        "au_guest_d9",
+        "au_guest_e10",
+        "au_guest_f11",
+        "au_guest_g13",
+        "au_guest_p11",
+        "au_guest_p9",
+        "au_guest_w8"
+      ]
+    },
+    "au_zh": {
+      "label": "澳洲华语 · 西藏与哈尔滨",
+      "timezone": "Australia/Sydney",
+      "locale": "zh-Hans",
+      "style": "au",
+      "channels": [
+        "微信",
+        "WhatsApp"
+      ],
+      "quote_wait": 180,
+      "inherit_cny_pricing": [
+        "peach_9d_2027",
+        "peach_11d_2027"
+      ],
+      "products": [
+        "tibet_overview_10d",
+        "tibet_essence_8d",
+        "tibet_linzhi_8d",
+        "tibet_winter_8d",
+        "peach_11d_2027",
+        "peach_9d_2027",
+        "harbin_winter_9d"
+      ]
+    },
+    "au_intl": {
+      "label": "澳洲外宾 · 西藏独立团",
+      "timezone": "Australia/Sydney",
+      "locale": "en",
+      "style": "au",
+      "channels": [],
+      "products": [
+        "au_guest_t5",
+        "au_guest_t6",
+        "au_guest_a8",
+        "au_guest_b8",
+        "au_guest_c9",
+        "au_guest_d9",
+        "au_guest_e10",
+        "au_guest_f11",
+        "au_guest_g13",
+        "au_guest_p11",
+        "au_guest_p9",
+        "au_guest_w8"
+      ]
+    },
+    "cn_extended": {
+      "label": "华东与北京 · 组合演练",
+      "timezone": "Asia/Taipei",
+      "locale": "zh-Hant",
+      "style": "tw",
+      "channels": [],
+      "rehearsal_only": true,
+      "sales_note": "先分清想单独游玩还是有几天可延伸。组合只给示例，逐项核实交通、住宿、门票和价格。",
+      "products": [
+        "jiangnan_micro_5d",
+        "beijing_micro_5d"
+      ]
+    }
+  },
+  "products": {
+    "tibet_overview_10d": {
+      "source": "H4:133-136 / H4:87-101 / H4:219-236 / H4:244 / H4:268-307 / H4:383-394 / H4:475-485",
+      "destination": "西藏",
+      "days": 10,
+      "family": "au",
+      "service_label": "华语团 · 中文导游",
+      "guidance": "按人民币报价，澳元请顾问另核。各州假期不同，年份或季节不合时，可讨论调期或一条合适替代。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "D1 · 抵达林芝后，休息适应。",
+            "source_ref": "H4:135",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 到色季拉山，远眺南迦巴瓦峰，再去鲁朗林海观景台。",
+            "source_ref": "H4:135",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · 游览秀巴古堡和巴松措，随后前往拉萨。",
+            "source_ref": "H4:135",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D6 · 游览羊卓雍措、卡若拉冰川和白居寺。",
+            "source_ref": "H4:135",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 经加乌拉山口，到绒布寺和珠峰大本营。",
+            "source_ref": "H4:135",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 到嘉措拉山口观景台，再去萨迦寺。",
+            "source_ref": "H4:135",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · 参观扎什伦布寺，再乘拉日铁路列车返回拉萨。",
+            "source_ref": "H4:135",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "D10 · 从拉萨返程。",
+            "source_ref": "H4:135",
+            "share_days": [
+              10
+            ]
+          },
+          {
+            "text": "房间和用车的供氧配置要按实际住宿与车型核对，不能保证固定浓度或时长。",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "第 4 至 5 天在拉萨，主要看布达拉宫、大昭寺、八廓街、扎基寺和色拉寺。两天的游览顺序要另核。",
+            "source_ref": "H4:135-136",
+            "share_days": [
+              4,
+              5
+            ],
+            "conditional_day": true
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "D1 · 抵達林芝後，休息適應。",
+            "source_ref": "H4:135",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 到色季拉山，遠眺南迦巴瓦峰，再去魯朗林海觀景台。",
+            "source_ref": "H4:135",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · 遊覽秀巴古堡和巴松措，隨後前往拉薩。",
+            "source_ref": "H4:135",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D6 · 遊覽羊卓雍措、卡若拉冰川和白居寺。",
+            "source_ref": "H4:135",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 經加烏拉山口，到絨布寺和珠峰大本營。",
+            "source_ref": "H4:135",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 到嘉措拉山口觀景台，再去薩迦寺。",
+            "source_ref": "H4:135",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · 參觀扎什倫布寺，再搭乘拉日鐵路列車返回拉薩。",
+            "source_ref": "H4:135",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "D10 · 從拉薩返程。",
+            "source_ref": "H4:135",
+            "share_days": [
+              10
+            ]
+          },
+          {
+            "text": "房間和用車的供氧配置要依實際住宿與車型核對，無法保證固定濃度或時長。",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "第 4 至 5 天在拉薩，主要看布達拉宮、大昭寺、八廓街、扎基寺和色拉寺。兩天的參觀順序要另核。",
+            "source_ref": "H4:135-136",
+            "share_days": [
+              4,
+              5
+            ],
+            "conditional_day": true
+          }
+        ],
+        "en": [
+          {
+            "text": "D1 · Arrive in Nyingchi and take time to rest and acclimatise.",
+            "source_ref": "H4:135",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · Visit Mount Sejila, look towards Namcha Barwa in the distance and stop at the Lulang Forest viewpoint.",
+            "source_ref": "H4:135",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · Visit Xiuba Ancient Castle and Basum Tso, then continue to Lhasa.",
+            "source_ref": "H4:135",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D6 · Visit Yamdrok Lake, Karola Glacier and Palcho Monastery.",
+            "source_ref": "H4:135",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · Travel via Gawu La Pass to Rongbuk Monastery and Everest Base Camp.",
+            "source_ref": "H4:135",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · Stop at the Gyatso La viewpoint, then visit Sakya Monastery.",
+            "source_ref": "H4:135",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · Visit Tashilhunpo Monastery, then take the Lhasa–Shigatse railway back to Lhasa.",
+            "source_ref": "H4:135",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "D10 · Depart from Lhasa for your return journey.",
+            "source_ref": "H4:135",
+            "share_days": [
+              10
+            ]
+          },
+          {
+            "text": "Room and vehicle oxygen equipment varies. The set-up, duration and concentration need checking for the specific hotel and vehicle.",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "Days 4 and 5 in Lhasa cover the Potala Palace, Jokhang Temple, Barkhor Street, Zaki Temple and Sera Monastery. The order over the two days needs checking.",
+            "source_ref": "H4:135-136",
+            "share_days": [
+              4,
+              5
+            ],
+            "conditional_day": true
+          }
+        ]
+      },
+      "passport_notice_days": 45,
+      "guide_terms": {
+        "zh-Hans": "华语拼团的团费按中文导游服务计算。如果需要英文或中英双语导游，两位起可考虑独立包团，费用和导游档期需要另行确认。",
+        "zh-Hant": "華語拼團的團費按中文導遊服務計算。如果需要英文或中英雙語導遊，兩位起可考慮獨立包團，費用和導遊檔期需要另行確認。",
+        "en": "Shared tour prices are based on a Mandarin-speaking guide. If you need a guide who speaks English or both Mandarin and English, a private tour for two or more may be an option. The price and guide availability need separate confirmation."
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "西藏华语固定团每团4至6位，报名人数与成团、余位分开。选中导时1至3位可谈拼团，4至6位团型未定先比较拼团或独立，超过6位另核安排，不预选包团。问能否换英文或双语、是否同价，说明导游服务条件后继续咨询。明确委托核外语导游费用或档期才交顾问。华语普通询价照常答。已知外籍护照且距出发不足45天时暂停报价、转真人核办件。华语团有长者再核年龄和证件，65至75岁持台胞证核健康证明，回乡证或外国护照先告知。75岁及以上、幼童另核接待条件和替代行程。本地城市、州、家庭可休时间分别看本人表达，只追问影响当前建议的条件。",
+        "西藏华语线路有简体和英文地图，目前均无已核定可发送版，可用所需语言文字说明路线。"
+      ],
+      "zh-Hans": [
+        "西藏全览 10 日",
+        "想从林芝慢慢走到珠峰大本营，可以先在林芝住两晚，游鲁朗林海、远眺南迦巴瓦峰，再经巴松措进拉萨。",
+        "后半段经羊卓雍措和卡若拉冰川到日喀则，第七天前往绒布寺与珠峰大本营，第九天搭拉日铁路回拉萨。",
+        "布达拉宫与色拉寺分两天参观，先后要按出发日核实。看见雪峰也要碰上好天气。"
+      ],
+      "zh-Hant": [
+        "西藏全覽 10 日",
+        "想從林芝慢慢走到珠峰大本營，可以先在林芝住兩晚，遊魯朗林海、遠眺南迦巴瓦峰，再經巴松措進拉薩。",
+        "後半段經羊卓雍措和卡若拉冰川到日喀則，第七天前往絨布寺與珠峰大本營，第九天搭拉日鐵路回拉薩。",
+        "布達拉宮與色拉寺分兩天參觀，先後要按出發日核實。看見雪峰也要碰上好天氣。"
+      ],
+      "en": [
+        "Tibet from Nyingchi to Everest in 10 days",
+        "Spend the first two nights in Nyingchi, with Lulang Forest and views towards Namcha Barwa, before heading to Lhasa via Basum Tso.",
+        "Travel past Yamdrok Lake and Karola Glacier to Shigatse. Day 7 takes you to Rongbuk Monastery and Everest Base Camp, with the railway back to Lhasa on day 9.",
+        "The Potala and Sera visits fall on separate days. Their order needs confirmation, and mountain views depend on the weather."
+      ],
+      "photos": {
+        "au_a10_en": {
+          "kind": "route_map",
+          "document_locale": "en",
+          "sha256": "c6be60ca076e357d1502e8523d44c1f9de8ba2d91c3fe15ac7cb55215c091d5c",
+          "verified_for_delivery": false,
+          "source_ref": "H4:136",
+          "zh-Hans": "西藏全览 10 日 · 英文图",
+          "zh-Hant": "西藏全覽 10 日 · 英文圖",
+          "en": "Tibet from Nyingchi to Everest in 10 days · English map"
+        },
+        "au_a10_zh": {
+          "kind": "route_map",
+          "document_locale": "zh-Hans",
+          "sha256": "cf2574ba202e12b45fdce0261b76af5d6535b70d8ff4f0ae0429982c70bb8652",
+          "verified_for_delivery": false,
+          "source_ref": "H4:135",
+          "zh-Hans": "西藏全览 10 日 · 简体图",
+          "zh-Hant": "西藏全覽 10 日 · 簡體圖",
+          "en": "Tibet from Nyingchi to Everest in 10 days · Chinese map"
+        }
+      }
+    },
+    "tibet_essence_8d": {
+      "source": "H4:137-140 / H4:87-101 / H4:219-236 / H4:244 / H4:268-307 / H4:383-394 / H4:475-485",
+      "destination": "西藏",
+      "days": 8,
+      "family": "au",
+      "service_label": "华语团 · 中文导游",
+      "guidance": "按人民币报价，澳元请顾问另核。各州假期不同，年份或季节不合时，可讨论调期或一条合适替代。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "D1 · 抵达拉萨后，休息适应。",
+            "source_ref": "H4:139",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 参观扎基寺和色拉寺。",
+            "source_ref": "H4:139",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · 参观布达拉宫和大昭寺，再逛八廓街。",
+            "source_ref": "H4:139",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · 游览羊卓雍措、卡若拉冰川和白居寺。",
+            "source_ref": "H4:139",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 经加乌拉山口，到绒布寺和珠峰大本营。",
+            "source_ref": "H4:139",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · 到嘉措拉山口观景台，再去萨迦寺。",
+            "source_ref": "H4:139",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 参观扎什伦布寺，再乘拉日铁路列车返回拉萨。",
+            "source_ref": "H4:139",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 从拉萨返程。",
+            "source_ref": "H4:139",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "房间和用车的供氧配置要按实际住宿与车型核对，不能保证固定浓度或时长。",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "D1 · 抵達拉薩後，休息適應。",
+            "source_ref": "H4:139",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 參觀扎基寺和色拉寺。",
+            "source_ref": "H4:139",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · 參觀布達拉宮和大昭寺，再逛八廓街。",
+            "source_ref": "H4:139",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · 遊覽羊卓雍措、卡若拉冰川和白居寺。",
+            "source_ref": "H4:139",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 經加烏拉山口，到絨布寺和珠峰大本營。",
+            "source_ref": "H4:139",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · 到嘉措拉山口觀景台，再去薩迦寺。",
+            "source_ref": "H4:139",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 參觀扎什倫布寺，再搭乘拉日鐵路列車返回拉薩。",
+            "source_ref": "H4:139",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 從拉薩返程。",
+            "source_ref": "H4:139",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "房間和用車的供氧配置要依實際住宿與車型核對，無法保證固定濃度或時長。",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          }
+        ],
+        "en": [
+          {
+            "text": "D1 · Arrive in Lhasa and take time to rest and acclimatise.",
+            "source_ref": "H4:139",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · Visit Zhaji Temple and Sera Monastery.",
+            "source_ref": "H4:139",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · Visit the Potala Palace and Jokhang Temple, then stroll along Barkhor Street.",
+            "source_ref": "H4:139",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · Visit Yamdrok Lake, Karola Glacier and Palcho Monastery.",
+            "source_ref": "H4:139",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · Travel via Gawu La Pass to Rongbuk Monastery and Everest Base Camp.",
+            "source_ref": "H4:139",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · Stop at the Gyatso La viewpoint, then visit Sakya Monastery.",
+            "source_ref": "H4:139",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · Visit Tashilhunpo Monastery, then take the Lhasa–Shigatse railway back to Lhasa.",
+            "source_ref": "H4:139",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · Depart from Lhasa for your return journey.",
+            "source_ref": "H4:139",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "Room and vehicle oxygen equipment varies. The set-up, duration and concentration need checking for the specific hotel and vehicle.",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          }
+        ]
+      },
+      "passport_notice_days": 45,
+      "guide_terms": {
+        "zh-Hans": "华语拼团的团费按中文导游服务计算。如果需要英文或中英双语导游，两位起可考虑独立包团，费用和导游档期需要另行确认。",
+        "zh-Hant": "華語拼團的團費按中文導遊服務計算。如果需要英文或中英雙語導遊，兩位起可考慮獨立包團，費用和導遊檔期需要另行確認。",
+        "en": "Shared tour prices are based on a Mandarin-speaking guide. If you need a guide who speaks English or both Mandarin and English, a private tour for two or more may be an option. The price and guide availability need separate confirmation."
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "西藏华语固定团每团4至6位，报名人数与成团、余位分开。选中导时1至3位可谈拼团，4至6位团型未定先比较拼团或独立，超过6位另核安排，不预选包团。问能否换英文或双语、是否同价，说明导游服务条件后继续咨询。明确委托核外语导游费用或档期才交顾问。华语普通询价照常答。已知外籍护照且距出发不足45天时暂停报价、转真人核办件。华语团有长者再核年龄和证件，65至75岁持台胞证核健康证明，回乡证或外国护照先告知。75岁及以上、幼童另核接待条件和替代行程。本地城市、州、家庭可休时间分别看本人表达，只追问影响当前建议的条件。",
+        "西藏华语线路有简体和英文地图，目前均无已核定可发送版，可用所需语言文字说明路线。"
+      ],
+      "zh-Hans": [
+        "西藏精华 8 日",
+        "从拉萨进出，先逛扎基寺、色拉寺、布达拉宫、大昭寺和八廓街，再前往珠峰大本营。",
+        "第四天走羊卓雍措、卡若拉冰川和白居寺，第五天到绒布寺与珠峰大本营。",
+        "回程经萨迦寺和扎什伦布寺，第七天搭拉日铁路回拉萨。珠峰附近住宿和车票要按日期确认。"
+      ],
+      "zh-Hant": [
+        "西藏精華 8 日",
+        "從拉薩進出，先逛扎基寺、色拉寺、布達拉宮、大昭寺和八廓街，再前往珠峰大本營。",
+        "第四天走羊卓雍措、卡若拉冰川和白居寺，第五天到絨布寺與珠峰大本營。",
+        "回程經薩迦寺和扎什倫布寺，第七天搭拉日鐵路回拉薩。珠峰附近住宿和車票要按日期確認。"
+      ],
+      "en": [
+        "Lhasa and Everest in 8 days",
+        "Start and finish in Lhasa. Visit Zhaji, Sera, the Potala Palace, Jokhang Temple and Barkhor Street before heading to Everest Base Camp.",
+        "Day 4 takes in Yamdrok Lake, Karola Glacier and Palcho Monastery. Day 5 continues to Rongbuk and Everest Base Camp.",
+        "On the way back, visit Sakya and Tashilhunpo before taking the train to Lhasa on day 7. Accommodation near Everest and rail tickets need checking for your dates."
+      ],
+      "photos": {
+        "au_b8_en": {
+          "kind": "route_map",
+          "document_locale": "en",
+          "sha256": "c63c0373b255efb0334f27fec60090dccbcca6ef66ba2597e83fda6e56e34288",
+          "verified_for_delivery": false,
+          "source_ref": "H4:140",
+          "zh-Hans": "西藏精华 8 日 · 英文图",
+          "zh-Hant": "西藏精華 8 日 · 英文圖",
+          "en": "Lhasa and Everest in 8 days · English map"
+        },
+        "au_b8_zh": {
+          "kind": "route_map",
+          "document_locale": "zh-Hans",
+          "sha256": "b92935d4c49382c0ee048ff63bbe37b05a5b3133466010f5f24ed9df602b2c46",
+          "verified_for_delivery": false,
+          "source_ref": "H4:139",
+          "zh-Hans": "西藏精华 8 日 · 简体图",
+          "zh-Hant": "西藏精華 8 日 · 簡體圖",
+          "en": "Lhasa and Everest in 8 days · Chinese map"
+        }
+      }
+    },
+    "tibet_linzhi_8d": {
+      "source": "H4:141-144 / H4:87-101 / H4:219-236 / H4:244 / H4:268-307 / H4:383-394 / H4:475-485",
+      "destination": "西藏",
+      "days": 8,
+      "family": "au",
+      "service_label": "华语团 · 中文导游",
+      "guidance": "按人民币报价，澳元请顾问另核。各州假期不同，年份或季节不合时，可讨论调期或一条合适替代。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "D1 · 抵达林芝后，休息适应。",
+            "source_ref": "H4:143",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D3 · 游览秀巴古堡和巴松措，随后前往拉萨。",
+            "source_ref": "H4:143",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · 参观扎基寺和色拉寺。",
+            "source_ref": "H4:143",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 参观布达拉宫和大昭寺，再逛八廓街。",
+            "source_ref": "H4:143",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · 游览羊卓雍措、卡若拉冰川和白居寺。",
+            "source_ref": "H4:143",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 参观扎什伦布寺，再乘拉日铁路列车返回拉萨。",
+            "source_ref": "H4:143",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 从拉萨返程。",
+            "source_ref": "H4:143",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "房间和用车的供氧配置要按实际住宿与车型核对，不能保证固定浓度或时长。",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "第 2 天可看色季拉山、鲁朗林海，天气合适时可远眺南迦巴瓦。其他停靠和体验另核。",
+            "source_ref": "H4:143-144",
+            "share_days": [
+              2
+            ],
+            "conditional_day": true
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "D1 · 抵達林芝後，休息適應。",
+            "source_ref": "H4:143",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D3 · 遊覽秀巴古堡和巴松措，隨後前往拉薩。",
+            "source_ref": "H4:143",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · 參觀扎基寺和色拉寺。",
+            "source_ref": "H4:143",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 參觀布達拉宮和大昭寺，再逛八廓街。",
+            "source_ref": "H4:143",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · 遊覽羊卓雍措、卡若拉冰川和白居寺。",
+            "source_ref": "H4:143",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 參觀扎什倫布寺，再搭乘拉日鐵路列車返回拉薩。",
+            "source_ref": "H4:143",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 從拉薩返程。",
+            "source_ref": "H4:143",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "房間和用車的供氧配置要依實際住宿與車型核對，無法保證固定濃度或時長。",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "第 2 天可看色季拉山、魯朗林海，天氣合適時可遠眺南迦巴瓦。其他停靠和體驗另核。",
+            "source_ref": "H4:143-144",
+            "share_days": [
+              2
+            ],
+            "conditional_day": true
+          }
+        ],
+        "en": [
+          {
+            "text": "D1 · Arrive in Nyingchi and take time to rest and acclimatise.",
+            "source_ref": "H4:143",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D3 · Visit Xiuba Ancient Castle and Basum Tso, then continue to Lhasa.",
+            "source_ref": "H4:143",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · Visit Zhaji Temple and Sera Monastery.",
+            "source_ref": "H4:143",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · Visit the Potala Palace and Jokhang Temple, then stroll along Barkhor Street.",
+            "source_ref": "H4:143",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · Visit Yamdrok Lake, Karola Glacier and Palcho Monastery.",
+            "source_ref": "H4:143",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · Visit Tashilhunpo Monastery, then take the Lhasa–Shigatse railway back to Lhasa.",
+            "source_ref": "H4:143",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · Depart from Lhasa for your return journey.",
+            "source_ref": "H4:143",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "Room and vehicle oxygen equipment varies. The set-up, duration and concentration need checking for the specific hotel and vehicle.",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "On Day 2, visit Sejila Pass and Lulang Forest, with possible views of Namcha Barwa in clear weather. Other stops and activities need confirmation.",
+            "source_ref": "H4:143-144",
+            "share_days": [
+              2
+            ],
+            "conditional_day": true
+          }
+        ]
+      },
+      "passport_notice_days": 45,
+      "guide_terms": {
+        "zh-Hans": "华语拼团的团费按中文导游服务计算。如果需要英文或中英双语导游，两位起可考虑独立包团，费用和导游档期需要另行确认。",
+        "zh-Hant": "華語拼團的團費按中文導遊服務計算。如果需要英文或中英雙語導遊，兩位起可考慮獨立包團，費用和導遊檔期需要另行確認。",
+        "en": "Shared tour prices are based on a Mandarin-speaking guide. If you need a guide who speaks English or both Mandarin and English, a private tour for two or more may be an option. The price and guide availability need separate confirmation."
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "西藏华语固定团每团4至6位，报名人数与成团、余位分开。选中导时1至3位可谈拼团，4至6位团型未定先比较拼团或独立，超过6位另核安排，不预选包团。问能否换英文或双语、是否同价，说明导游服务条件后继续咨询。明确委托核外语导游费用或档期才交顾问。华语普通询价照常答。已知外籍护照且距出发不足45天时暂停报价、转真人核办件。华语团有长者再核年龄和证件，65至75岁持台胞证核健康证明，回乡证或外国护照先告知。75岁及以上、幼童另核接待条件和替代行程。本地城市、州、家庭可休时间分别看本人表达，只追问影响当前建议的条件。",
+        "西藏华语线路有简体和英文地图，目前均无已核定可发送版，可用所需语言文字说明路线。"
+      ],
+      "zh-Hans": [
+        "林芝进藏 8 日，不上珠峰",
+        "从林芝开始，沿途有鲁朗林海、秀巴古堡和巴松措。想看森林与湖泊、略过珠峰，这条很合适。",
+        "拉萨段分两天走扎基寺、色拉寺、布达拉宫、大昭寺和八廓街。",
+        "第六天经羊卓雍措、卡若拉冰川到日喀则，第七天从扎什伦布寺接拉日铁路回拉萨。"
+      ],
+      "zh-Hant": [
+        "林芝進藏 8 日，不上珠峰",
+        "從林芝開始，沿途有魯朗林海、秀巴古堡和巴松措。想看森林與湖泊、略過珠峰，這條很合適。",
+        "拉薩段分兩天走扎基寺、色拉寺、布達拉宮、大昭寺和八廓街。",
+        "第六天經羊卓雍措、卡若拉冰川到日喀則，第七天從扎什倫布寺接拉日鐵路回拉薩。"
+      ],
+      "en": [
+        "Nyingchi and Lhasa in 8 days without Everest",
+        "Begin in Nyingchi with Lulang Forest, Xiuba Castle and Basum Tso. This route suits a focus on forests and lakes without going to Everest.",
+        "Two days in Lhasa take in Zhaji Temple, Sera Monastery, the Potala, Jokhang Temple and Barkhor Street.",
+        "Day 6 leads past Yamdrok Lake and Karola Glacier to Shigatse. On day 7, visit Tashilhunpo and take the train back to Lhasa."
+      ],
+      "photos": {
+        "au_l8_en": {
+          "kind": "route_map",
+          "document_locale": "en",
+          "sha256": "a37deb2a6da68e76083537a179207d0c4c725d7951ea654279896f537d8dc1bf",
+          "verified_for_delivery": false,
+          "source_ref": "H4:144",
+          "zh-Hans": "林芝进藏 8 日，不上珠峰 · 英文图",
+          "zh-Hant": "林芝進藏 8 日，不上珠峰 · 英文圖",
+          "en": "Nyingchi and Lhasa in 8 days without Everest · English map"
+        },
+        "au_l8_zh": {
+          "kind": "route_map",
+          "document_locale": "zh-Hans",
+          "sha256": "b29c9851e94ba722657cf3e73cc320ce064de508063fa1e9ad1aa72d96235e18",
+          "verified_for_delivery": false,
+          "source_ref": "H4:143",
+          "zh-Hans": "林芝进藏 8 日，不上珠峰 · 简体图",
+          "zh-Hant": "林芝進藏 8 日，不上珠峰 · 簡體圖",
+          "en": "Nyingchi and Lhasa in 8 days without Everest · Chinese map"
+        }
+      }
+    },
+    "tibet_winter_8d": {
+      "source": "H4:145-148 / H4:87-101 / H4:219-236 / H4:244 / H4:268-307 / H4:354 / H4:377-382",
+      "destination": "西藏",
+      "days": 8,
+      "family": "au",
+      "service_label": "华语团 · 中文导游",
+      "guidance": "按人民币报价，澳元请顾问另核。各州假期不同，年份或季节不合时，可讨论调期或一条合适替代。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "D1 · 抵达林芝后，休息适应。",
+            "source_ref": "H4:147",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 到色季拉山，远眺南迦巴瓦峰，再去鲁朗林海观景台。",
+            "source_ref": "H4:147",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D4 · 游览嘎朗湖、嘎朗村、嘎朗王宫和雪山牧场。",
+            "source_ref": "H4:147",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 游览秀巴古堡、巴松措和湖心岛。",
+            "source_ref": "H4:147",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · 参观布达拉宫和大昭寺，再逛八廓街。",
+            "source_ref": "H4:147",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 游览羊卓雍措、卡若拉冰川和恰央措，随后前往拉萨。",
+            "source_ref": "H4:147",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 从拉萨返程。",
+            "source_ref": "H4:147",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "房间和用车的供氧配置要按实际住宿与车型核对，不能保证固定浓度或时长。",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "第 3 天可看然乌湖，冰川的具体地点和能否前往要另核。",
+            "source_ref": "H4:147-148",
+            "share_days": [
+              3
+            ],
+            "conditional_day": true
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "D1 · 抵達林芝後，休息適應。",
+            "source_ref": "H4:147",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 到色季拉山，遠眺南迦巴瓦峰，再去魯朗林海觀景台。",
+            "source_ref": "H4:147",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D4 · 遊覽嘎朗湖、嘎朗村、嘎朗王宮和雪山牧場。",
+            "source_ref": "H4:147",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 遊覽秀巴古堡、巴松措和湖心島。",
+            "source_ref": "H4:147",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · 參觀布達拉宮和大昭寺，再逛八廓街。",
+            "source_ref": "H4:147",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 遊覽羊卓雍措、卡若拉冰川和恰央措，隨後前往拉薩。",
+            "source_ref": "H4:147",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 從拉薩返程。",
+            "source_ref": "H4:147",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "房間和用車的供氧配置要依實際住宿與車型核對，無法保證固定濃度或時長。",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "第 3 天可看然烏湖，冰川的具體地點及能否前往要另核。",
+            "source_ref": "H4:147-148",
+            "share_days": [
+              3
+            ],
+            "conditional_day": true
+          }
+        ],
+        "en": [
+          {
+            "text": "D1 · Arrive in Nyingchi and take time to rest and acclimatise.",
+            "source_ref": "H4:147",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · Visit Mount Sejila, look towards Namcha Barwa in the distance and stop at the Lulang Forest viewpoint.",
+            "source_ref": "H4:147",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D4 · Visit Galang Lake, Galang Village, Galang Palace and the pastures by the snowy peaks.",
+            "source_ref": "H4:147",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · Visit Xiuba Ancient Castle, Basum Tso and the island in the lake.",
+            "source_ref": "H4:147",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · Visit the Potala Palace and Jokhang Temple, then stroll along Barkhor Street.",
+            "source_ref": "H4:147",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · Visit Yamdrok Lake, Karola Glacier and Qiayang Tso (恰央措), then continue to Lhasa.",
+            "source_ref": "H4:147",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · Depart from Lhasa for your return journey.",
+            "source_ref": "H4:147",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "Room and vehicle oxygen equipment varies. The set-up, duration and concentration need checking for the specific hotel and vehicle.",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "Day 3 includes Ranwu Lake. Which glacier you could visit and whether access is possible need confirmation.",
+            "source_ref": "H4:147-148",
+            "share_days": [
+              3
+            ],
+            "conditional_day": true
+          }
+        ]
+      },
+      "passport_notice_days": 45,
+      "guide_terms": {
+        "zh-Hans": "华语拼团的团费按中文导游服务计算。如果需要英文或中英双语导游，两位起可考虑独立包团，费用和导游档期需要另行确认。",
+        "zh-Hant": "華語拼團的團費按中文導遊服務計算。如果需要英文或中英雙語導遊，兩位起可考慮獨立包團，費用和導遊檔期需要另行確認。",
+        "en": "Shared tour prices are based on a Mandarin-speaking guide. If you need a guide who speaks English or both Mandarin and English, a private tour for two or more may be an option. The price and guide availability need separate confirmation."
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "西藏华语固定团每团4至6位，报名人数与成团、余位分开。选中导时1至3位可谈拼团，4至6位团型未定先比较拼团或独立，超过6位另核安排，不预选包团。问能否换英文或双语、是否同价，说明导游服务条件后继续咨询。明确委托核外语导游费用或档期才交顾问。华语普通询价照常答。已知外籍护照且距出发不足45天时暂停报价、转真人核办件。华语团有长者再核年龄和证件，65至75岁持台胞证核健康证明，回乡证或外国护照先告知。75岁及以上、幼童另核接待条件和替代行程。本地城市、州、家庭可休时间分别看本人表达，只追问影响当前建议的条件。",
+        "西藏华语线路有简体和英文地图，目前均无已核定可发送版，可用所需语言文字说明路线。"
+      ],
+      "zh-Hans": [
+        "冬游西藏冰川与冰湖 8 日",
+        "从林芝前往波密，前半段有色季拉山、鲁朗林海和然乌湖，这趟不走珠峰。",
+        "经嘎朗湖、嘎朗村和巴松措到拉萨，市区走布达拉宫、大昭寺和八廓街，再去羊卓雍措和卡若拉冰川。",
+        "冬季通常安排在十二月中至二月二十日左右，冰川地点和实际团期要看当季开放情况。"
+      ],
+      "zh-Hant": [
+        "冬遊西藏冰川與冰湖 8 日",
+        "從林芝前往波密，前半段有色季拉山、魯朗林海和然烏湖，這趟不走珠峰。",
+        "經嘎朗湖、嘎朗村和巴松措到拉薩，市區走布達拉宮、大昭寺和八廓街，再去羊卓雍措和卡若拉冰川。",
+        "冬季通常安排在十二月中至二月二十日左右，冰川地點和實際團期要看當季開放情況。"
+      ],
+      "en": [
+        "An 8-day winter journey to Tibet’s glaciers and lakes",
+        "Travel from Nyingchi to Bomi via Sejila Pass and Lulang Forest, with a visit to Ranwu Lake. This winter route skips Everest.",
+        "Continue past Galang Lake, Galang Village and Basum Tso to Lhasa. Visit the Potala, Jokhang and Barkhor before a trip to Yamdrok Lake and Karola Glacier.",
+        "The suggested window runs from mid-December to around 20 February. Glacier access and departure dates need a seasonal check."
+      ],
+      "photos": {
+        "au_w8_en": {
+          "kind": "route_map",
+          "document_locale": "en",
+          "sha256": "18b03a183b8e42fb9871ef487547840feb54ca948e6472bcd9139e7e50d1ecbd",
+          "verified_for_delivery": false,
+          "source_ref": "H4:148",
+          "zh-Hans": "冬游西藏冰川与冰湖 8 日 · 英文图",
+          "zh-Hant": "冬遊西藏冰川與冰湖 8 日 · 英文圖",
+          "en": "An 8-day winter journey to Tibet’s glaciers and lakes · English map"
+        },
+        "au_w8_zh": {
+          "kind": "route_map",
+          "document_locale": "zh-Hans",
+          "sha256": "8869e89dd55a405277473d3b3b65fe1e19626bcdcded52301ef8ac1668c8f6f0",
+          "verified_for_delivery": false,
+          "source_ref": "H4:147",
+          "zh-Hans": "冬游西藏冰川与冰湖 8 日 · 简体图",
+          "zh-Hant": "冬遊西藏冰川與冰湖 8 日 · 簡體圖",
+          "en": "An 8-day winter journey to Tibet’s glaciers and lakes · Chinese map"
+        }
+      }
+    },
+    "peach_11d_2027": {
+      "source": "H4:149-152 / H4:87-101 / H4:219-236 / H4:244 / H4:268-307 / H4:352-376 / H4:465-470",
+      "destination": "西藏",
+      "days": 11,
+      "family": "au",
+      "service_label": "华语团 · 中文导游",
+      "guidance": "按人民币报价，澳元请顾问另核。各州假期不同，年份或季节不合时，可讨论调期或一条合适替代。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "D1 · 抵达林芝，前往嘎拉桃花村。",
+            "source_ref": "H4:151",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 到色季拉山口，远眺南迦巴瓦峰，再去鲁朗林海观景台。",
+            "source_ref": "H4:151",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D4 · 游览秀巴古堡和巴松措，随后前往拉萨。",
+            "source_ref": "H4:151",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 参观布达拉宫，逛八廓街，再去大昭寺。",
+            "source_ref": "H4:151",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · 参观扎基寺和色拉寺，再去拉萨桃花秘境。",
+            "source_ref": "H4:151",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 从拉萨出发，经羊卓雍措、卡若拉冰川和白居寺前往日喀则。",
+            "source_ref": "H4:151",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 经加乌拉山口，到绒布寺和珠峰大本营。",
+            "source_ref": "H4:151",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · 到嘉措拉山口观景台，再去萨迦寺。",
+            "source_ref": "H4:151",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "D10 · 参观扎什伦布寺，再乘拉日铁路列车返回拉萨。",
+            "source_ref": "H4:151",
+            "share_days": [
+              10
+            ]
+          },
+          {
+            "text": "D11 · 从拉萨返程。",
+            "source_ref": "H4:151",
+            "share_days": [
+              11
+            ]
+          },
+          {
+            "text": "房间和用车的供氧配置要按实际住宿与车型核对，不能保证固定浓度或时长。",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "中文导游的桃花团参考价含早餐，午晚餐自理，机票和小费另计。",
+            "source_ref": "H4:93,96-101 · spring-zh-2027",
+            "service_term": "meals",
+            "requires_tariff": true
+          },
+          {
+            "text": "第 3 天可在波堆和波密一带赏桃花，停靠先后按实际安排核实。",
+            "source_ref": "H4:151-152",
+            "share_days": [
+              3
+            ],
+            "conditional_day": true
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "D1 · 抵達林芝，前往嘎拉桃花村。",
+            "source_ref": "H4:151",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 到色季拉山口，遠眺南迦巴瓦峰，再去魯朗林海觀景台。",
+            "source_ref": "H4:151",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D4 · 遊覽秀巴古堡和巴松措，隨後前往拉薩。",
+            "source_ref": "H4:151",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 參觀布達拉宮，逛八廓街，再去大昭寺。",
+            "source_ref": "H4:151",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · 參觀扎基寺和色拉寺，再去拉薩桃花秘境。",
+            "source_ref": "H4:151",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 從拉薩出發，經羊卓雍措、卡若拉冰川和白居寺前往日喀則。",
+            "source_ref": "H4:151",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 經加烏拉山口，到絨布寺和珠峰大本營。",
+            "source_ref": "H4:151",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · 到嘉措拉山口觀景台，再去薩迦寺。",
+            "source_ref": "H4:151",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "D10 · 參觀扎什倫布寺，再搭乘拉日鐵路列車返回拉薩。",
+            "source_ref": "H4:151",
+            "share_days": [
+              10
+            ]
+          },
+          {
+            "text": "D11 · 從拉薩返程。",
+            "source_ref": "H4:151",
+            "share_days": [
+              11
+            ]
+          },
+          {
+            "text": "房間和用車的供氧配置要依實際住宿與車型核對，無法保證固定濃度或時長。",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "中文導遊的桃花團參考價含早餐，午晚餐自理，機票和小費另計。",
+            "source_ref": "H4:93,96-101 · spring-zh-2027",
+            "service_term": "meals",
+            "requires_tariff": true
+          },
+          {
+            "text": "第 3 天可在波堆和波密一帶賞桃花，停靠順序依實際安排確認。",
+            "source_ref": "H4:151-152",
+            "share_days": [
+              3
+            ],
+            "conditional_day": true
+          }
+        ],
+        "en": [
+          {
+            "text": "D1 · Arrive in Nyingchi and head to Gala Peach Blossom Village.",
+            "source_ref": "H4:151",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · Look towards Namcha Barwa from Sejila Pass, then stop at the Lulang Forest viewpoint.",
+            "source_ref": "H4:151",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D4 · Visit Xiuba Ancient Castle and Basum Tso, then continue to Lhasa.",
+            "source_ref": "H4:151",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · Visit the Potala Palace, stroll along Barkhor Street and continue to Jokhang Temple.",
+            "source_ref": "H4:151",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · Visit Zhaji Temple, Sera Monastery and a tucked-away peach blossom spot in Lhasa.",
+            "source_ref": "H4:151",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · Travel from Lhasa to Shigatse via Yamdrok Lake, Karola Glacier and Palcho Monastery.",
+            "source_ref": "H4:151",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · Travel via Gawu La Pass to Rongbuk Monastery and Everest Base Camp.",
+            "source_ref": "H4:151",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · Stop at the Gyatso La viewpoint, then visit Sakya Monastery.",
+            "source_ref": "H4:151",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "D10 · Visit Tashilhunpo Monastery, then take the Lhasa–Shigatse railway back to Lhasa.",
+            "source_ref": "H4:151",
+            "share_days": [
+              10
+            ]
+          },
+          {
+            "text": "D11 · Depart from Lhasa for your return journey.",
+            "source_ref": "H4:151",
+            "share_days": [
+              11
+            ]
+          },
+          {
+            "text": "Room and vehicle oxygen equipment varies. The set-up, duration and concentration need checking for the specific hotel and vehicle.",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "The Mandarin-guided blossom tour reference price includes breakfast. Lunch, dinner, flights and tips are separate.",
+            "source_ref": "H4:93,96-101 · spring-zh-2027",
+            "service_term": "meals",
+            "requires_tariff": true
+          },
+          {
+            "text": "Day 3 focuses on the peach blossoms around Bodui and Bomi. The order of the stops needs confirming.",
+            "source_ref": "H4:151-152",
+            "share_days": [
+              3
+            ],
+            "conditional_day": true
+          }
+        ]
+      },
+      "passport_notice_days": 45,
+      "guide_terms": {
+        "zh-Hans": "华语拼团的团费按中文导游服务计算。如果需要英文或中英双语导游，两位起可考虑独立包团，费用和导游档期需要另行确认。",
+        "zh-Hant": "華語拼團的團費按中文導遊服務計算。如果需要英文或中英雙語導遊，兩位起可考慮獨立包團，費用和導遊檔期需要另行確認。",
+        "en": "Shared tour prices are based on a Mandarin-speaking guide. If you need a guide who speaks English or both Mandarin and English, a private tour for two or more may be an option. The price and guide availability need separate confirmation."
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "reference_season": [
+        "2027-03-20",
+        "2027-04-10"
+      ],
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "2027桃花出发季为3月20日至4月10日。只问赏花先比兴趣与天数。",
+        "桃花季内没列入华语价表的日期需另核，无法据此判断是否公布、开放或满位。",
+        "西藏华语固定团每团4至6位，报名人数与成团、余位分开。选中导时1至3位可谈拼团，4至6位团型未定先比较拼团或独立，超过6位另核安排，不预选包团。问能否换英文或双语、是否同价，说明导游服务条件后继续咨询。明确委托核外语导游费用或档期才交顾问。华语普通询价照常答。已知外籍护照且距出发不足45天时暂停报价、转真人核办件。华语团有长者再核年龄和证件，65至75岁持台胞证核健康证明，回乡证或外国护照先告知。75岁及以上、幼童另核接待条件和替代行程。本地城市、州、家庭可休时间分别看本人表达，只追问影响当前建议的条件。",
+        "西藏华语线路有简体和英文地图，目前均无已核定可发送版，可用所需语言文字说明路线。"
+      ],
+      "price_revision": "a371b1e4311746e83588bf3c37531420059a2344c4caa5586a159c5a6945e5db",
+      "zh-Hans": [
+        "2027 林芝桃花与珠峰 11 日",
+        "从嘎拉桃花村开始，经鲁朗林海到波密，沿途看桃花谷、嘎朗湖与嘎朗王宫。",
+        "拉萨段有布达拉宫、八廓街、大昭寺和色拉寺。第八天到绒布寺和珠峰大本营，回程另有萨迦寺与拉日铁路。",
+        "赏花季约在三月下旬至四月上旬，花况看天气，确切出发日及珠峰住宿需确认。"
+      ],
+      "zh-Hant": [
+        "2027 林芝桃花與珠峰 11 日",
+        "從嘎拉桃花村開始，經魯朗林海到波密，沿途看桃花谷、嘎朗湖與嘎朗王宮。",
+        "拉薩段有布達拉宮、八廓街、大昭寺和色拉寺。第八天到絨布寺和珠峰大本營，回程另有薩迦寺與拉日鐵路。",
+        "賞花季約在三月下旬至四月上旬，花況看天氣，確切出發日及珠峰住宿需確認。"
+      ],
+      "en": [
+        "Nyingchi blossoms and Everest in 11 days in 2027",
+        "Start at Gala Peach Blossom Village, then travel through Lulang Forest to Bomi for the blossom valleys, Galang Lake and Galang Palace.",
+        "In Lhasa, visit the Potala, Barkhor, Jokhang and Sera. Day 8 takes in Rongbuk and Everest Base Camp, with Sakya and the railway back to Lhasa later in the trip.",
+        "Blossoms usually appear from late March to early April. Weather affects the bloom, and departure dates and lodging near Everest need checking."
+      ],
+      "photos": {
+        "au_p11_en": {
+          "kind": "route_map",
+          "document_locale": "en",
+          "sha256": "84c97a21aa0299d66b1f5b7e364a749537847add151e78dacd44c87f0a7b5902",
+          "verified_for_delivery": false,
+          "source_ref": "H4:152",
+          "zh-Hans": "2027 林芝桃花与珠峰 11 日 · 英文图",
+          "zh-Hant": "2027 林芝桃花與珠峰 11 日 · 英文圖",
+          "en": "Nyingchi blossoms and Everest in 11 days in 2027 · English map"
+        },
+        "au_p11_zh": {
+          "kind": "route_map",
+          "document_locale": "zh-Hans",
+          "sha256": "5e37eaed6313f6f33d91902c1e5f9f7361833a4cea61d7e71709fcc5f6433c06",
+          "verified_for_delivery": false,
+          "source_ref": "H4:151",
+          "zh-Hans": "2027 林芝桃花与珠峰 11 日 · 简体图",
+          "zh-Hant": "2027 林芝桃花與珠峰 11 日 · 簡體圖",
+          "en": "Nyingchi blossoms and Everest in 11 days in 2027 · Chinese map"
+        }
+      },
+      "fare_scope": {
+        "source_ref": "H4:90-101,187-194,444-446 · 2027 西藏 A33/B35、A37/B39",
+        "minimum_notice_days": 45,
+        "service": "chinese_guide",
+        "terms": {
+          "zh-Hans": "中文导游，春季已列团期为抵达林芝参团的日期。名额和办件待核。\n含住宿及早餐、用车、导游和行程内门票。",
+          "zh-Hant": "中文導遊，春季已列團期為抵達林芝參團的日期。名額和辦件待核。\n含住宿及早餐、用車、導遊和行程內門票。",
+          "en": "Chinese-speaking guide. The listed spring dates are arrival dates in Nyingchi. Places and travel documents are subject to confirmation.\nIncludes accommodation, breakfast, ground transport, guiding and scheduled admissions."
+        },
+        "year": 2027,
+        "listed": [
+          "03-27",
+          "03-28",
+          "03-29",
+          "04-02",
+          "04-03",
+          "04-04",
+          "04-05",
+          "04-09",
+          "04-10"
+        ],
+        "base_price_cny": 12780,
+        "shared_notice": {
+          "zh-Hans": {
+            "formation": "拼团按 4 至 6 人成团，实际成团进度待核。",
+            "solo": "单人报名还需确认能否拼房及单房差。"
+          },
+          "zh-Hant": {
+            "formation": "拼團以 4 至 6 人成團，實際成團進度待核。",
+            "solo": "單人報名還需確認能否拼房及單房差。"
+          },
+          "en": {
+            "formation": "Shared tours run with 4–6 guests. Group formation is still to be confirmed.",
+            "solo": "If travelling solo, we’ll need to check room sharing and any single supplement."
+          }
+        }
+      },
+      "school_windows": {
+        "text": "华语导游桃花11日，完整落在上述假期的已列团期（团前/团后剩余日数，均未扣往返交通）。NSW 区间内无完整团期。VIC 03/27至04/06(1/5)、03/28至04/07(2/4)、03/29至04/08(3/3)。QLD 03/27至04/06(1/5)、03/28至04/07(2/4)、03/29至04/08(3/3)。ACT 04/10至04/20(0/7)。WA 04/10至04/20(0/5)。SA 04/10至04/20(0/5)。TAS 04/10至04/20(0/5)。NT 区间内无完整团期。",
+        "ref": "H4:90-101,187-194,444-446 · 2027 西藏 A33/B35、A37/B39 · H3:898-980"
+      }
+    },
+    "peach_9d_2027": {
+      "source": "H4:153-156 / H4:87-101 / H4:219-236 / H4:244 / H4:268-307 / H4:352-376 / H4:465-470",
+      "destination": "西藏",
+      "days": 9,
+      "family": "au",
+      "service_label": "华语团 · 中文导游",
+      "guidance": "按人民币报价，澳元请顾问另核。各州假期不同，年份或季节不合时，可讨论调期或一条合适替代。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "D1 · 抵达林芝，前往嘎拉桃花村。",
+            "source_ref": "H4:155",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 到色季拉山口，远眺南迦巴瓦峰，再去鲁朗林海观景台。",
+            "source_ref": "H4:155",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D4 · 游览秀巴古堡和巴松措，随后前往拉萨。",
+            "source_ref": "H4:155",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 参观布达拉宫，逛八廓街，再去大昭寺。",
+            "source_ref": "H4:155",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · 参观扎基寺和色拉寺，再去拉萨桃花秘境。",
+            "source_ref": "H4:155",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 从拉萨出发，经羊卓雍措、卡若拉冰川和白居寺前往日喀则。",
+            "source_ref": "H4:155",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 参观扎什伦布寺，再乘拉日铁路列车返回拉萨。",
+            "source_ref": "H4:155",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · 从拉萨返程。",
+            "source_ref": "H4:155",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "房间和用车的供氧配置要按实际住宿与车型核对，不能保证固定浓度或时长。",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "中文导游的桃花团参考价含早餐，午晚餐自理，机票和小费另计。",
+            "source_ref": "H4:93,96-101 · spring-zh-2027",
+            "service_term": "meals",
+            "requires_tariff": true
+          },
+          {
+            "text": "第 3 天可在波堆和波密一带赏桃花，停靠先后按实际安排核实。",
+            "source_ref": "H4:155-156",
+            "share_days": [
+              3
+            ],
+            "conditional_day": true
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "D1 · 抵達林芝，前往嘎拉桃花村。",
+            "source_ref": "H4:155",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 到色季拉山口，遠眺南迦巴瓦峰，再去魯朗林海觀景台。",
+            "source_ref": "H4:155",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D4 · 遊覽秀巴古堡和巴松措，隨後前往拉薩。",
+            "source_ref": "H4:155",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 參觀布達拉宮，逛八廓街，再去大昭寺。",
+            "source_ref": "H4:155",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · 參觀扎基寺和色拉寺，再去拉薩桃花秘境。",
+            "source_ref": "H4:155",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 從拉薩出發，經羊卓雍措、卡若拉冰川和白居寺前往日喀則。",
+            "source_ref": "H4:155",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 參觀扎什倫布寺，再搭乘拉日鐵路列車返回拉薩。",
+            "source_ref": "H4:155",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · 從拉薩返程。",
+            "source_ref": "H4:155",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "房間和用車的供氧配置要依實際住宿與車型核對，無法保證固定濃度或時長。",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "中文導遊的桃花團參考價含早餐，午晚餐自理，機票和小費另計。",
+            "source_ref": "H4:93,96-101 · spring-zh-2027",
+            "service_term": "meals",
+            "requires_tariff": true
+          },
+          {
+            "text": "第 3 天可在波堆和波密一帶賞桃花，停靠順序依實際安排確認。",
+            "source_ref": "H4:155-156",
+            "share_days": [
+              3
+            ],
+            "conditional_day": true
+          }
+        ],
+        "en": [
+          {
+            "text": "D1 · Arrive in Nyingchi and head to Gala Peach Blossom Village.",
+            "source_ref": "H4:155",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · Look towards Namcha Barwa from Sejila Pass, then stop at the Lulang Forest viewpoint.",
+            "source_ref": "H4:155",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D4 · Visit Xiuba Ancient Castle and Basum Tso, then continue to Lhasa.",
+            "source_ref": "H4:155",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · Visit the Potala Palace, stroll along Barkhor Street and continue to Jokhang Temple.",
+            "source_ref": "H4:155",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · Visit Zhaji Temple, Sera Monastery and a tucked-away peach blossom spot in Lhasa.",
+            "source_ref": "H4:155",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · Travel from Lhasa to Shigatse via Yamdrok Lake, Karola Glacier and Palcho Monastery.",
+            "source_ref": "H4:155",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · Visit Tashilhunpo Monastery, then take the Lhasa–Shigatse railway back to Lhasa.",
+            "source_ref": "H4:155",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · Depart from Lhasa for your return journey.",
+            "source_ref": "H4:155",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "Room and vehicle oxygen equipment varies. The set-up, duration and concentration need checking for the specific hotel and vehicle.",
+            "source_ref": "H4:429-434,468-470",
+            "service_term": "oxygen"
+          },
+          {
+            "text": "The Mandarin-guided blossom tour reference price includes breakfast. Lunch, dinner, flights and tips are separate.",
+            "source_ref": "H4:93,96-101 · spring-zh-2027",
+            "service_term": "meals",
+            "requires_tariff": true
+          },
+          {
+            "text": "Day 3 focuses on the peach blossoms around Bodui and Bomi. The order of the stops needs confirming.",
+            "source_ref": "H4:155-156",
+            "share_days": [
+              3
+            ],
+            "conditional_day": true
+          }
+        ]
+      },
+      "passport_notice_days": 45,
+      "guide_terms": {
+        "zh-Hans": "华语拼团的团费按中文导游服务计算。如果需要英文或中英双语导游，两位起可考虑独立包团，费用和导游档期需要另行确认。",
+        "zh-Hant": "華語拼團的團費按中文導遊服務計算。如果需要英文或中英雙語導遊，兩位起可考慮獨立包團，費用和導遊檔期需要另行確認。",
+        "en": "Shared tour prices are based on a Mandarin-speaking guide. If you need a guide who speaks English or both Mandarin and English, a private tour for two or more may be an option. The price and guide availability need separate confirmation."
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "reference_season": [
+        "2027-03-20",
+        "2027-04-10"
+      ],
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "2027桃花出发季为3月20日至4月10日。只问赏花先比兴趣与天数。",
+        "桃花季内没列入华语价表的日期需另核，无法据此判断是否公布、开放或满位。",
+        "西藏华语固定团每团4至6位，报名人数与成团、余位分开。选中导时1至3位可谈拼团，4至6位团型未定先比较拼团或独立，超过6位另核安排，不预选包团。问能否换英文或双语、是否同价，说明导游服务条件后继续咨询。明确委托核外语导游费用或档期才交顾问。华语普通询价照常答。已知外籍护照且距出发不足45天时暂停报价、转真人核办件。华语团有长者再核年龄和证件，65至75岁持台胞证核健康证明，回乡证或外国护照先告知。75岁及以上、幼童另核接待条件和替代行程。本地城市、州、家庭可休时间分别看本人表达，只追问影响当前建议的条件。",
+        "西藏华语线路有简体和英文地图，目前均无已核定可发送版，可用所需语言文字说明路线。"
+      ],
+      "price_revision": "dde059f96cc23f3e74d56eed184007d002d87dffd2823a43d47895707cf92c55",
+      "zh-Hans": [
+        "2027 林芝桃花 9 日，不上珠峰",
+        "想赏花但不去珠峰，这条从林芝的嘎拉桃花村到波密，还能看嘎朗湖和嘎朗王宫。",
+        "经秀巴古堡和巴松措到拉萨，之后走羊卓雍措、卡若拉冰川和白居寺，第八天从扎什伦布寺接火车回拉萨。",
+        "三月下旬至四月上旬是参考花季，实际花况、团期及车票需按日期确认。"
+      ],
+      "zh-Hant": [
+        "2027 林芝桃花 9 日，不上珠峰",
+        "想賞花但不去珠峰，這條從林芝的嘎拉桃花村到波密，還能看嘎朗湖和嘎朗王宮。",
+        "經秀巴古堡和巴松措到拉薩，之後走羊卓雍措、卡若拉冰川和白居寺，第八天從扎什倫布寺接火車回拉薩。",
+        "三月下旬至四月上旬是參考花季，實際花況、團期及車票需按日期確認。"
+      ],
+      "en": [
+        "Nyingchi blossoms in 9 days without Everest in 2027",
+        "Follow the blossoms from Gala Village in Nyingchi to Bomi, Galang Lake and Galang Palace. This version skips Everest.",
+        "Xiuba Castle and Basum Tso lead into Lhasa. Continue to Yamdrok Lake, Karola Glacier and Palcho Monastery, then visit Tashilhunpo and take the train back to Lhasa on day 8.",
+        "Late March to early April is the suggested blossom season. Bloom conditions, departures and train tickets need checking for your dates."
+      ],
+      "photos": {
+        "au_p9_en": {
+          "kind": "route_map",
+          "document_locale": "en",
+          "sha256": "7eac4f0c42cc7fb98b8e3f941f1e01a044f6f6df6585947f9740857f974f755d",
+          "verified_for_delivery": false,
+          "source_ref": "H4:156",
+          "zh-Hans": "2027 林芝桃花 9 日，不上珠峰 · 英文图",
+          "zh-Hant": "2027 林芝桃花 9 日，不上珠峰 · 英文圖",
+          "en": "Nyingchi blossoms in 9 days without Everest in 2027 · English map"
+        },
+        "au_p9_zh": {
+          "kind": "route_map",
+          "document_locale": "zh-Hans",
+          "sha256": "9f2b9ade01e5c55366037032c552f171a18647723249c353b017c681bdd7cf77",
+          "verified_for_delivery": false,
+          "source_ref": "H4:155",
+          "zh-Hans": "2027 林芝桃花 9 日，不上珠峰 · 简体图",
+          "zh-Hant": "2027 林芝桃花 9 日，不上珠峰 · 簡體圖",
+          "en": "Nyingchi blossoms in 9 days without Everest in 2027 · Chinese map"
+        }
+      },
+      "fare_scope": {
+        "source_ref": "H4:90-101,187-194,444-446 · 2027 西藏 A33/B35、A37/B39",
+        "minimum_notice_days": 45,
+        "service": "chinese_guide",
+        "terms": {
+          "zh-Hans": "中文导游，春季已列团期为抵达林芝参团的日期。名额和办件待核。\n含住宿及早餐、用车、导游和行程内门票。",
+          "zh-Hant": "中文導遊，春季已列團期為抵達林芝參團的日期。名額和辦件待核。\n含住宿及早餐、用車、導遊和行程內門票。",
+          "en": "Chinese-speaking guide. The listed spring dates are arrival dates in Nyingchi. Places and travel documents are subject to confirmation.\nIncludes accommodation, breakfast, ground transport, guiding and scheduled admissions."
+        },
+        "year": 2027,
+        "listed": [
+          "03-27",
+          "03-28",
+          "03-29",
+          "04-02",
+          "04-03",
+          "04-04",
+          "04-05",
+          "04-09",
+          "04-10"
+        ],
+        "base_price_cny": 10780,
+        "shared_notice": {
+          "zh-Hans": {
+            "formation": "拼团按 4 至 6 人成团，实际成团进度待核。",
+            "solo": "单人报名还需确认能否拼房及单房差。"
+          },
+          "zh-Hant": {
+            "formation": "拼團以 4 至 6 人成團，實際成團進度待核。",
+            "solo": "單人報名還需確認能否拼房及單房差。"
+          },
+          "en": {
+            "formation": "Shared tours run with 4–6 guests. Group formation is still to be confirmed.",
+            "solo": "If travelling solo, we’ll need to check room sharing and any single supplement."
+          }
+        }
+      },
+      "school_windows": {
+        "text": "华语导游桃花9日，完整落在上述假期的已列团期（团前/团后剩余日数，均未扣往返交通）。NSW 区间内无完整团期。VIC 03/27至04/04(1/7)、03/28至04/05(2/6)、03/29至04/06(3/5)、04/02至04/10(7/1)、04/03至04/11(8/0)。QLD 03/27至04/04(1/7)、03/28至04/05(2/6)、03/29至04/06(3/5)、04/02至04/10(7/1)、04/03至04/11(8/0)。ACT 04/10至04/18(0/9)。WA 04/10至04/18(0/7)。SA 04/10至04/18(0/7)。TAS 04/10至04/18(0/7)。NT 04/03至04/11(0/1)、04/04至04/12(1/0)。",
+        "ref": "H4:90-101,187-194,444-446 · 2027 西藏 A33/B35、A37/B39 · H3:898-980"
+      }
+    },
+    "au_guest_t5": {
+      "source": "H3:1-30 / H3:287-309 / H3:357-359 / H3:505-516 / H3:4063-4065 / H3:321-324 / H3:361-365 / H3:2052-2053 / H3:3304 / H3:3329 / H3:3910-3912",
+      "destination": "西藏",
+      "days": 5,
+      "family": "au_guest",
+      "service_label": "外宾独立团 · 同平台顾问核价",
+      "guidance": "英文或双语导游，2至8位独立安排。按实际在藏天数和兴趣给可改初稿，首次提到景点可加直白说明。日期与安排逐项确认。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "早餐通常在酒店。午晚餐一般自理，可按口味请导游推荐当地餐厅。有饮食限制时，具体餐厅还要确认。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小费不含在团费里，是否给、给多少由您决定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "标准行程没有购物站。国际机票另计，具体费用按最终方案核对。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可按英文或中英双语导游的需求规划独立行程。具体日期和费用要另核，七位起用车要按实际人数确认。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "早餐通常在飯店。午晚餐一般自理，可依口味請導遊推薦當地餐廳。有飲食限制時，實際餐廳還要確認。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小費不含在團費裡，是否給、給多少由您決定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "標準行程沒有購物站。國際機票另計，確切費用依最後方案核對。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可以英文或中英雙語導遊的需求規劃獨立行程。日期和費用需另核，七位起用車要依實際人數確認。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "en": [
+          {
+            "text": "Breakfast is usually at your hotel. You generally pay for lunch and dinner yourself. Your guide can suggest local restaurants. Specific dietary requests need checking.",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "Tips are not included. Whether to tip and how much is up to you.",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "The standard itinerary has no shopping stops. International flights are separate. The final cost depends on the agreed itinerary.",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "Private trips can be planned with an English-speaking or bilingual guide. Dates and costs need checking. For seven or more travellers, the vehicle needs confirming for your party.",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ]
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "西藏外宾独立安排用天数和体验介绍，省去代号。明确问这项团费时不报数字，由原会话顾问直接接手核价。行程咨询继续答，供应商单项待核只核该项。改选中导但本页无华语产品时，中文团期和价请顾问另核。澳洲咨询自然直接，用公制。重问时补新信息，按客户动机选相关体验。"
+      ],
+      "zh-Hans": [
+        "拉萨与圣湖 5 日",
+        "想在短假里慢慢逛拉萨，可以把老城和寺院作为重点，再留一天去纳木措。",
+        "市区走布达拉宫、大昭寺和八廓街，还有湖泊、冰川与纳木措一日游。",
+        "若想看《文成公主》实景演出，需要先核对当季场次。"
+      ],
+      "zh-Hant": [
+        "拉薩與聖湖 5 日",
+        "想在短假裡慢慢逛拉薩，可以把老城和寺院作為重點，再留一天去納木措。",
+        "市區走布達拉宮、大昭寺和八廓街，還有湖泊、冰川與納木措一日遊。",
+        "若想看《文成公主》實景演出，需要先核對當季場次。"
+      ],
+      "en": [
+        "Lhasa and its sacred lakes in 5 days",
+        "For a shorter break, base yourself in Lhasa, explore the old town and its temples, and take a day trip to Namtso.",
+        "Visit the Potala, Jokhang and Barkhor Street, see lake and glacier scenery, and spend a day at Namtso.",
+        "If the Princess Wencheng outdoor show is a highlight for you, its seasonal schedule needs checking."
+      ]
+    },
+    "au_guest_t6": {
+      "source": "H3:1-30 / H3:287-309 / H3:357-359 / H3:505-516 / H3:4063-4065 / H3:325-328 / H3:366-370 / H3:2054-2055 / H3:3327-3329 / H3:3437",
+      "destination": "西藏",
+      "days": 6,
+      "family": "au_guest",
+      "service_label": "外宾独立团 · 同平台顾问核价",
+      "guidance": "英文或双语导游，2至8位独立安排。按实际在藏天数和兴趣给可改初稿，首次提到景点可加直白说明。日期与安排逐项确认。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "早餐通常在酒店。午晚餐一般自理，可按口味请导游推荐当地餐厅。有饮食限制时，具体餐厅还要确认。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小费不含在团费里，是否给、给多少由您决定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "标准行程没有购物站。国际机票另计，具体费用按最终方案核对。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可按英文或中英双语导游的需求规划独立行程。具体日期和费用要另核，七位起用车要按实际人数确认。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "早餐通常在飯店。午晚餐一般自理，可依口味請導遊推薦當地餐廳。有飲食限制時，實際餐廳還要確認。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小費不含在團費裡，是否給、給多少由您決定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "標準行程沒有購物站。國際機票另計，確切費用依最後方案核對。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可以英文或中英雙語導遊的需求規劃獨立行程。日期和費用需另核，七位起用車要依實際人數確認。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "en": [
+          {
+            "text": "Breakfast is usually at your hotel. You generally pay for lunch and dinner yourself. Your guide can suggest local restaurants. Specific dietary requests need checking.",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "Tips are not included. Whether to tip and how much is up to you.",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "The standard itinerary has no shopping stops. International flights are separate. The final cost depends on the agreed itinerary.",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "Private trips can be planned with an English-speaking or bilingual guide. Dates and costs need checking. For seven or more travellers, the vehicle needs confirming for your party.",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ]
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "西藏外宾独立安排用天数和体验介绍，省去代号。明确问这项团费时不报数字，由原会话顾问直接接手核价。行程咨询继续答，供应商单项待核只核该项。改选中导但本页无华语产品时，中文团期和价请顾问另核。澳洲咨询自然直接，用公制。重问时补新信息，按客户动机选相关体验。"
+      ],
+      "zh-Hans": [
+        "拉萨与日喀则 6 日",
+        "假期有一周左右，可以把拉萨、纳木措、羊卓雍措、江孜古城和日喀则安排在同一趟。",
+        "一路有纳木措、羊卓雍措、冰川与江孜古城，还能看日喀则的扎什伦布寺。",
+        "冬季纳木措可能受路况影响，出发前需确认通行安排。"
+      ],
+      "zh-Hant": [
+        "拉薩與日喀則 6 日",
+        "假期有一週左右，可以把拉薩、納木措、羊卓雍措、江孜古城和日喀則安排在同一趟。",
+        "一路有納木措、羊卓雍措、冰川與江孜古城，還能看日喀則的扎什倫布寺。",
+        "冬季納木措可能受路況影響，出發前需確認通行安排。"
+      ],
+      "en": [
+        "Lhasa and Shigatse in 6 days",
+        "With about a week to travel, combine Lhasa and Shigatse with the old town of Gyantse and the lakes of Namtso and Yamdrok.",
+        "Take in Namtso, turquoise Yamdrok Lake and a roadside glacier, then explore Tashilhunpo Monastery in Shigatse.",
+        "Winter road conditions can affect access to Namtso, so the route needs checking for your dates."
+      ]
+    },
+    "au_guest_a8": {
+      "source": "H3:1-30 / H3:287-309 / H3:357-359 / H3:505-516 / H3:4063-4065 / H3:329-332 / H3:371-375 / H3:2056-2057 / H3:181-182 / H3:445 / H3:3866",
+      "destination": "西藏",
+      "days": 8,
+      "family": "au_guest",
+      "service_label": "外宾独立团 · 同平台顾问核价",
+      "guidance": "英文或双语导游，2至8位独立安排。按实际在藏天数和兴趣给可改初稿，首次提到景点可加直白说明。日期与安排逐项确认。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "早餐通常在酒店。午晚餐一般自理，可按口味请导游推荐当地餐厅。有饮食限制时，具体餐厅还要确认。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小费不含在团费里，是否给、给多少由您决定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "标准行程没有购物站。国际机票另计，具体费用按最终方案核对。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可按英文或中英双语导游的需求规划独立行程。具体日期和费用要另核，七位起用车要按实际人数确认。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "早餐通常在飯店。午晚餐一般自理，可依口味請導遊推薦當地餐廳。有飲食限制時，實際餐廳還要確認。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小費不含在團費裡，是否給、給多少由您決定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "標準行程沒有購物站。國際機票另計，確切費用依最後方案核對。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可以英文或中英雙語導遊的需求規劃獨立行程。日期和費用需另核，七位起用車要依實際人數確認。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "en": [
+          {
+            "text": "Breakfast is usually at your hotel. You generally pay for lunch and dinner yourself. Your guide can suggest local restaurants. Specific dietary requests need checking.",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "Tips are not included. Whether to tip and how much is up to you.",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "The standard itinerary has no shopping stops. International flights are separate. The final cost depends on the agreed itinerary.",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "Private trips can be planned with an English-speaking or bilingual guide. Dates and costs need checking. For seven or more travellers, the vehicle needs confirming for your party.",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ]
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "西藏外宾独立安排用天数和体验介绍，省去代号。明确问这项团费时不报数字，由原会话顾问直接接手核价。行程咨询继续答，供应商单项待核只核该项。改选中导但本页无华语产品时，中文团期和价请顾问另核。澳洲咨询自然直接，用公制。重问时补新信息，按客户动机选相关体验。"
+      ],
+      "zh-Hans": [
+        "拉萨、林芝与日喀则 8 日",
+        "如果想看湖泊、森林又不打算上珠峰，可以把拉萨、林芝和日喀则放在同一趟。",
+        "拉萨有藏香制作，林芝段有巴松措、鲁朗林海、高山牧场和巨柏。",
+        "西段还有羊卓雍措。进藏城市和走访顺序需要按日程确认。"
+      ],
+      "zh-Hant": [
+        "拉薩、林芝與日喀則 8 日",
+        "如果想看湖泊、森林又不打算上珠峰，可以把拉薩、林芝和日喀則放在同一趟。",
+        "拉薩有藏香製作，林芝段有巴松措、魯朗林海、高山牧場和巨柏。",
+        "西段還有羊卓雍措。進藏城市和走訪順序需要按日程確認。"
+      ],
+      "en": [
+        "Lhasa, Nyingchi and Shigatse in 8 days",
+        "This route brings together forests, lakes and city visits without a trip to Everest.",
+        "Try Tibetan incense making in Lhasa and explore Basum Tso, Lulang Forest, alpine meadows and ancient cypresses around Nyingchi.",
+        "The western section includes Yamdrok Lake and Shigatse. The arrival city and order of visits need confirmation."
+      ]
+    },
+    "au_guest_b8": {
+      "source": "H3:1-30 / H3:287-309 / H3:357-359 / H3:505-516 / H3:4063-4065 / H3:333-336 / H3:376-380 / H3:2058-2059 / H3:451-464 / H3:3327-3329 / H3:3362-3366 / H3:3866",
+      "destination": "西藏",
+      "days": 8,
+      "family": "au_guest",
+      "service_label": "外宾独立团 · 同平台顾问核价",
+      "guidance": "英文或双语导游，2至8位独立安排。按实际在藏天数和兴趣给可改初稿，首次提到景点可加直白说明。日期与安排逐项确认。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "早餐通常在酒店。午晚餐一般自理，可按口味请导游推荐当地餐厅。有饮食限制时，具体餐厅还要确认。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小费不含在团费里，是否给、给多少由您决定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "标准行程没有购物站。国际机票另计，具体费用按最终方案核对。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可按英文或中英双语导游的需求规划独立行程。具体日期和费用要另核，七位起用车要按实际人数确认。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "早餐通常在飯店。午晚餐一般自理，可依口味請導遊推薦當地餐廳。有飲食限制時，實際餐廳還要確認。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小費不含在團費裡，是否給、給多少由您決定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "標準行程沒有購物站。國際機票另計，確切費用依最後方案核對。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可以英文或中英雙語導遊的需求規劃獨立行程。日期和費用需另核，七位起用車要依實際人數確認。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "en": [
+          {
+            "text": "Breakfast is usually at your hotel. You generally pay for lunch and dinner yourself. Your guide can suggest local restaurants. Specific dietary requests need checking.",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "Tips are not included. Whether to tip and how much is up to you.",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "The standard itinerary has no shopping stops. International flights are separate. The final cost depends on the agreed itinerary.",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "Private trips can be planned with an English-speaking or bilingual guide. Dates and costs need checking. For seven or more travellers, the vehicle needs confirming for your party.",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ]
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "西藏外宾独立安排用天数和体验介绍，省去代号。明确问这项团费时不报数字，由原会话顾问直接接手核价。行程咨询继续答，供应商单项待核只核该项。改选中导但本页无华语产品时，中文团期和价请顾问另核。澳洲咨询自然直接，用公制。重问时补新信息，按客户动机选相关体验。"
+      ],
+      "zh-Hans": [
+        "拉萨、珠峰与纳木措 8 日",
+        "第一次去西藏又想看珠峰，这条把拉萨的宫殿寺庙、羊卓雍措和珠峰大本营串在一起。",
+        "在珠峰附近过一晚，回程经日喀则，还有一天去看拉萨以北的纳木措。",
+        "雪峰能否看清要看天气。冬季绒布旅馆会关闭，出发前要核实住宿及道路安排。"
+      ],
+      "zh-Hant": [
+        "拉薩、珠峰與納木措 8 日",
+        "第一次去西藏又想看珠峰，這條把拉薩的宮殿寺廟、羊卓雍措和珠峰大本營串在一起。",
+        "在珠峰附近過一晚，回程經日喀則，還有一天去看拉薩以北的納木措。",
+        "雪峰能否看清要看天氣。冬季絨布旅館會關閉，出發前要核實住宿及道路安排。"
+      ],
+      "en": [
+        "Lhasa, Everest and Namtso in 8 days",
+        "A first visit can combine Lhasa’s palaces and temples with turquoise Yamdrok Lake and Everest Base Camp.",
+        "Spend a night near Everest, return via Shigatse and set aside a day for Namtso, a high lake north of Lhasa.",
+        "Mountain views depend on the weather. Rongbuk Guesthouse closes in winter, so lodging and road access need checking."
+      ]
+    },
+    "au_guest_c9": {
+      "source": "H3:1-30 / H3:287-309 / H3:357-359 / H3:505-516 / H3:4063-4065 / H3:337-340 / H3:381-385 / H3:2060-2061 / H3:3638 / H3:3661",
+      "destination": "西藏",
+      "days": 9,
+      "family": "au_guest",
+      "service_label": "外宾独立团 · 同平台顾问核价",
+      "guidance": "英文或双语导游，2至8位独立安排。按实际在藏天数和兴趣给可改初稿，首次提到景点可加直白说明。日期与安排逐项确认。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "早餐通常在酒店。午晚餐一般自理，可按口味请导游推荐当地餐厅。有饮食限制时，具体餐厅还要确认。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小费不含在团费里，是否给、给多少由您决定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "标准行程没有购物站。国际机票另计，具体费用按最终方案核对。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可按英文或中英双语导游的需求规划独立行程。具体日期和费用要另核，七位起用车要按实际人数确认。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "早餐通常在飯店。午晚餐一般自理，可依口味請導遊推薦當地餐廳。有飲食限制時，實際餐廳還要確認。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小費不含在團費裡，是否給、給多少由您決定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "標準行程沒有購物站。國際機票另計，確切費用依最後方案核對。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可以英文或中英雙語導遊的需求規劃獨立行程。日期和費用需另核，七位起用車要依實際人數確認。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "en": [
+          {
+            "text": "Breakfast is usually at your hotel. You generally pay for lunch and dinner yourself. Your guide can suggest local restaurants. Specific dietary requests need checking.",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "Tips are not included. Whether to tip and how much is up to you.",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "The standard itinerary has no shopping stops. International flights are separate. The final cost depends on the agreed itinerary.",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "Private trips can be planned with an English-speaking or bilingual guide. Dates and costs need checking. For seven or more travellers, the vehicle needs confirming for your party.",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ]
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "西藏外宾独立安排用天数和体验介绍，省去代号。明确问这项团费时不报数字，由原会话顾问直接接手核价。行程咨询继续答，供应商单项待核只核该项。改选中导但本页无华语产品时，中文团期和价请顾问另核。澳洲咨询自然直接，用公制。重问时补新信息，按客户动机选相关体验。"
+      ],
+      "zh-Hans": [
+        "林芝、山南与后藏文化 9 日",
+        "从林芝进藏，既能了解山南的历史和寺院文化，也能到纳木措看湖景。游览顺序要按日期核实。",
+        "山南段有桑耶寺、藏戏和酒庄。沿途还有羊卓雍措、日喀则、纳木措和拉萨。",
+        "实际参观顺序与表演安排需按日期确认。"
+      ],
+      "zh-Hant": [
+        "林芝、山南與後藏文化 9 日",
+        "從林芝進藏，既能了解山南的歷史和寺院文化，也能到納木措看湖景。遊覽順序要依日期確認。",
+        "山南段有桑耶寺、藏戲和酒莊。沿途還有羊卓雍措、日喀則、納木措和拉薩。",
+        "實際參觀順序與表演安排需按日期確認。"
+      ],
+      "en": [
+        "Nyingchi, Shannan and Tibetan culture in 9 days",
+        "Fly into Nyingchi for a mix of Shannan’s history and monasteries and the lake scenery at Namtso. The order of visits depends on your dates.",
+        "The Shannan section includes Samye Monastery, Tibetan opera and a local winery. Other stops include Yamdrok Lake, Shigatse, Namtso and Lhasa.",
+        "The order of visits and performance arrangements need checking for your dates."
+      ]
+    },
+    "au_guest_d9": {
+      "source": "H3:1-30 / H3:287-309 / H3:357-359 / H3:505-516 / H3:4063-4065 / H3:341-344 / H3:386-390 / H3:2062-2063 / H3:3682-3684 / H3:3707",
+      "destination": "西藏",
+      "days": 9,
+      "family": "au_guest",
+      "service_label": "外宾独立团 · 同平台顾问核价",
+      "guidance": "英文或双语导游，2至8位独立安排。按实际在藏天数和兴趣给可改初稿，首次提到景点可加直白说明。日期与安排逐项确认。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "早餐通常在酒店。午晚餐一般自理，可按口味请导游推荐当地餐厅。有饮食限制时，具体餐厅还要确认。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小费不含在团费里，是否给、给多少由您决定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "标准行程没有购物站。国际机票另计，具体费用按最终方案核对。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可按英文或中英双语导游的需求规划独立行程。具体日期和费用要另核，七位起用车要按实际人数确认。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "早餐通常在飯店。午晚餐一般自理，可依口味請導遊推薦當地餐廳。有飲食限制時，實際餐廳還要確認。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小費不含在團費裡，是否給、給多少由您決定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "標準行程沒有購物站。國際機票另計，確切費用依最後方案核對。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可以英文或中英雙語導遊的需求規劃獨立行程。日期和費用需另核，七位起用車要依實際人數確認。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "en": [
+          {
+            "text": "Breakfast is usually at your hotel. You generally pay for lunch and dinner yourself. Your guide can suggest local restaurants. Specific dietary requests need checking.",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "Tips are not included. Whether to tip and how much is up to you.",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "The standard itinerary has no shopping stops. International flights are separate. The final cost depends on the agreed itinerary.",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "Private trips can be planned with an English-speaking or bilingual guide. Dates and costs need checking. For seven or more travellers, the vehicle needs confirming for your party.",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ]
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "西藏外宾独立安排用天数和体验介绍，省去代号。明确问这项团费时不报数字，由原会话顾问直接接手核价。行程咨询继续答，供应商单项待核只核该项。改选中导但本页无华语产品时，中文团期和价请顾问另核。澳洲咨询自然直接，用公制。重问时补新信息，按客户动机选相关体验。"
+      ],
+      "zh-Hans": [
+        "林芝、波密与冰川森林 9 日",
+        "从林芝出发，重点看米堆冰川、然乌湖和波密的森林，适合喜欢藏东南自然风光的旅客。",
+        "波密一带有然乌湖、米堆冰川和云杉林，再经巴松措到拉萨。",
+        "后段延伸到羊卓雍措和日喀则。米堆冰川观景点要走一段路，距离需另核。"
+      ],
+      "zh-Hant": [
+        "林芝、波密與冰川森林 9 日",
+        "從林芝出發，重點看米堆冰川、然烏湖和波密的森林，適合喜歡藏東南自然風光的旅客。",
+        "波密一帶有然烏湖、米堆冰川和雲杉林，再經巴松措到拉薩。",
+        "後段延伸到羊卓雍措和日喀則。米堆冰川觀景點要走一段路，距離需另核。"
+      ],
+      "en": [
+        "Nyingchi, Bomi and glaciers in 9 days",
+        "Start in Nyingchi and explore southeastern Tibet, with Midui Glacier, Ranwu Lake and the forests around Bomi as highlights.",
+        "The Bomi section features Ranwu Lake, Midui Glacier and spruce forests before Basum Tso and Lhasa.",
+        "The route continues to Yamdrok Lake and Shigatse. The Midui viewpoint involves a walk, with the exact distance to be checked."
+      ]
+    },
+    "au_guest_e10": {
+      "source": "H3:1-30 / H3:287-309 / H3:357-359 / H3:505-516 / H3:4063-4065 / H3:345-348 / H3:391-395 / H3:2064-2065 / H3:3329 / H3:3362-3366",
+      "destination": "西藏",
+      "days": 10,
+      "family": "au_guest",
+      "service_label": "外宾独立团 · 同平台顾问核价",
+      "guidance": "英文或双语导游，2至8位独立安排。按实际在藏天数和兴趣给可改初稿，首次提到景点可加直白说明。日期与安排逐项确认。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "早餐通常在酒店。午晚餐一般自理，可按口味请导游推荐当地餐厅。有饮食限制时，具体餐厅还要确认。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小费不含在团费里，是否给、给多少由您决定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "标准行程没有购物站。国际机票另计，具体费用按最终方案核对。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可按英文或中英双语导游的需求规划独立行程。具体日期和费用要另核，七位起用车要按实际人数确认。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "早餐通常在飯店。午晚餐一般自理，可依口味請導遊推薦當地餐廳。有飲食限制時，實際餐廳還要確認。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小費不含在團費裡，是否給、給多少由您決定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "標準行程沒有購物站。國際機票另計，確切費用依最後方案核對。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可以英文或中英雙語導遊的需求規劃獨立行程。日期和費用需另核，七位起用車要依實際人數確認。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "en": [
+          {
+            "text": "Breakfast is usually at your hotel. You generally pay for lunch and dinner yourself. Your guide can suggest local restaurants. Specific dietary requests need checking.",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "Tips are not included. Whether to tip and how much is up to you.",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "The standard itinerary has no shopping stops. International flights are separate. The final cost depends on the agreed itinerary.",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "Private trips can be planned with an English-speaking or bilingual guide. Dates and costs need checking. For seven or more travellers, the vehicle needs confirming for your party.",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ]
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "西藏外宾独立安排用天数和体验介绍，省去代号。明确问这项团费时不报数字，由原会话顾问直接接手核价。行程咨询继续答，供应商单项待核只核该项。改选中导但本页无华语产品时，中文团期和价请顾问另核。澳洲咨询自然直接，用公制。重问时补新信息，按客户动机选相关体验。"
+      ],
+      "zh-Hans": [
+        "林芝、珠峰与纳木措 10 日",
+        "从海拔较低的林芝开始，经巴松措进拉萨，再往羊卓雍措和珠峰方向走。",
+        "这条有珠峰大本营附近的一晚、日喀则和纳木措，适合想兼顾森林、雪峰和圣湖的旅客。",
+        "珠峰景观受天气影响，冬季绒布旅馆关闭，住宿和交通安排要另核。"
+      ],
+      "zh-Hant": [
+        "林芝、珠峰與納木措 10 日",
+        "從海拔較低的林芝開始，經巴松措進拉薩，再往羊卓雍措和珠峰方向走。",
+        "這條有珠峰大本營附近的一晚、日喀則和納木措，適合想兼顧森林、雪峰和聖湖的旅客。",
+        "珠峰景觀受天氣影響，冬季絨布旅館關閉，住宿和交通安排要另核。"
+      ],
+      "en": [
+        "Nyingchi, Everest and Namtso in 10 days",
+        "Start at a lower elevation in green Nyingchi and travel via Basum Tso to Lhasa, then on to Yamdrok Lake.",
+        "Combine forests and mountain scenery with a night near Everest Base Camp, a visit to Shigatse and time at Namtso.",
+        "Everest views depend on weather. Rongbuk Guesthouse closes in winter, so accommodation and road access need checking."
+      ]
+    },
+    "au_guest_f11": {
+      "source": "H3:1-30 / H3:287-309 / H3:357-359 / H3:505-516 / H3:4063-4065 / H3:349-352 / H3:396-400 / H3:2066-2067 / H3:869-872 / H3:3698-3707 / H3:3723-3730",
+      "destination": "西藏",
+      "days": 11,
+      "family": "au_guest",
+      "service_label": "外宾独立团 · 同平台顾问核价",
+      "guidance": "英文或双语导游，2至8位独立安排。按实际在藏天数和兴趣给可改初稿，首次提到景点可加直白说明。日期与安排逐项确认。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "早餐通常在酒店。午晚餐一般自理，可按口味请导游推荐当地餐厅。有饮食限制时，具体餐厅还要确认。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小费不含在团费里，是否给、给多少由您决定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "标准行程没有购物站。国际机票另计，具体费用按最终方案核对。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可按英文或中英双语导游的需求规划独立行程。具体日期和费用要另核，七位起用车要按实际人数确认。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "早餐通常在飯店。午晚餐一般自理，可依口味請導遊推薦當地餐廳。有飲食限制時，實際餐廳還要確認。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小費不含在團費裡，是否給、給多少由您決定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "標準行程沒有購物站。國際機票另計，確切費用依最後方案核對。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可以英文或中英雙語導遊的需求規劃獨立行程。日期和費用需另核，七位起用車要依實際人數確認。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "en": [
+          {
+            "text": "Breakfast is usually at your hotel. You generally pay for lunch and dinner yourself. Your guide can suggest local restaurants. Specific dietary requests need checking.",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "Tips are not included. Whether to tip and how much is up to you.",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "The standard itinerary has no shopping stops. International flights are separate. The final cost depends on the agreed itinerary.",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "Private trips can be planned with an English-speaking or bilingual guide. Dates and costs need checking. For seven or more travellers, the vehicle needs confirming for your party.",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ]
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "西藏外宾独立安排用天数和体验介绍，省去代号。明确问这项团费时不报数字，由原会话顾问直接接手核价。行程咨询继续答，供应商单项待核只核该项。改选中导但本页无华语产品时，中文团期和价请顾问另核。澳洲咨询自然直接，用公制。重问时补新信息，按客户动机选相关体验。"
+      ],
+      "zh-Hans": [
+        "成都至拉萨川藏公路 11 日",
+        "由司机驾车，沿 G318 川藏公路从成都前往拉萨，途经来古冰川、波密和林芝。沿途乘车时间较长。",
+        "沿路有高山垭口、草原、然乌湖、来古冰川、波密和林芝的森林，还会到羊卓雍措。",
+        "约五月至九月较适合规划长途公路线，实际路况和出发日要再查。"
+      ],
+      "zh-Hant": [
+        "成都至拉薩川藏公路 11 日",
+        "由司機駕車，沿 G318 川藏公路從成都前往拉薩，途經來古冰川、波密和林芝。沿途乘車時間較長。",
+        "沿路有高山埡口、草原、然烏湖、來古冰川、波密和林芝的森林，還會到羊卓雍措。",
+        "約五月至九月較適合規劃長途公路線，實際路況和出發日要再查。"
+      ],
+      "en": [
+        "Chengdu to Lhasa by road in 11 days",
+        "Travel with a driver along the G318 Sichuan–Tibet Highway from Chengdu to Lhasa via Laigu Glacier, Bomi and Nyingchi. Expect long days on the road.",
+        "Cross mountain passes and grasslands, see Ranwu Lake and Laigu Glacier, and travel through the forests of Bomi and Nyingchi. Yamdrok Lake is also on the route.",
+        "May to September is the suggested planning window. Exact departures and road access need checking."
+      ]
+    },
+    "au_guest_g13": {
+      "source": "H3:1-30 / H3:287-309 / H3:357-359 / H3:505-516 / H3:4063-4065 / H3:353-356 / H3:401-405 / H3:2068-2069 / H3:411-412 / H3:869-872 / H3:3756-3758 / H3:3781",
+      "destination": "西藏",
+      "days": 13,
+      "family": "au_guest",
+      "service_label": "外宾独立团 · 同平台顾问核价",
+      "guidance": "英文或双语导游，2至8位独立安排。按实际在藏天数和兴趣给可改初稿，首次提到景点可加直白说明。日期与安排逐项确认。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "早餐通常在酒店。午晚餐一般自理，可按口味请导游推荐当地餐厅。有饮食限制时，具体餐厅还要确认。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小费不含在团费里，是否给、给多少由您决定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "标准行程没有购物站。国际机票另计，具体费用按最终方案核对。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可按英文或中英双语导游的需求规划独立行程。具体日期和费用要另核，七位起用车要按实际人数确认。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          },
+          {
+            "text": "阿里 13 日和想转山的行程需要分开比较。另有 15 日转山方向，详细日程、参与条件和费用还要另核。",
+            "source_ref": "H3:411-412"
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "早餐通常在飯店。午晚餐一般自理，可依口味請導遊推薦當地餐廳。有飲食限制時，實際餐廳還要確認。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小費不含在團費裡，是否給、給多少由您決定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "標準行程沒有購物站。國際機票另計，確切費用依最後方案核對。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可以英文或中英雙語導遊的需求規劃獨立行程。日期和費用需另核，七位起用車要依實際人數確認。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          },
+          {
+            "text": "阿里 13 日和想轉山的行程需要分開比較。另有 15 日轉山方向，詳細行程、參加條件和費用還要另核。",
+            "source_ref": "H3:411-412"
+          }
+        ],
+        "en": [
+          {
+            "text": "Breakfast is usually at your hotel. You generally pay for lunch and dinner yourself. Your guide can suggest local restaurants. Specific dietary requests need checking.",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "Tips are not included. Whether to tip and how much is up to you.",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "The standard itinerary has no shopping stops. International flights are separate. The final cost depends on the agreed itinerary.",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "Private trips can be planned with an English-speaking or bilingual guide. Dates and costs need checking. For seven or more travellers, the vehicle needs confirming for your party.",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          },
+          {
+            "text": "For travellers interested in walking the Kailash circuit, a separate 15-day option is mentioned. Its schedule, requirements and price need to be checked separately from this 13-day itinerary.",
+            "source_ref": "H3:411-412"
+          }
+        ]
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "西藏外宾独立安排用天数和体验介绍，省去代号。明确问这项团费时不报数字，由原会话顾问直接接手核价。行程咨询继续答，供应商单项待核只核该项。改选中导但本页无华语产品时，中文团期和价请顾问另核。澳洲咨询自然直接，用公制。重问时补新信息，按客户动机选相关体验。"
+      ],
+      "zh-Hans": [
+        "阿里神山圣湖与古格 13 日",
+        "从拉萨经珠峰大本营往西走，适合去过西藏、想深入阿里的旅客。",
+        "主要看冈仁波齐、玛旁雍措、古格王朝遗址和札达土林。",
+        "一般建议五月至九月规划。是否有转山徒步和实际步行距离需要另核。"
+      ],
+      "zh-Hant": [
+        "阿里神山聖湖與古格 13 日",
+        "從拉薩經珠峰大本營往西走，適合去過西藏、想深入阿里的旅客。",
+        "主要看岡仁波齊、瑪旁雍措、古格王朝遺址和札達土林。",
+        "一般建議五月至九月規劃。是否有轉山徒步和實際步行距離需要另核。"
+      ],
+      "en": [
+        "Mount Kailash, Lake Manasarovar and Guge in 13 days",
+        "Travel from Lhasa via Everest Base Camp into far western Tibet, a good fit for a return visit.",
+        "Highlights include Mount Kailash, Lake Manasarovar, the ruins of the Guge Kingdom and the Zanda earth forest.",
+        "May to September is the suggested season. Whether a walking circuit is included, and how far it goes, needs separate confirmation."
+      ]
+    },
+    "au_guest_p11": {
+      "source": "H3:1-30 / H3:287-309 / H3:357-359 / H3:505-516 / H3:4063-4065 / H3:407-408 / H3:413-427 / H3:859-868 / H3:2017 / H3:2070-2071 / H3:3814 / H3:2013",
+      "destination": "西藏",
+      "days": 11,
+      "family": "au_guest",
+      "service_label": "外宾独立团 · 同平台顾问核价",
+      "guidance": "英文或双语导游，2至8位独立安排。按实际在藏天数和兴趣给可改初稿，首次提到景点可加直白说明。日期与安排逐项确认。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "D1 · 飞抵海拔较低的林芝，直接前往嘎拉桃花村。",
+            "source_ref": "H3:415",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 到色季拉山口，天气允许时远眺南迦巴瓦峰，经鲁朗林海前往波密。",
+            "source_ref": "H3:416",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · 游览波堆桃花谷、波密桃花沟、嘎朗湖和嘎朗王宫。",
+            "source_ref": "H3:417",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · 游览秀巴古堡和巴松措，随后前往拉萨。",
+            "source_ref": "H3:418",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 参观布达拉宫、大昭寺，到药王山观景台，再逛八廓街。",
+            "source_ref": "H3:419",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · 参观扎基寺、色拉寺，再到拉萨的赏花秘境帕邦喀寺。",
+            "source_ref": "H3:420",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 经羊卓雍措、卡若拉冰川和白居寺前往日喀则。",
+            "source_ref": "H3:421",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 经加乌拉山口，到绒布寺和珠峰大本营。",
+            "source_ref": "H3:422",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · 到嘉措拉山口观景台，参观萨迦寺，再前往日喀则。",
+            "source_ref": "H3:423",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "D10 · 参观扎什伦布寺，再乘拉日铁路列车返回拉萨。",
+            "source_ref": "H3:424",
+            "share_days": [
+              10
+            ]
+          },
+          {
+            "text": "D11 · 按返程安排送机或送至火车站。",
+            "source_ref": "H3:425",
+            "share_days": [
+              11
+            ]
+          },
+          {
+            "text": "早餐通常在酒店。午晚餐一般自理，可按口味请导游推荐当地餐厅。有饮食限制时，具体餐厅还要确认。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小费不含在团费里，是否给、给多少由您决定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "标准行程没有购物站。国际机票另计，具体费用按最终方案核对。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可按英文或中英双语导游的需求规划独立行程。具体日期和费用要另核，七位起用车要按实际人数确认。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "D1 · 飛抵海拔較低的林芝，直接前往嘎拉桃花村。",
+            "source_ref": "H3:415",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 到色季拉山口，天氣允許時遠眺南迦巴瓦峰，經魯朗林海前往波密。",
+            "source_ref": "H3:416",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · 遊覽波堆桃花谷、波密桃花溝、嘎朗湖和嘎朗王宮。",
+            "source_ref": "H3:417",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · 遊覽秀巴古堡和巴松措，隨後前往拉薩。",
+            "source_ref": "H3:418",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 參觀布達拉宮、大昭寺，到藥王山觀景台，再逛八廓街。",
+            "source_ref": "H3:419",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · 參觀扎基寺、色拉寺，再到拉薩的賞花祕境帕邦喀寺。",
+            "source_ref": "H3:420",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 經羊卓雍措、卡若拉冰川和白居寺前往日喀則。",
+            "source_ref": "H3:421",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 經加烏拉山口，到絨布寺和珠峰大本營。",
+            "source_ref": "H3:422",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · 到嘉措拉山口觀景台，參觀薩迦寺，再前往日喀則。",
+            "source_ref": "H3:423",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "D10 · 參觀扎什倫布寺，再搭乘拉日鐵路列車返回拉薩。",
+            "source_ref": "H3:424",
+            "share_days": [
+              10
+            ]
+          },
+          {
+            "text": "D11 · 依回程安排送機或送至火車站。",
+            "source_ref": "H3:425",
+            "share_days": [
+              11
+            ]
+          },
+          {
+            "text": "早餐通常在飯店。午晚餐一般自理，可依口味請導遊推薦當地餐廳。有飲食限制時，實際餐廳還要確認。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小費不含在團費裡，是否給、給多少由您決定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "標準行程沒有購物站。國際機票另計，確切費用依最後方案核對。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可以英文或中英雙語導遊的需求規劃獨立行程。日期和費用需另核，七位起用車要依實際人數確認。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "en": [
+          {
+            "text": "D1 · Fly into lower-altitude Nyingchi and head straight to Gala Peach Blossom Village.",
+            "source_ref": "H3:415",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · At Sejila Pass, look out for Namcha Barwa if the weather permits. Continue via Lulang Forest to Bomi.",
+            "source_ref": "H3:416",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · Visit Bodui Peach Valley, Bomi Peach Gully, Galang Lake and Galang Palace.",
+            "source_ref": "H3:417",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · Visit Xiuba Ancient Castle and Basum Tso, then continue to Lhasa.",
+            "source_ref": "H3:418",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · Visit the Potala Palace, Jokhang Temple, the Yaowang Hill viewpoint and Barkhor Street.",
+            "source_ref": "H3:419",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · Visit Zhaji Temple, Sera Monastery and Pabonka Hermitage, a blossom spot in Lhasa.",
+            "source_ref": "H3:420",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · Travel via Yamdrok Lake, Karola Glacier and Palcho Monastery to Shigatse.",
+            "source_ref": "H3:421",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · Travel via Gawu La Pass to Rongbuk Monastery and Everest Base Camp.",
+            "source_ref": "H3:422",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · Stop at the Gyatso La viewpoint and Sakya Monastery, then continue to Shigatse.",
+            "source_ref": "H3:423",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "D10 · Visit Tashilhunpo Monastery, then take the Lhasa–Shigatse railway back to Lhasa.",
+            "source_ref": "H3:424",
+            "share_days": [
+              10
+            ]
+          },
+          {
+            "text": "D11 · Drop-off at the airport or train station.",
+            "source_ref": "H3:425",
+            "share_days": [
+              11
+            ]
+          },
+          {
+            "text": "Breakfast is usually at your hotel. You generally pay for lunch and dinner yourself. Your guide can suggest local restaurants. Specific dietary requests need checking.",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "Tips are not included. Whether to tip and how much is up to you.",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "The standard itinerary has no shopping stops. International flights are separate. The final cost depends on the agreed itinerary.",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "Private trips can be planned with an English-speaking or bilingual guide. Dates and costs need checking. For seven or more travellers, the vehicle needs confirming for your party.",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ]
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "2027桃花出发季为3月20日至4月10日。只问赏花先比兴趣与天数。",
+        "西藏外宾独立安排用天数和体验介绍，省去代号。明确问这项团费时不报数字，由原会话顾问直接接手核价。行程咨询继续答，供应商单项待核只核该项。改选中导但本页无华语产品时，中文团期和价请顾问另核。澳洲咨询自然直接，用公制。重问时补新信息，按客户动机选相关体验。"
+      ],
+      "zh-Hans": [
+        "林芝桃花、拉萨与珠峰 11 日",
+        "先看嘎拉桃花村、波密桃花沟和嘎朗王宫，经巴松措到拉萨。",
+        "拉萨段有药王山观景台与帕邦喀寺。第八天到珠峰大本营，之后经萨迦寺和日喀则，搭火车回拉萨。",
+        "2027 年赏花参考期约为三月下旬至四月上旬，实际花况看天气，日期需按包团需求核实。"
+      ],
+      "zh-Hant": [
+        "林芝桃花、拉薩與珠峰 11 日",
+        "先看嘎拉桃花村、波密桃花溝和嘎朗王宮，經巴松措到拉薩。",
+        "拉薩段有藥王山觀景台與帕邦喀寺。第八天到珠峰大本營，之後經薩迦寺和日喀則，搭火車回拉薩。",
+        "2027 年賞花參考期約為三月下旬至四月上旬，實際花況看天氣，日期需按包團需求核實。"
+      ],
+      "en": [
+        "Nyingchi blossoms, Lhasa and Everest in 11 days",
+        "Explore Gala Village, Bomi’s blossom valley and Galang Palace, then travel via Basum Tso to Lhasa.",
+        "In Lhasa, visit the Yaowang Hill viewpoint and Pabonka Hermitage. Day 8 takes you to Everest Base Camp, followed by Sakya, Shigatse and a train back to Lhasa.",
+        "Late March to early April is the suggested 2027 window. The weather affects the bloom, and private tour dates need confirmation."
+      ]
+    },
+    "au_guest_p9": {
+      "source": "H3:1-30 / H3:287-309 / H3:357-359 / H3:505-516 / H3:4063-4065 / H3:407-408 / H3:413-427 / H3:859-868 / H3:2017 / H3:2070-2071 / H3:3814",
+      "destination": "西藏",
+      "days": 9,
+      "family": "au_guest",
+      "service_label": "外宾独立团 · 同平台顾问核价",
+      "guidance": "英文或双语导游，2至8位独立安排。按实际在藏天数和兴趣给可改初稿，首次提到景点可加直白说明。日期与安排逐项确认。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "早餐通常在酒店。午晚餐一般自理，可按口味请导游推荐当地餐厅。有饮食限制时，具体餐厅还要确认。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小费不含在团费里，是否给、给多少由您决定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "标准行程没有购物站。国际机票另计，具体费用按最终方案核对。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可按英文或中英双语导游的需求规划独立行程。具体日期和费用要另核，七位起用车要按实际人数确认。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "早餐通常在飯店。午晚餐一般自理，可依口味請導遊推薦當地餐廳。有飲食限制時，實際餐廳還要確認。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小費不含在團費裡，是否給、給多少由您決定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "標準行程沒有購物站。國際機票另計，確切費用依最後方案核對。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可以英文或中英雙語導遊的需求規劃獨立行程。日期和費用需另核，七位起用車要依實際人數確認。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "en": [
+          {
+            "text": "Breakfast is usually at your hotel. You generally pay for lunch and dinner yourself. Your guide can suggest local restaurants. Specific dietary requests need checking.",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "Tips are not included. Whether to tip and how much is up to you.",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "The standard itinerary has no shopping stops. International flights are separate. The final cost depends on the agreed itinerary.",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "Private trips can be planned with an English-speaking or bilingual guide. Dates and costs need checking. For seven or more travellers, the vehicle needs confirming for your party.",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ]
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "2027桃花出发季为3月20日至4月10日。只问赏花先比兴趣与天数。",
+        "西藏外宾独立安排用天数和体验介绍，省去代号。明确问这项团费时不报数字，由原会话顾问直接接手核价。行程咨询继续答，供应商单项待核只核该项。改选中导但本页无华语产品时，中文团期和价请顾问另核。澳洲咨询自然直接，用公制。重问时补新信息，按客户动机选相关体验。"
+      ],
+      "zh-Hans": [
+        "林芝桃花与拉萨 9 日",
+        "九日版不去珠峰。按十一日版的赏花路线，预计从林芝到波密看桃花，再前往拉萨，具体日程待确认。",
+        "九日方案省去珠峰大本营和萨迦寺两天，不用在珠峰一带过夜。",
+        "2027 年花季约在三月下旬至四月上旬。九日版的每日安排和返程交通仍需另行确认。"
+      ],
+      "zh-Hant": [
+        "林芝桃花與拉薩 9 日",
+        "九日版不去珠峰。依十一日版的賞花路線，預計從林芝到波密看桃花，再前往拉薩，詳細行程待確認。",
+        "九日方案省去珠峰大本營和薩迦寺兩天，不用在珠峰一帶過夜。",
+        "2027 年花季約在三月下旬至四月上旬。九日版的每日安排和返程交通仍需另行確認。"
+      ],
+      "en": [
+        "Nyingchi blossoms and Lhasa in 9 days",
+        "The proposed nine-day trip skips Everest. It follows the blossom section of the 11-day route from Nyingchi to Bomi and on to Lhasa. The exact itinerary still needs confirmation.",
+        "This option leaves out the two days covering Everest Base Camp and Sakya, so there is no overnight stay at Everest.",
+        "The suggested 2027 blossom season is late March to early April. The daily programme and return transport still need confirming."
+      ]
+    },
+    "au_guest_w8": {
+      "source": "H3:1-30 / H3:287-309 / H3:357-359 / H3:505-516 / H3:4063-4065 / H3:409-410 / H3:891-896 / H3:2072-2073 / H3:3837-3844",
+      "destination": "西藏",
+      "days": 8,
+      "family": "au_guest",
+      "service_label": "外宾独立团 · 同平台顾问核价",
+      "guidance": "英文或双语导游，2至8位独立安排。按实际在藏天数和兴趣给可改初稿，首次提到景点可加直白说明。日期与安排逐项确认。",
+      "guides": [
+        "tibet-experiences",
+        "trip-extensions",
+        "au-travel-questions",
+        "au-school-breaks"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "早餐通常在酒店。午晚餐一般自理，可按口味请导游推荐当地餐厅。有饮食限制时，具体餐厅还要确认。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小费不含在团费里，是否给、给多少由您决定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "标准行程没有购物站。国际机票另计，具体费用按最终方案核对。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可按英文或中英双语导游的需求规划独立行程。具体日期和费用要另核，七位起用车要按实际人数确认。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "早餐通常在飯店。午晚餐一般自理，可依口味請導遊推薦當地餐廳。有飲食限制時，實際餐廳還要確認。",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "小費不含在團費裡，是否給、給多少由您決定。",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "標準行程沒有購物站。國際機票另計，確切費用依最後方案核對。",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "可以英文或中英雙語導遊的需求規劃獨立行程。日期和費用需另核，七位起用車要依實際人數確認。",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ],
+        "en": [
+          {
+            "text": "Breakfast is usually at your hotel. You generally pay for lunch and dinner yourself. Your guide can suggest local restaurants. Specific dietary requests need checking.",
+            "source_ref": "H3:821-824,1054-1058,3967-3968",
+            "service_term": "meals"
+          },
+          {
+            "text": "Tips are not included. Whether to tip and how much is up to you.",
+            "source_ref": "H3:1088-1092",
+            "service_term": "tips"
+          },
+          {
+            "text": "The standard itinerary has no shopping stops. International flights are separate. The final cost depends on the agreed itinerary.",
+            "source_ref": "H3:487-488,1084-1087",
+            "service_term": "shopping"
+          },
+          {
+            "text": "Private trips can be planned with an English-speaking or bilingual guide. Dates and costs need checking. For seven or more travellers, the vehicle needs confirming for your party.",
+            "source_ref": "H3:197-203,482,2001-2005",
+            "service_term": "service_language"
+          }
+        ]
+      },
+      "documents": "进藏按每人实际入境证件类型核对，不收号码或照片。证件影响办件，团型看服务需求。持外籍护照，本社约出发前45天送办入藏函。港澳回乡证、大陆身份证不走这项手续。长者按证件和年龄另核，许可不保证。需办函的拼团进藏城市随团，独立团另核。按本社资料，外籍护照或台胞证不安排雅鲁藏布大峡谷含索松村、南伊沟、墨脱、察隅、拉姆拉措、藏王墓、错那、洛扎、库拉岗日、勒布沟、亚东、昌都部分区域及40号冰川。问到时按证件核准入，推荐可替代体验，其他证件也不保证开放。",
+      "sales_notes": [
+        "聊西藏时分开看聊天、资料和导游语言。用英文聊也可选中导，聊天偏好未明才确认。澳洲往返要核交通余量，国际段到内地可先订，进藏航班须先与本社确认再订。需办函时资料须与航班一致，提醒送件时间。按出发城市和进藏地选机场，飞林芝可优先看成都天府机场中转。班次和票价单项另核。酒店医务服务与随团医护分开，长者按证件核材料和步行强度，不承诺健康结果。",
+        "西藏外宾独立安排用天数和体验介绍，省去代号。明确问这项团费时不报数字，由原会话顾问直接接手核价。行程咨询继续答，供应商单项待核只核该项。改选中导但本页无华语产品时，中文团期和价请顾问另核。澳洲咨询自然直接，用公制。重问时补新信息，按客户动机选相关体验。"
+      ],
+      "zh-Hans": [
+        "林芝蓝冰与冰湖 8 日",
+        "从林芝出发看冰湖，再到拉萨，这条冬季路线不走珠峰。来古冰川开放时，只在边缘观赏蓝冰。",
+        "来古冰川的蓝冰从边缘观赏，遇上关闭时需要另核替代行程。",
+        "参考季节约十二月中至二月二十日，实际出发日、路况和景点开放要另查。"
+      ],
+      "zh-Hant": [
+        "林芝藍冰與冰湖 8 日",
+        "從林芝出發看冰湖，再到拉薩，這條冬季路線不走珠峰。來古冰川開放時，只在邊緣觀賞藍冰。",
+        "來古冰川的藍冰從邊緣觀賞，遇上關閉時需要另核替代行程。",
+        "參考季節約十二月中至二月二十日，實際出發日、路況和景點開放要另查。"
+      ],
+      "en": [
+        "Nyingchi’s blue ice and frozen lakes in 8 days",
+        "This winter trip takes in frozen lakes between Nyingchi and Lhasa and skips Everest. When Laigu Glacier is open, you can view its blue ice from the edge only.",
+        "View the blue ice of Laigu Glacier from the edge. If it closes, an alternative visit needs confirmation.",
+        "The usual planning window runs from mid-December to around 20 February. Departure dates, road access and local openings need checking."
+      ]
+    },
+    "jiangnan_micro_5d": {
+      "source": "H1:1-50 / H1:183-193 / H1:205-279 / H1:282-313 / H1:569-598 / H1:1285-1334",
+      "destination": "江南",
+      "days": 5,
+      "family": "tw",
+      "service_label": "独立团 · 延伸行程演练",
+      "guidance": "江南标准行程与北京增补均为两位起独立包团参考，客人有完整天数后再建议组合，延伸天数与正式产品分开。北京增补不能代替北京基础报价。",
+      "guides": [
+        "jiangnan-experiences"
+      ],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "D1 · 上海接机及地铁一日卡。",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 游览苏州寒山寺、狮子林和山塘街，夜宿乌镇景区。",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · 在西湖马家湾乘船，游览花港观鱼和茅家埠，体验杭州足浴。",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · 参观胡雪岩故居和德寿宫，返回上海，逛南京路、看外滩夜景。",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 在上海自由活动，随后送机。",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              5
+            ]
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "D1 · 上海接機及地鐵一日卡。",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 遊覽蘇州寒山寺、獅子林和山塘街，夜宿烏鎮景區。",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · 在西湖馬家灣搭船，遊覽花港觀魚和茅家埠，體驗杭州足浴。",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · 參觀胡雪巖故居和德壽宮，返回上海，逛南京路、看外灘夜景。",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 在上海自由活動，隨後送機。",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              5
+            ]
+          }
+        ],
+        "en": [
+          {
+            "text": "D1 · Airport pickup in Shanghai and a one-day metro pass.",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · Visit Hanshan Temple, the Lion Grove Garden and Shantang Street in Suzhou. Stay overnight in the Wuzhen scenic area.",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · Take a boat ride at Majiawan (马家湾) on West Lake, visit Fish Viewing at Flower Harbour and Maojiabu, then enjoy a foot bath in Hangzhou.",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · Visit Hu Xueyan’s former residence and Deshou Palace. Return to Shanghai for Nanjing Road and night views of the Bund.",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · Enjoy free time in Shanghai before your airport transfer.",
+            "source_ref": "H1:212-213",
+            "share_days": [
+              5
+            ]
+          }
+        ]
+      },
+      "zh-Hans": [
+        "上海、苏州、乌镇与杭州 5 日微包团",
+        "两位起可独立包团，从上海出发，由持证导游兼司机带着走，苏州看寒山寺、狮子林和山塘街。",
+        "在乌镇西栅景区内住一晚，晚上看水巷灯火，隔天游西湖、看花港观鱼，回上海逛南京路和外滩。",
+        "标准行程含酒店早餐，机票和午晚餐另计。春节、五一、十一和定制行程另核价。"
+      ],
+      "zh-Hant": [
+        "上海、蘇州、烏鎮與杭州 5 日微包團",
+        "兩位起可獨立包團，從上海出發，由持證導遊兼司機帶著走，蘇州看寒山寺、獅子林和山塘街。",
+        "在烏鎮西柵景區內住一晚，晚上看水巷燈火，隔天遊西湖、看花港觀魚，回上海逛南京路和外灘。",
+        "標準行程含飯店早餐，機票和午晚餐另計。春節、五一、十一和客製行程另核價。"
+      ],
+      "en": [
+        "Shanghai, Suzhou, Wuzhen and Hangzhou in 5 days",
+        "A private trip for two or more, starting in Shanghai with a licensed driver-guide. Suzhou stops include Hanshan Temple, Lion Grove Garden and Shantang Street.",
+        "Stay overnight inside Wuzhen’s West Scenic Zone, then explore West Lake and Flower Harbour before returning to Nanjing Road and the Bund in Shanghai.",
+        "The standard trip includes hotel breakfasts. Flights, lunches and dinners are separate. Holiday and customised arrangements need a fresh quote."
+      ]
+    },
+    "beijing_micro_5d": {
+      "source": "H2:1-47 / H2:55-84 / H2:113-199 / H2:252-270 / H2:304 / H2:391-410 / H2:450-463 / H2:487-495 / H2:525",
+      "destination": "北京",
+      "days": 5,
+      "family": "tw",
+      "service_label": "独立团 · 延伸行程演练",
+      "guidance": "江南标准行程与北京增补均为两位起独立包团参考，客人有完整天数后再建议组合，延伸天数与正式产品分开。北京增补不能代替北京基础报价。",
+      "guides": [
+        "beijing-experiences"
+      ],
+      "reference": {
+        "zh-Hans": [],
+        "zh-Hant": [],
+        "en": []
+      },
+      "zh-Hans": [
+        "北京 5 日微包团规划",
+        "两位起可独立包团，皇城古迹、长城和老北京胡同可以依兴趣搭配。",
+        "一个五天的排法是先住古北水镇，隔天上司马台长城，再回城走故宫、胡同、天坛和颐和园，最后一天去环球影城。",
+        "这是规划范例。环球影城段只列接送，不含导游。长城段、酒店、票务和价格需按所选方案确认。"
+      ],
+      "zh-Hant": [
+        "北京 5 日微包團規劃",
+        "兩位起可獨立包團，皇城古蹟、長城和老北京胡同可以依興趣搭配。",
+        "一個五天的排法是先住古北水鎮，隔天上司馬台長城，再回城走故宮、胡同、天壇和頤和園，最後一天去環球影城。",
+        "這是規劃範例。環球影城段只列接送，不含導遊。長城段、酒店、票務和價格需按所選方案確認。"
+      ],
+      "en": [
+        "Planning a 5-day private trip to Beijing",
+        "For two or more travellers, combine imperial landmarks, a section of the Great Wall and Beijing’s old hutongs.",
+        "One possible plan starts with a night in Gubei Water Town and a visit to Simatai, then takes in the Forbidden City, hutongs, Temple of Heaven and Summer Palace before a day at Universal.",
+        "This is a planning example. The Universal visit lists transfers without a guide. The wall section, hotels, tickets and price need confirming."
+      ]
+    },
+    "harbin_winter_9d": {
+      "source": "H5:1-23 / H5:52-129 / H5:130-210 / H5:211-296 / H5:308-364 / H5:365-436 / H5:481-589 / H5:620-625 / H6:1-20 / H6:38-137 / H6:138-242 / H6:243-353 / H6:376-432 / H6:433-541 / H6:577-586",
+      "destination": "东北",
+      "days": 9,
+      "family": "overseas_harbin",
+      "service_label": "东北独立安排 · 简中或英文",
+      "guidance": "哈尔滨、东北等自然咨询或常见拼写变体均可接待。先给有用行程差异，再了解月份、人数和想体验什么。团费、接送与机票范围另核。",
+      "guides": [],
+      "reference": {
+        "zh-Hans": [
+          {
+            "text": "D1 · 哈尔滨接机或接站，入住后自由活动，可逛中央大街。",
+            "source_ref": "H5:77-80",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 逛红专街早市、圣索菲亚教堂和中央大街。冰雪大世界按当季开放安排，傍晚可看亮灯。",
+            "source_ref": "H5:81-85",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · 经亚雪公路前往雪乡，坐马拉爬犁，看雪房夜景。住农家炕房，有独立卫浴。",
+            "source_ref": "H5:86-90",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · 雪乡安排雪地摩托、越野车和戏雪，之后经横道河子俄式老街前往牡丹江。",
+            "source_ref": "H5:91-95",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 从牡丹江经镜泊湖前往延吉。冰瀑和冬捕视天气及现场安排而定，傍晚可逛延吉网红墙。",
+            "source_ref": "H5:96-100",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · 看海兰台朝鲜族民俗区、驯鹿园和冰封玫瑰。到二道白河后逛恩都里，晚上安排温泉。",
+            "source_ref": "H5:101-105",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 长白山游览天池、长白瀑布、聚龙温泉和地下森林，安排小孔冰钓两小时。天池视天气和开放情况而定。",
+            "source_ref": "H5:106-110",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 从二道白河出发，安排冬季漂流、松花湖滑雪三小时，再到吉林市。雾凇视天气而定。",
+            "source_ref": "H5:111-114",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · 沿吉林松花江雾凇长廊散步，雾凇看天气。长春或哈尔滨送机或送站，订回程前先确认具体地点和时间。",
+            "source_ref": "H5:115-117 / H5:20 / H5:77-79 / H5:273-274 / H6:18 / H6:132-136 / H6:315-319",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "两位起可单独成团，车只接待你们一组。标准方案把用车、司机兼向导和住宿一起安排，暂不单卖包车。一个人出行需另核。",
+            "source_ref": "H5:3-4 / H5:217-221 / H5:373-374 / H5:396-398 / H6:1-3 / H6:252-260"
+          },
+          {
+            "text": "标准安排是一位普通话司机兼向导，另有行程管家在群里用文字协助。需要英文导游时，要按日期确认人选和费用。",
+            "source_ref": "H5:21-23 / H5:231-233 / H5:421-422 / H6:275-279",
+            "service_term": "service_language"
+          },
+          {
+            "text": "想看冰雕和雪乡夜景，可先考虑十二月中下旬到二月底。十二月初冰雪大世界可能还没开，雪乡的积雪和开放情况也要单独查。其他季节可另排风景游。",
+            "source_ref": "H5:133-137 / H5:156-172 / H6:216-242"
+          },
+          {
+            "text": "圣诞、元旦和春节前后，雪乡住宿和城市酒店都要按实际日期核房、核价。假期安排还要看你从哪里出发、有几天能在当地玩。",
+            "source_ref": "H5:136-155 / H6:207-225"
+          },
+          {
+            "text": "九日参考行程在哈尔滨接机或接站，最后一站游览吉林市。回程可讨论长春或哈尔滨送机、送站，订票前先核地点和时间。改短行程要重排接送。",
+            "source_ref": "H5:20 / H5:77-79 / H5:115-117 / H5:273-274 / H6:18 / H6:132-136 / H6:315-319"
+          },
+          {
+            "text": "从澳洲出发可以比较经北京、上海或广州转机到哈尔滨的方案。先看实际出发城市和日期，再核航班、接送、费用范围与衔接时间。",
+            "source_ref": "H5:18-20 / H5:273-274 / H5:409-410 / H6:152-154 / H6:315-319"
+          },
+          {
+            "text": "同行人可能使用不同护照，入境条件要按每个人实际使用的证件、停留天数和出发时的规定核实。",
+            "source_ref": "H5:19 / H5:135-138 / H6:17 / H6:148-149 / H6:310-314"
+          },
+          {
+            "text": "九日住八晚。城市七晚以四钻酒店或同级为参考，第三晚在雪乡住农家小院，一家一间炕房，有独立卫浴。第六、七晚住二道白河。具体酒店与房型按日期确认。",
+            "source_ref": "H5:63-64 / H5:222-227 / H5:275-296 / H6:261-269 / H6:332-353"
+          },
+          {
+            "text": "哈尔滨可参考索菲亚教堂附近的伯爵公馆或同级酒店，逛街吃饭比较方便。是否住这一家要看当期房态。",
+            "source_ref": "H5:222-227 / H5:275-284 / H6:261-269 / H6:332-341"
+          },
+          {
+            "text": "含酒店早餐，午晚餐自理，可以按口味和预算在当地用餐。清真、素食或过敏需求可按人记录，具体餐厅和能否满足需另核。",
+            "source_ref": "H5:228-230 / H5:419-420 / H6:270-274",
+            "service_term": "meals"
+          },
+          {
+            "text": "行程不安排购物店，专车只服务你们这一团。雪乡的马拉爬犁、雪地摩托列在标准方案内，选加项目和改线费用另核。",
+            "source_ref": "H5:120-125 / H5:256-261 / H6:299-309"
+          },
+          {
+            "text": "松花湖安排滑雪三小时，含雪鞋、雪板、雪杖，另有两小时雪圈。滑雪服、手套、雪镜不含。教练和现场租借需另问可用情况及费用。",
+            "source_ref": "H5:111-114 / H5:239-249 / H5:425-426 / H6:126-129 / H6:285-292"
+          },
+          {
+            "text": "长白山天池冬季可能因风雪关闭。镜泊湖冰瀑、冬捕和吉林雾凇也看天气和现场安排。若行程受影响，可再核当天能走的瀑布、温泉或森林路段。",
+            "source_ref": "H5:10 / H5:96-117 / H5:236-238 / H5:427-428 / H6:15 / H6:280-284"
+          },
+          {
+            "text": "镜泊湖冬捕是看当地凿冰拉网，能否碰上要看现场安排。长白山段另列两小时小孔冰钓，是不同的体验。",
+            "source_ref": "H5:96-99 / H5:106-110 / H5:528-531 / H5:544-547 / H6:105-108 / H6:119-122"
+          },
+          {
+            "text": "可以先看同行人的年龄和步行情况，再挑雪圈、喂驯鹿等体验。雪地摩托等活动要另核年龄和现场限制。长辈同行还要考虑雪地路滑及车程。",
+            "source_ref": "H5:250-255 / H6:293-298"
+          },
+          {
+            "text": "冬天可准备防风羽绒外套、保暖内衣、防滑雪靴、帽子和手套。计划泡温泉时记得带泳衣。衣物租借点和尺码需再确认。",
+            "source_ref": "H5:213-216 / H5:234-235 / H5:417-418 / H5:423-424 / H6:245-251"
+          },
+          {
+            "text": "团费由顾问按日期、人数、车型和住宿核算。可以先梳理标准包含项、加选项目与待核小费，留在这里也能继续讨论。",
+            "source_ref": "H5:9 / H5:142-143 / H5:262-264 / H5:270-272 / H6:10-14 / H6:325-331"
+          },
+          {
+            "text": "先按当地可玩的天数看草案。四天可留哈尔滨和雪乡，第四天返哈尔滨。五天可经横道河子到牡丹江，六天可加镜泊湖和延吉。短线接送、住宿和费用要重核。",
+            "source_ref": "H5:309-324 / H5:351-358 / H6:377-392 / H6:419-428"
+          },
+          {
+            "text": "如果第七天才游长白山，隔天送机实际是八天。只有七天可讨论删去镜泊湖重新排。雪乡要住一晚，二道白河要留两晚，返程地点和车程需重核。",
+            "source_ref": "H5:309-312 / H5:325-330 / H6:377-380 / H6:393-398"
+          },
+          {
+            "text": "十天以上可考虑多留一天哈尔滨，也可讨论接北京或江南。冬天尽量每天只排一段长车程，跨城交通、住宿与新增费用需重新确认。",
+            "source_ref": "H5:267-269 / H5:309-312 / H5:331-333 / H6:320-324 / H6:399-401"
+          },
+          {
+            "text": "冬季参考车程为哈尔滨至雪乡约五至六小时，雪乡经横道河子到牡丹江约四小时，牡丹江经镜泊湖到延吉约四至五小时。实际时间看路况。",
+            "source_ref": "H5:334-342 / H6:402-410"
+          },
+          {
+            "text": "延吉至二道白河约三小时，二道白河经松花湖到吉林市约四至五小时，吉林市至长春机场约一个半小时。冬季车程只能参考，不能据此确定赶得上航班。",
+            "source_ref": "H5:334-348 / H6:402-416"
+          },
+          {
+            "text": "想看冰雕灯光，哈尔滨的冰雪大世界适合傍晚去。喜欢红灯笼和厚雪屋顶，可以把一晚留给雪乡。偏爱山景和户外体验，还可考虑长白山与松花湖。",
+            "source_ref": "H5:46-51 / H5:81-90 / H5:106-117 / H5:361-362 / H6:30-37 / H6:84-97 / H6:119-137"
+          },
+          {
+            "text": "标准九日不含东北虎林园、太阳岛雪博会、伏尔加庄园、雾凇岛、查干湖、亚布力和漠河北极村。麓角村冰挂也未列入，想加需逐项核对时间、交通与费用。",
+            "source_ref": "H5:556-589 / H6:508-541"
+          },
+          {
+            "text": "只在客人提到J旅并问同款行程时：J旅的路线偏重长白山和延吉。这条九日则把哈尔滨和雪乡也排了进去，是独立成团的推荐方案。没有和博主一起出发的安排。",
+            "source_ref": "H5:365-374 / H5:389-397 / H5:405-406"
+          },
+          {
+            "text": "只在直接问合作关系时：J旅那趟主要由他们自己规划，我们协助安排车辆和司机。你们可以按自己的天数和兴趣另行讨论。",
+            "source_ref": "H5:375-380 / H5:399-401 / H5:406"
+          },
+          {
+            "text": "只在询问优惠或提及优惠码时：粉丝活动是否仍有效、适用哪些日期和产品，以及最终金额，都需要顾问核实。",
+            "source_ref": "H5:381-388 / H5:402-408 / H5:437-441",
+            "service_term": "fan_terms"
+          },
+          {
+            "text": "仅确认同行人数为2至3位时：2–3 位可参考五座 SUV。还要确认司机座位、行李和实际载客容量，具体车型按安排核实。",
+            "source_ref": "H5:175-177 / H5:181-183 / H6:156-157 / H6:161-163"
+          },
+          {
+            "text": "仅确认同行人数为4至5位时：4–5 位可参考七座商务车。还要确认司机座位、行李和实际载客容量，具体车型按安排核实。",
+            "source_ref": "H5:175-177 / H5:184-186 / H6:156-157 / H6:164-166"
+          },
+          {
+            "text": "仅确认同行人数为6至6位时：6 位可参考九座车。还要确认司机座位、行李和实际载客容量，具体车型按安排核实。",
+            "source_ref": "H5:175-177 / H5:187-189 / H6:156-157 / H6:167-169"
+          },
+          {
+            "text": "仅确认同行人数为7至8位时：7–8 位可参考宽座豪华九座车。还要确认司机座位、行李和实际载客容量，具体车型按安排核实。",
+            "source_ref": "H5:175-177 / H5:190-192 / H6:156-157 / H6:170-172"
+          },
+          {
+            "text": "仅确认同行人数为9至14位时：9–14 位可参考独立座椅十四座中巴。还要确认司机座位、行李和实际载客容量，具体车型按安排核实。",
+            "source_ref": "H5:175-177 / H5:193-195 / H6:156-157 / H6:173-175"
+          },
+          {
+            "text": "司机兼向导的小费由您自愿决定，具体费用明细还要单独核对。",
+            "source_ref": "H5:262-263",
+            "service_term": "tips"
+          }
+        ],
+        "zh-Hant": [
+          {
+            "text": "D1 · 哈爾濱接機或接站，入住後自由活動，可逛中央大街。",
+            "source_ref": "H5:77-80",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · 逛紅專街早市、聖索菲亞教堂和中央大街。冰雪大世界依當季開放安排，傍晚可看亮燈。",
+            "source_ref": "H5:81-85",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · 經亞雪公路前往雪鄉，坐馬拉爬犁，看雪屋夜景。住農家炕房，有獨立衛浴。",
+            "source_ref": "H5:86-90",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · 雪鄉安排雪地摩托車、越野車和戲雪，之後經橫道河子俄式老街前往牡丹江。",
+            "source_ref": "H5:91-95",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · 從牡丹江經鏡泊湖前往延吉。冰瀑和冬捕視天氣與現場安排而定，傍晚可逛延吉網紅牆。",
+            "source_ref": "H5:96-100",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · 看海蘭臺朝鮮族民俗區、馴鹿園和冰封玫瑰。到二道白河後逛恩都里，晚上安排溫泉。",
+            "source_ref": "H5:101-105",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · 長白山遊覽天池、長白瀑布、聚龍溫泉和地下森林，安排小孔冰釣兩小時。天池視天氣和開放情況而定。",
+            "source_ref": "H5:106-110",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · 從二道白河出發，安排冬季漂流、松花湖滑雪三小時，再到吉林市。霧凇視天氣而定。",
+            "source_ref": "H5:111-114",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · 沿吉林松花江霧凇長廊散步，霧凇看天氣。長春或哈爾濱送機或送站，訂回程前先確認地點和時間。",
+            "source_ref": "H5:115-117 / H5:20 / H5:77-79 / H5:273-274 / H6:18 / H6:132-136 / H6:315-319",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "兩位起可獨立成團，專車只接待你們一組。標準方案含用車、司機兼嚮導和住宿，目前不單賣包車。單人出行需另確認。",
+            "source_ref": "H5:3-4 / H5:217-221 / H5:373-374 / H5:396-398 / H6:1-3 / H6:252-260"
+          },
+          {
+            "text": "標準安排是一位普通話司機兼嚮導，另有行程管家在群組用文字協助。如需英文導遊，要按日期確認人選和費用。",
+            "source_ref": "H5:21-23 / H5:231-233 / H5:421-422 / H6:275-279",
+            "service_term": "service_language"
+          },
+          {
+            "text": "想看冰雕和雪鄉夜景，可先考慮十二月中下旬到二月底。十二月初冰雪大世界可能還沒開，雪鄉的積雪和開放情況也要另外查。其他季節可另排風景遊。",
+            "source_ref": "H5:133-137 / H5:156-172 / H6:216-242"
+          },
+          {
+            "text": "聖誕、元旦和春節前後，雪鄉住宿和市區飯店都要按實際日期核房、核價。還要看出發地和當地可玩的天數。",
+            "source_ref": "H5:136-155 / H6:207-225"
+          },
+          {
+            "text": "九日參考行程在哈爾濱接機或接站，最後一站遊覽吉林市。回程可討論長春或哈爾濱送機、送站，訂票前先核對地點和時間。縮短行程要重排接送。",
+            "source_ref": "H5:20 / H5:77-79 / H5:115-117 / H5:273-274 / H6:18 / H6:132-136 / H6:315-319"
+          },
+          {
+            "text": "從澳洲出發可比較經北京、上海或廣州轉機到哈爾濱的方案。先看實際出發城市和日期，再核對航班、接送、費用範圍和轉機時間。",
+            "source_ref": "H5:18-20 / H5:273-274 / H5:409-410 / H6:152-154 / H6:315-319"
+          },
+          {
+            "text": "同行人可能使用不同護照，入境條件要按每個人實際使用的證件、停留天數和出發時的規定核實。",
+            "source_ref": "H5:19 / H5:135-138 / H6:17 / H6:148-149 / H6:310-314"
+          },
+          {
+            "text": "九日住八晚。市區七晚以四鑽飯店或同級為參考，第三晚在雪鄉住農家小院，一家一間炕房，有獨立衛浴。第六、七晚住二道白河。實際飯店與房型按日期確認。",
+            "source_ref": "H5:63-64 / H5:222-227 / H5:275-296 / H6:261-269 / H6:332-353"
+          },
+          {
+            "text": "哈爾濱可參考索菲亞教堂附近的伯爵公館或同級飯店，逛街吃飯較方便。實際入住要看當期房況。",
+            "source_ref": "H5:222-227 / H5:275-284 / H6:261-269 / H6:332-341"
+          },
+          {
+            "text": "含飯店早餐，午晚餐自理，可依口味和預算在當地用餐。清真、素食或過敏需求可分別記錄，實際供餐與餐廳需另外確認。",
+            "source_ref": "H5:228-230 / H5:419-420 / H6:270-274",
+            "service_term": "meals"
+          },
+          {
+            "text": "行程不安排購物店，專車只服務你們這一團。雪鄉的馬拉爬犁、雪地摩托車列在標準方案內，加選項目和改線費用另核。",
+            "source_ref": "H5:120-125 / H5:256-261 / H6:299-309"
+          },
+          {
+            "text": "松花湖安排滑雪三小時，含雪鞋、雪板、雪杖，另有兩小時雪圈。滑雪服、手套、雪鏡不含。教練和現場租借要另外確認檔期與費用。",
+            "source_ref": "H5:111-114 / H5:239-249 / H5:425-426 / H6:126-129 / H6:285-292"
+          },
+          {
+            "text": "長白山天池冬季可能因風雪關閉。鏡泊湖冰瀑、冬捕和吉林霧凇也看天氣與現場安排。若行程受影響，可再核對當天可走的瀑布、溫泉或森林路段。",
+            "source_ref": "H5:10 / H5:96-117 / H5:236-238 / H5:427-428 / H6:15 / H6:280-284"
+          },
+          {
+            "text": "鏡泊湖冬捕是看當地鑿冰拉網，能否碰上要看現場安排。長白山段另列兩小時小孔冰釣，是不同的體驗。",
+            "source_ref": "H5:96-99 / H5:106-110 / H5:528-531 / H5:544-547 / H6:105-108 / H6:119-122"
+          },
+          {
+            "text": "可以先看同行人的年齡和步行情況，再挑雪圈、餵馴鹿等體驗。雪地摩托車等活動要另外核對年齡和現場限制。有長輩同行，也要考慮雪地路滑和車程。",
+            "source_ref": "H5:250-255 / H6:293-298"
+          },
+          {
+            "text": "冬天可準備防風羽絨外套、保暖內衣、防滑雪靴、帽子和手套。計畫泡溫泉時記得帶泳衣。衣物租借點和尺寸要再確認。",
+            "source_ref": "H5:213-216 / H5:234-235 / H5:417-418 / H5:423-424 / H6:245-251"
+          },
+          {
+            "text": "團費由顧問按日期、人數、車型和住宿核算。可先整理標準包含項目、加選項目與待核小費，留在這裡也能繼續討論。",
+            "source_ref": "H5:9 / H5:142-143 / H5:262-264 / H5:270-272 / H6:10-14 / H6:325-331"
+          },
+          {
+            "text": "先看當地可玩的天數。四天可留哈爾濱和雪鄉，第四天回哈爾濱。五天可經橫道河子到牡丹江，六天可加鏡泊湖和延吉。短線接送、住宿與費用要重核。",
+            "source_ref": "H5:309-324 / H5:351-358 / H6:377-392 / H6:419-428"
+          },
+          {
+            "text": "若第七天才遊長白山，隔天送機實際是八天。只有七天可討論刪去鏡泊湖重新排。雪鄉要住一晚，二道白河要留兩晚，回程地點和車程需重核。",
+            "source_ref": "H5:309-312 / H5:325-330 / H6:377-380 / H6:393-398"
+          },
+          {
+            "text": "十天以上可考慮在哈爾濱多留一天，也可討論接北京或江南。冬天盡量一天只排一段長車程，跨城交通、住宿與新增費用需重新確認。",
+            "source_ref": "H5:267-269 / H5:309-312 / H5:331-333 / H6:320-324 / H6:399-401"
+          },
+          {
+            "text": "冬季參考車程為哈爾濱至雪鄉約五至六小時，雪鄉經橫道河子到牡丹江約四小時，牡丹江經鏡泊湖到延吉約四至五小時。實際時間看路況。",
+            "source_ref": "H5:334-342 / H6:402-410"
+          },
+          {
+            "text": "延吉至二道白河約三小時，二道白河經松花湖到吉林市約四至五小時，吉林市至長春機場約一個半小時。冬季車程僅供參考，不能據此確定趕得上航班。",
+            "source_ref": "H5:334-348 / H6:402-416"
+          },
+          {
+            "text": "想看冰雕燈光，哈爾濱的冰雪大世界適合傍晚去。喜歡紅燈籠和積雪屋頂，可以把一晚留給雪鄉。偏愛山景和戶外體驗，還可考慮長白山與松花湖。",
+            "source_ref": "H5:46-51 / H5:81-90 / H5:106-117 / H5:361-362 / H6:30-37 / H6:84-97 / H6:119-137"
+          },
+          {
+            "text": "標準九日不含東北虎林園、太陽島雪博會、伏爾加莊園、霧凇島、查干湖、亞布力和漠河北極村。麓角村冰掛也未列入，若想加需逐項核對時間、交通與費用。",
+            "source_ref": "H5:556-589 / H6:508-541"
+          },
+          {
+            "text": "只在客人提到J旅并问同款行程时：J旅的路線偏重長白山和延吉。這條九日則把哈爾濱和雪鄉也排了進去，是獨立成團的建議方案。沒有和創作者一起出發的安排。",
+            "source_ref": "H5:365-374 / H5:389-397 / H5:405-406"
+          },
+          {
+            "text": "只在直接问合作关系时：J旅那趟主要由他們自己規劃，我們協助安排車輛和司機。你們可依自己的天數和興趣另行討論。",
+            "source_ref": "H5:375-380 / H5:399-401 / H5:406"
+          },
+          {
+            "text": "只在询问优惠或提及优惠码时：粉絲活動是否仍有效、適用哪些日期與產品，以及最終金額，都需要顧問核實。",
+            "source_ref": "H5:381-388 / H5:402-408 / H5:437-441",
+            "service_term": "fan_terms"
+          },
+          {
+            "text": "仅确认同行人数为2至3位时：2–3 位可參考五座 SUV。還要確認司機座位、行李和實際載客容量，車型以確認結果為準。",
+            "source_ref": "H5:175-177 / H5:181-183 / H6:156-157 / H6:161-163"
+          },
+          {
+            "text": "仅确认同行人数为4至5位时：4–5 位可參考七座商務車。還要確認司機座位、行李和實際載客容量，車型以確認結果為準。",
+            "source_ref": "H5:175-177 / H5:184-186 / H6:156-157 / H6:164-166"
+          },
+          {
+            "text": "仅确认同行人数为6至6位时：6 位可參考九座車。還要確認司機座位、行李和實際載客容量，車型以確認結果為準。",
+            "source_ref": "H5:175-177 / H5:187-189 / H6:156-157 / H6:167-169"
+          },
+          {
+            "text": "仅确认同行人数为7至8位时：7–8 位可參考寬座豪華九座車。還要確認司機座位、行李和實際載客容量，車型以確認結果為準。",
+            "source_ref": "H5:175-177 / H5:190-192 / H6:156-157 / H6:170-172"
+          },
+          {
+            "text": "仅确认同行人数为9至14位时：9–14 位可參考獨立座椅十四座中巴。還要確認司機座位、行李和實際載客容量，車型以確認結果為準。",
+            "source_ref": "H5:175-177 / H5:193-195 / H6:156-157 / H6:173-175"
+          },
+          {
+            "text": "司機兼嚮導的小費由您自行決定，實際費用明細仍需另行核對。",
+            "source_ref": "H5:262-263",
+            "service_term": "tips"
+          }
+        ],
+        "en": [
+          {
+            "text": "D1 · Harbin airport or station pickup. Free time after check-in, with an optional walk along Central Street.",
+            "source_ref": "H5:77-80",
+            "share_days": [
+              1
+            ]
+          },
+          {
+            "text": "D2 · Visit Hongzhuan Street morning market, Saint Sophia Cathedral and Central Street. If Ice and Snow World is open, you can see the lights at dusk.",
+            "source_ref": "H5:81-85",
+            "share_days": [
+              2
+            ]
+          },
+          {
+            "text": "D3 · Take Yaxue Highway to Snow Town for a horse-drawn sleigh ride and views of snowy houses at night. Stay in a farmhouse room with a heated kang bed and private bathroom.",
+            "source_ref": "H5:86-90",
+            "share_days": [
+              3
+            ]
+          },
+          {
+            "text": "D4 · In Snow Town, go snowmobiling, ride off-road and play in the snow. Head to Mudanjiang via Hengdaohezi’s Russian-style Old Street.",
+            "source_ref": "H5:91-95",
+            "share_days": [
+              4
+            ]
+          },
+          {
+            "text": "D5 · Mudanjiang to Yanji via Jingpo Lake. Icefalls and winter fishing depend on weather and local plans. You can visit Yanji’s photo wall at dusk.",
+            "source_ref": "H5:96-100",
+            "share_days": [
+              5
+            ]
+          },
+          {
+            "text": "D6 · See Hailantai’s Korean folk culture area, the reindeer park and roses set in ice. In Erdaobaihe, visit Endouli Street and enjoy an evening hot spring.",
+            "source_ref": "H5:101-105",
+            "share_days": [
+              6
+            ]
+          },
+          {
+            "text": "D7 · Visit Changbai Mountain’s Heaven Lake if open, weather permitting. See Changbai Falls, Julong Hot Springs and the Underground Forest. Fish through small holes in the ice for two hours.",
+            "source_ref": "H5:106-110",
+            "share_days": [
+              7
+            ]
+          },
+          {
+            "text": "D8 · From Erdaobaihe, go winter rafting and ski for three hours at Songhua Lake, then head to Jilin City. Rime depends on the weather.",
+            "source_ref": "H5:111-114",
+            "share_days": [
+              8
+            ]
+          },
+          {
+            "text": "D9 · Walk Jilin’s Songhua River Rime Corridor. Rime depends on the weather. Confirm the drop-off time and place (airport or station in Changchun or Harbin) before booking your return.",
+            "source_ref": "H5:115-117 / H5:20 / H5:77-79 / H5:273-274 / H6:18 / H6:132-136 / H6:315-319",
+            "share_days": [
+              9
+            ]
+          },
+          {
+            "text": "The private package starts at two guests and includes a vehicle for your party, a driver-guide and accommodation. Vehicle hire alone is not offered. Solo travel needs a separate check.",
+            "source_ref": "H5:3-4 / H5:217-221 / H5:373-374 / H5:396-398 / H6:1-3 / H6:252-260"
+          },
+          {
+            "text": "Your driver-guide speaks Mandarin. A trip coordinator also helps by group chat. An English-speaking guide and any extra cost need to be checked for your dates.",
+            "source_ref": "H5:21-23 / H5:231-233 / H5:421-422 / H6:275-279",
+            "service_term": "service_language"
+          },
+          {
+            "text": "Mid to late December through February is the usual window for an ice and snow trip. Ice and Snow World may not be open in early December. Snow cover and access at Snow Town need a separate check. Other seasons suit a different itinerary.",
+            "source_ref": "H5:133-137 / H5:156-172 / H6:216-242"
+          },
+          {
+            "text": "Around Christmas, New Year and Lunar New Year, both farmhouse rooms and city hotels need a date-specific availability and rate check. Plan around the days you can spend locally, allowing for travel from your home city.",
+            "source_ref": "H5:136-155 / H6:207-225"
+          },
+          {
+            "text": "The nine-day plan starts with pickup at Harbin airport or station. Jilin City is the last sightseeing stop. Confirm the drop-off city, airport or station and time before booking your return from Changchun or Harbin. Shorter trips need their own transfer plan.",
+            "source_ref": "H5:20 / H5:77-79 / H5:115-117 / H5:273-274 / H6:18 / H6:132-136 / H6:315-319"
+          },
+          {
+            "text": "For travel from Australia, connections via Beijing, Shanghai or Guangzhou are options to compare. Flights, transfer times, pickup arrangements and what the fare covers all need checking for your city and dates.",
+            "source_ref": "H5:18-20 / H5:273-274 / H5:409-410 / H6:152-154 / H6:315-319"
+          },
+          {
+            "text": "Entry requirements need to be checked for each traveller’s actual passport, length of stay and the rules in force when travelling.",
+            "source_ref": "H5:19 / H5:135-138 / H6:17 / H6:148-149 / H6:310-314"
+          },
+          {
+            "text": "There are eight nights. Seven are in city hotels, listed as four-diamond or similar. On night three each family has a Snow Town farmhouse room with a heated kang bed and a private bathroom. Nights six and seven are in Erdaobaihe. Exact hotels and room types depend on availability.",
+            "source_ref": "H5:63-64 / H5:222-227 / H5:275-296 / H6:261-269 / H6:332-353"
+          },
+          {
+            "text": "A hotel near Saint Sophia Cathedral is one example of the Harbin accommodation, convenient for walking out to eat. The actual hotel depends on availability.",
+            "source_ref": "H5:222-227 / H5:275-284 / H6:261-269 / H6:332-341"
+          },
+          {
+            "text": "Hotel breakfast is included. Lunch and dinner are at your own expense. Note any halal, vegetarian or allergy requirements for each traveller so suitable restaurants and arrangements can be checked.",
+            "source_ref": "H5:228-230 / H5:419-420 / H6:270-274",
+            "service_term": "meals"
+          },
+          {
+            "text": "There are no shopping stops. The vehicle is for your party, and the standard itinerary includes a horse-drawn sled ride and snowmobiling in the Snow Town area. Extras and changes require a fresh quote.",
+            "source_ref": "H5:120-125 / H5:256-261 / H6:299-309"
+          },
+          {
+            "text": "Songhua Lake has three hours of skiing with boots, skis and poles included, plus two hours of snow tubing. Ski clothing, gloves and goggles are not included. Instructor availability, rentals and their costs need a separate check.",
+            "source_ref": "H5:111-114 / H5:239-249 / H5:425-426 / H6:126-129 / H6:285-292"
+          },
+          {
+            "text": "Wind and snow can close access to Heaven Lake. Jingpo Lake’s frozen falls and winter fishing, and the rime in Jilin, depend on conditions. If plans change, the team can check which waterfall, hot spring or forest stops are accessible.",
+            "source_ref": "H5:10 / H5:96-117 / H5:236-238 / H5:427-428 / H6:15 / H6:280-284"
+          },
+          {
+            "text": "At Jingpo Lake you may see a traditional net haul through the ice if conditions allow. Two hours of ice fishing through small holes are listed separately on the Changbai Mountain day.",
+            "source_ref": "H5:96-99 / H5:106-110 / H5:528-531 / H5:544-547 / H6:105-108 / H6:119-122"
+          },
+          {
+            "text": "For a family trip, consider ages, walking distances and the longer drives. Tubing or feeding reindeer may appeal. Age and site restrictions for activities such as snowmobiling need checking.",
+            "source_ref": "H5:250-255 / H6:293-298"
+          },
+          {
+            "text": "Pack warm layers, a windproof down jacket, boots with good grip, a hat and gloves. Bring swimwear for the hot springs. Winter clothing rentals and sizes need checking locally.",
+            "source_ref": "H5:213-216 / H5:234-235 / H5:417-418 / H5:423-424 / H6:245-251"
+          },
+          {
+            "text": "A consultant needs to price the dates, group size, vehicle and accommodation. We can go through the inclusions, optional extras and any tips that still need checking right here.",
+            "source_ref": "H5:9 / H5:142-143 / H5:262-264 / H5:270-272 / H6:10-14 / H6:325-331"
+          },
+          {
+            "text": "For four days on the ground, focus on Harbin and Snow Town and return to Harbin on day four. Five days could add Hengdaohezi and Mudanjiang. Six could add Jingpo Lake and Yanji. Each shorter plan needs its own transfer, accommodation and fare check.",
+            "source_ref": "H5:309-324 / H5:351-358 / H6:377-392 / H6:419-428"
+          },
+          {
+            "text": "A Changbai Mountain visit on day seven followed by a transfer the next day takes eight days. For a strict seven-day limit, we could explore dropping Jingpo Lake. Allow one night in Snow Town and two in Erdaobaihe. The route and departure point need checking.",
+            "source_ref": "H5:309-312 / H5:325-330 / H6:377-380 / H6:393-398"
+          },
+          {
+            "text": "With ten days or more, you could spend an extra day in Harbin or explore an extension to Beijing or the Jiangnan region. Aim for one long winter drive a day. Connections, rooms and extra costs need checking.",
+            "source_ref": "H5:267-269 / H5:309-312 / H5:331-333 / H6:320-324 / H6:399-401"
+          },
+          {
+            "text": "Allow roughly five to six hours from Harbin to Snow Town, four from Snow Town via Hengdaohezi to Mudanjiang, and four to five from Mudanjiang via Jingpo Lake to Yanji. Winter roads can change these times.",
+            "source_ref": "H5:334-342 / H6:402-410"
+          },
+          {
+            "text": "Allow roughly three hours from Yanji to Erdaobaihe, four to five from there via Songhua Lake to Jilin City, and about an hour and a half from Jilin City to Changchun airport. These winter estimates cannot guarantee a flight connection.",
+            "source_ref": "H5:334-348 / H6:402-416"
+          },
+          {
+            "text": "Harbin is the place for illuminated ice sculptures at dusk. For lanterns and snow-covered rooftops, an overnight stay in Snow Town is the highlight. Changbai Mountain and Songhua Lake suit a more outdoorsy trip.",
+            "source_ref": "H5:46-51 / H5:81-90 / H5:106-117 / H5:361-362 / H6:30-37 / H6:84-97 / H6:119-137"
+          },
+          {
+            "text": "The standard route excludes the Siberian Tiger Park, Sun Island Snow Expo, Volga Manor, Rime Island, Chagan Lake, Yabuli and Mohe’s Arctic Village. Lujiao Village is also unlisted. Extra stops need a timing, transport and cost check.",
+            "source_ref": "H5:556-589 / H6:508-541"
+          },
+          {
+            "text": "只在客人提到J旅并问同款行程时：Just Travel focused on Changbai Mountain and Yanji. The suggested nine-day trip also includes Harbin and Snow Town. You travel with your own party. There is no joint departure with the creators.",
+            "source_ref": "H5:365-374 / H5:389-397 / H5:405-406"
+          },
+          {
+            "text": "只在直接问合作关系时：Just Travel planned their own itinerary. We helped arrange the vehicle and driver. Your itinerary can be discussed around your dates and interests.",
+            "source_ref": "H5:375-380 / H5:399-401 / H5:406"
+          },
+          {
+            "text": "只在询问优惠或提及优惠码时：A consultant needs to check whether a fan offer is active, which dates and trips qualify, and the final amount.",
+            "source_ref": "H5:381-388 / H5:402-408 / H5:437-441",
+            "service_term": "fan_terms"
+          },
+          {
+            "text": "仅确认同行人数为2至3位时：For 2–3 travellers, the reference vehicle is a five-seat SUV. Passenger capacity, the driver’s seat, luggage space and the actual vehicle need to be confirmed.",
+            "source_ref": "H5:175-177 / H5:181-183 / H6:156-157 / H6:161-163"
+          },
+          {
+            "text": "仅确认同行人数为4至5位时：For 4–5 travellers, the reference vehicle is a seven-seat people mover. Passenger capacity, the driver’s seat, luggage space and the actual vehicle need to be confirmed.",
+            "source_ref": "H5:175-177 / H5:184-186 / H6:156-157 / H6:164-166"
+          },
+          {
+            "text": "仅确认同行人数为6至6位时：For 6 travellers, the reference vehicle is a nine-seat vehicle. Passenger capacity, the driver’s seat, luggage space and the actual vehicle need to be confirmed.",
+            "source_ref": "H5:175-177 / H5:187-189 / H6:156-157 / H6:167-169"
+          },
+          {
+            "text": "仅确认同行人数为7至8位时：For 7–8 travellers, the reference vehicle is a premium nine-seater with wide seats. Passenger capacity, the driver’s seat, luggage space and the actual vehicle need to be confirmed.",
+            "source_ref": "H5:175-177 / H5:190-192 / H6:156-157 / H6:170-172"
+          },
+          {
+            "text": "仅确认同行人数为9至14位时：For 9–14 travellers, the reference vehicle is a 14-seat minibus with individual seats. Passenger capacity, the driver’s seat, luggage space and the actual vehicle need to be confirmed.",
+            "source_ref": "H5:175-177 / H5:193-195 / H6:156-157 / H6:173-175"
+          },
+          {
+            "text": "Tips for the driver-guide are voluntary. Other fees need a separate check.",
+            "source_ref": "H5:262-263",
+            "service_term": "tips"
+          }
+        ]
+      },
+      "sales_notes": [
+        "东北普通询价继续接待，优惠仅核该项。",
+        "指定页明确来自 J旅且同时问东北时，先承接粉丝来源，保留东北问题并作答。不能把只报来源当作已选九日，也不能把否定、转述或名字相似当成粉丝。其他粉专仍按原入口授权处理，本候选不接管。",
+        "只在客人提到J旅并问同款行程时：J旅的路线偏重长白山和延吉。这条九日则把哈尔滨和雪乡也排了进去，是独立成团的推荐方案。没有和博主一起出发的安排。",
+        "只在询问优惠或提及优惠码时：粉丝活动是否仍有效、适用哪些日期和产品，以及最终金额，都需要顾问核实。"
+      ],
+      "zh-Hans": [
+        "哈尔滨、雪乡与长白山冬季九日",
+        "两人起可以单独成团，专车配普通话司机兼向导，全程不安排购物店。想要英文导游需要按日期另查。",
+        "哈尔滨的冰雕入夜后亮起彩灯，雪乡则是红灯笼映着积雪的屋顶。第三晚住带独立卫浴的农家炕房。",
+        "长白山脚住两晚，再去松花湖滑雪、到吉林看雾凇。天池开放和雾凇都看天气。团费、房态及返程接送要按实际日期核实。"
+      ],
+      "zh-Hant": [
+        "哈爾濱、雪鄉與長白山冬季九日",
+        "兩人起可獨立成團，專車配普通話司機兼嚮導，全程不安排購物店。如需英文導遊，要按日期另查。",
+        "哈爾濱的冰雕入夜後亮起彩燈，雪鄉則是紅燈籠映著積雪的屋頂。第三晚住有獨立衛浴的農家炕房。",
+        "長白山腳住兩晚，再去松花湖滑雪、到吉林看霧凇。天池開放和霧凇都看天氣。團費、房況及回程接送要按實際日期確認。"
+      ],
+      "en": [
+        "Harbin, Snow Town and Changbai Mountain in nine winter days",
+        "The trip is private for two or more, with a dedicated vehicle and a Mandarin-speaking driver-guide. There are no shopping stops. An English-speaking guide needs a separate availability check.",
+        "See the ice sculptures lit up in Harbin, then spend the third night in Snow Town, where red lanterns glow against snowy rooftops. The farmhouse room has a heated kang bed and a private bathroom.",
+        "Two nights at the foot of Changbai leave time for the mountain before skiing at Songhua Lake and looking for frosted trees in Jilin. Lake access and rime depend on the weather. The fare, rooms and return transfer need confirmation for your dates."
+      ]
+    }
+  },
+  "guides": {
+    "tibet-experiences": {
+      "title": "西藏的景点体验、适合谁。先从线路核实是否经过",
+      "content": [
+        {
+          "text": "布達拉宮 · 白宫与红宫层叠在山上，适合对建筑、壁画和文物感兴趣的旅客。 适用条件：门票限量，参观和拍照规则需核，台阶多。",
+          "ref": "H3:3172-3202"
+        },
+        {
+          "text": "大昭寺＋八廓街 · 八廓街围绕大昭寺，适合步行看拉萨老城。 适用条件：尊重当地转经习惯。",
+          "ref": "H3:3203-3231"
+        },
+        {
+          "text": "色拉寺辯經 · 庭院辩经以手势、拍掌和问答见长。 适用条件：并非每天举行，时间和具体线路待核，不近拍正脸。",
+          "ref": "H3:3232-3255"
+        },
+        {
+          "text": "帕邦喀寺 · 古桃树与白墙藏窗相映，需走一段上坡路。 适用条件：春季花期与加游安排。",
+          "ref": "H3:3256-3287"
+        },
+        {
+          "text": "羊卓雍措 · 山口可以俯瞰蜿蜒的蓝绿色湖水，色彩会随天气变化。 适用条件：外宾五日线的具体湖名待核。不能据此指定为羊卓雍措。",
+          "ref": "H3:3288-3312"
+        },
+        {
+          "text": "納木措 · 高原湖泊背靠念青唐古拉山，可从拉萨安排一日往返。 适用条件：冬季道路和开放情况。",
+          "ref": "H3:3313-3337"
+        },
+        {
+          "text": "珠峰大本营观景 · 天气合适时有机会看珠峰北壁和日落，不能保证能见度。 适用条件：冬季绒布旅馆关闭，住宿与身体条件需核实。",
+          "ref": "H3:3338-3374"
+        },
+        {
+          "text": "加烏拉山口 · 天气合适时可远眺多座雪山，是去珠峰途中的观景点。 适用条件：能见度受天气影响。",
+          "ref": "H3:3375-3398"
+        },
+        {
+          "text": "卡若拉冰川 · 可从路边欣赏冰川，不需要安排长距离徒步。 适用条件：仅部分线路列出该站。",
+          "ref": "H3:3399-3421"
+        },
+        {
+          "text": "江孜白居寺 · 白居寺的多层佛塔内有许多佛堂，楼梯较窄。 适用条件：具体包含线路待核。",
+          "ref": "H3:3422-3445"
+        },
+        {
+          "text": "扎什倫布寺（日喀則） · 日喀则的寺院建筑以金顶和红墙见长。",
+          "ref": "H3:3446-3471"
+        },
+        {
+          "text": "拉日鐵路 · 拉萨和日喀则之间的列车沿途可看雅鲁藏布江与高原风光。 适用条件：只有列出铁路的行程可讨论该段，班次和交通替代需核实。",
+          "ref": "H3:3472-3494"
+        },
+        {
+          "text": "林芝（森林、雪山） · 林芝有森林、雪山与湖泊，海拔相对拉萨低。 适用条件：大峡谷、索松村、南伊沟、墨脱、察隅等须按实际证件复核。",
+          "ref": "H3:3495-3518"
+        },
+        {
+          "text": "南迦巴瓦峰・色季拉山口 · 从色季拉山口有机会远眺南迦巴瓦峰，云雾会影响视野。",
+          "ref": "H3:3519-3544"
+        },
+        {
+          "text": "巴松措 · 高山湖中有小岛和寺院，可沿木桥上岛。",
+          "ref": "H3:3545-3569"
+        },
+        {
+          "text": "魯朗林海・魯朗小鎮 · 林海、草原和小镇融合在一起，夏秋植被繁茂。 适用条件：固定线路归属待核。",
+          "ref": "H3:3570-3599"
+        },
+        {
+          "text": "秀巴古堡 · 林芝石砌碉楼与雪山同框，适合短暂停留看古建筑。 适用条件：具体产品是否经过待核。",
+          "ref": "H3:3600-3622"
+        },
+        {
+          "text": "桑耶寺（山南） · 可从山南寺院了解当地文化历史。 适用条件：拉姆拉措、藏王墓、错那、洛扎、库拉岗日等按证件核实。",
+          "ref": "H3:3623-3646"
+        },
+        {
+          "text": "雍布拉康 · 山顶白色城堡可从山下远看，近看要走上坡路。 适用条件：山南相关区域通行限制。",
+          "ref": "H3:3647-3669"
+        },
+        {
+          "text": "米堆冰川 · 冰舌延伸到森林附近，观景点需步行一段。 适用条件：具体步行距离。",
+          "ref": "H3:3670-3692"
+        },
+        {
+          "text": "然烏湖 · 天气好、风小时湖面可能映出雪山。 适用条件：倒影视风和天气而定。",
+          "ref": "H3:3693-3715"
+        },
+        {
+          "text": "怒江72拐 · 川藏公路一段连续的盘山弯道，乘车时间较长。 适用条件：是否适合容易晕车的旅客。",
+          "ref": "H3:3716-3738"
+        },
+        {
+          "text": "岡仁波齊＋瑪旁雍措 · 阿里神山和圣湖适合想深入藏西的旅客，车程较长。 适用条件：建议五月至九月，转山安排和里程待核。",
+          "ref": "H3:3739-3766"
+        },
+        {
+          "text": "古格王朝遺址 · 古王国遗址可与札达土林一起看，游览需要爬坡。 适用条件：季节同阿里段。",
+          "ref": "H3:3767-3789"
+        },
+        {
+          "text": "林芝桃花（嘎拉、嘎朗） · 春季可在嘎拉、嘎朗一带看雪山下的桃花。 适用条件：花期随天气变化，外宾九日版本没有独立逐日表。",
+          "ref": "H3:3790-3822"
+        },
+        {
+          "text": "冬天藍冰（來古冰川） · 冬季来古冰川以蓝冰景观为主。 适用条件：只从边缘观赏，冰面活动与周边通行需核实。",
+          "ref": "H3:3823-3849"
+        },
+        {
+          "text": "藏香製作 · 跟着师傅体验用天然材料制作藏香。 适用条件：仅按具体线路核实能否体验。",
+          "ref": "H3:3850-3874"
+        },
+        {
+          "text": "唐卡繪畫 · 可以了解矿物颜料和唐卡画师的绘制过程。 适用条件：能否体验、时间和费用待核。",
+          "ref": "H3:3875-3897"
+        },
+        {
+          "text": "《文成公主》實景演出 · 大型户外演出以山为背景，讲述文成公主入藏的故事。 适用条件：演出季节、场次与可加订性。",
+          "ref": "H3:3898-3920"
+        },
+        {
+          "text": "甜茶館＋看布宮的咖啡 · 自由活动可选当地甜茶馆，或能看见布宫的咖啡馆。 适用条件：自理消费。",
+          "ref": "H3:3921-3947"
+        },
+        {
+          "text": "藏餐＋歌舞（喜藏等） · 在拉萨可讨论藏餐配歌舞的体验，有饮食偏好可提前提出。 适用条件：外宾团午晚餐自理。",
+          "ref": "H3:3948-3972"
+        },
+        {
+          "text": "經幡（山口） · 山口可看到五色经幡，带有祈福寓意。 适用条件：外宾团不默认赠送挂经幡活动。",
+          "ref": "H3:3973-3997"
+        },
+        {
+          "text": "青藏鐵路（出藏） · 拉萨至西宁的出藏列车可看沿途草原与雪山。 适用条件：与拉日铁路区分，出藏车次、车票和西宁延伸另核。",
+          "ref": "H3:3998-4023"
+        },
+        {
+          "ref": "H3:1213-1217",
+          "text": "转经与行走方向 · 原稿以绕寺、佛塔和八廓街说明转经与祈愿习俗。具体路线和参加方式尊重现场指引。"
+        },
+        {
+          "ref": "H3:1218-1222",
+          "text": "经幡与祝愿 · 从经文、颜色和风传祝愿的寓意解释文化背景。原例提到赠送，外宾产品不能据此承诺挂经幡体验。"
+        },
+        {
+          "ref": "H3:1223-1227",
+          "text": "色拉寺辩经 · 通过提问、拍掌和应答介绍学习方式。实际开放、举行时间及参观规则另核。"
+        },
+        {
+          "ref": "H3:1228-1232",
+          "text": "布达拉宫 · 由红白建筑、宫殿与宗教空间、佛像及唐卡等藏品说明看点。参观强度和当日入场另行确认。"
+        }
+      ]
+    },
+    "jiangnan-experiences": {
+      "title": "江南分月体验、花期、景点故事与短途示例。服务和费用另核",
+      "content": [
+        {
+          "text": "外灘・黃浦江夜遊 · 江边可对望外滩老建筑与陆家嘴天际线，夜景适合摄影。 适用条件：长假客流，游船另核。",
+          "ref": "H1:840-856"
+        },
+        {
+          "text": "武康路・武康大樓 · 梧桐树和老洋房之间有船形的武康大楼，适合步行。 适用条件：周末客流。",
+          "ref": "H1:857-872"
+        },
+        {
+          "text": "張園石庫門 · 弄堂里的石门框、木门与小店适合老上海主题散步。",
+          "ref": "H1:873-888"
+        },
+        {
+          "text": "朱家角古鎮 · 上海近郊的石桥、河道与老街，适合短时间体验水乡。 适用条件：假日客流。",
+          "ref": "H1:889-904"
+        },
+        {
+          "text": "廣富林遺址公園 · 松江的遗址公园以水面建筑见长，适合看设计和摄影。 适用条件：开放时段和预约。",
+          "ref": "H1:905-920"
+        },
+        {
+          "text": "寒山寺 · 可从《枫桥夜泊》聊到苏州寒山寺。 适用条件：假日客流。",
+          "ref": "H1:921-936"
+        },
+        {
+          "text": "拙政園 · 苏州园林的亭台、池塘和回廊适合慢慢看。 适用条件：旺季预约及开放时间须另核。",
+          "ref": "H1:937-952"
+        },
+        {
+          "text": "獅子林 · 假山洞穴相连，有迷宫般的游览体验。 适用条件：老人和儿童的上下台阶安排。",
+          "ref": "H1:953-968"
+        },
+        {
+          "text": "七里山塘街 · 古街临河，夜晚有灯笼倒影。 适用条件：假日晚间客流。",
+          "ref": "H1:969-984"
+        },
+        {
+          "text": "耦園 · 适合想安静逛苏州园林的人。 适用条件：开放时段。",
+          "ref": "H1:985-1000"
+        },
+        {
+          "text": "蘇州博物館西館 · 分馆展览与建筑可作为雨天的室内安排。 适用条件：预订和闭馆日。",
+          "ref": "H1:1001-1016"
+        },
+        {
+          "text": "周莊 · 水巷、石桥和摇橹船是周庄的特色。 适用条件：节假日客流。",
+          "ref": "H1:1017-1034"
+        },
+        {
+          "text": "烏鎮西柵（住景區裡） · 西栅可看临水人家、夜灯与清晨河道，住宿体验与白天到访不同。 适用条件：景区内住宿只按实际所选行程核定。",
+          "ref": "H1:1035-1057"
+        },
+        {
+          "text": "南潯古鎮 · 古镇有商人宅院和中西结合的老建筑。",
+          "ref": "H1:1058-1075"
+        },
+        {
+          "text": "西塘古鎮 · 廊棚连着水巷，晚上可以看灯笼。 适用条件：假日客流。",
+          "ref": "H1:1076-1090"
+        },
+        {
+          "text": "西湖遊船（馬家灣） · 从马家湾水域乘船看西湖、苏堤和雷峰塔。 适用条件：花期、长假客流和游船安排。",
+          "ref": "H1:1091-1107"
+        },
+        {
+          "text": "花港觀魚 · 可以看池里的红鲤和远处的雷峰塔。",
+          "ref": "H1:1108-1123"
+        },
+        {
+          "text": "茅家埠水上長廊 · 西湖西侧的水上木栈道适合散步。",
+          "ref": "H1:1124-1139"
+        },
+        {
+          "text": "西湖湖畔下午茶 · 湖边喝茶吃点心，适合想慢下来的旅客。 适用条件：内容及费用，非标准赠送项。",
+          "ref": "H1:1140-1155"
+        },
+        {
+          "text": "杭州足浴 · 可以在步行游览后安排杭州足浴。 适用条件：赠送条件与未使用时能否抵扣按版本核对。",
+          "ref": "H1:1156-1171"
+        },
+        {
+          "text": "德壽宮 · 由南宋宫殿遗址了解杭州历史。 适用条件：实名预约、证件和闭馆日。",
+          "ref": "H1:1172-1187"
+        },
+        {
+          "text": "胡雪岩故居 · 可参观清代商人宅院与园林建筑。",
+          "ref": "H1:1188-1203"
+        },
+        {
+          "text": "西溪濕地 · 湿地水道可乘船游览，适合喜欢自然景观的旅客。",
+          "ref": "H1:1204-1219"
+        },
+        {
+          "text": "紹興（烏篷船） · 绍兴老城可用乌篷船游水巷。 适用条件：六至七日延伸。",
+          "ref": "H1:1220-1235"
+        },
+        {
+          "text": "千島湖 · 可乘船看湖中岛屿，适合多留一两天。 适用条件：延伸天数与费用。",
+          "ref": "H1:1236-1252"
+        },
+        {
+          "text": "规划示例 · D1 朱家角古鎮、黃浦江夜遊",
+          "ref": "H1:634-642"
+        },
+        {
+          "text": "规划示例 · D1 拙政園、寒山寺、周莊",
+          "ref": "H1:643-651"
+        },
+        {
+          "text": "规划示例 · D1 烏鎮西柵、南潯古鎮",
+          "ref": "H1:652-660"
+        },
+        {
+          "text": "规划示例 · D1 花港觀魚、茅家埠水上長廊",
+          "ref": "H1:661-669"
+        },
+        {
+          "text": "规划示例 · D1 烏鎮西柵 / D2 南潯古鎮、拙政園",
+          "ref": "H1:670-681"
+        },
+        {
+          "text": "规划示例 · D1 拙政園 / D2 南潯古鎮、西塘古鎮 / D3 花港觀魚",
+          "ref": "H1:682-696"
+        },
+        {
+          "text": "规划示例 · D1 烏鎮西柵 / D2 南潯古鎮、獅子林 / D3 武康路、張園石庫門、外灘",
+          "ref": "H1:697-712"
+        },
+        {
+          "text": "规划示例 · D1 寒山寺、獅子林、七里山塘街 / D2 花港觀魚、茅家埠水上長廊 / D3 胡雪岩故居、德壽宮、外灘",
+          "ref": "H1:713-728"
+        },
+        {
+          "text": "规划示例 · D1 寒山寺、耦園、七里山塘街 / D2 蘇州博物館西館、烏鎮西柵 / D3 西溪濕地 / D4 廣富林遺址公園",
+          "ref": "H1:729-747"
+        },
+        {
+          "ref": "H1:321-324",
+          "text": "月份未定与已定 · 未定时原稿侧重 3～4 月和 9～12 月，考虑梅雨与炎热。约提前两个月只是概略，原稿实际建议如下。已有出行月份就围绕当月介绍。"
+        },
+        {
+          "ref": "H1:325-346",
+          "text": "1、2 月来问 · 看当年 3～4 月 · 还没定时，可从西湖玉兰、樱花、桃花和苏堤春色聊起。喜欢水乡的客人也可看乌镇河岸新绿。"
+        },
+        {
+          "ref": "H1:347-364",
+          "text": "3、4 月来问 · 看 5～6 月 · 乌镇河边柳树和西湖周围群山适合看绿意。计划 6 月中旬以后去，提醒留意梅雨、带伞。"
+        },
+        {
+          "ref": "H1:365-391",
+          "text": "5～7 月来问 · 看 9～10 月 · 考虑初秋西湖、杭州桂花和乌镇渐变的树色。偏好清静时留意十一长假前后的人流。"
+        },
+        {
+          "ref": "H1:392-424",
+          "text": "8～10 月来问 · 看 11～12 月 · 可聊西湖红枫、苏州园林银杏和乌镇沿河水杉。11 月中旬后可留意秋色，12 月渐冷。"
+        },
+        {
+          "ref": "H1:425-446",
+          "text": "11、12 月来问 · 看次年 3～4 月 · 跨年规划时说清是下一年。西湖的春花、苏堤杨柳和乌镇河边新绿可放在一起比较。"
+        },
+        {
+          "ref": "H1:447-457",
+          "text": "已选 1～2 月 · 冬日水乡 · 偏好慢游可以聊西湖和乌镇的冬景。2 月下旬可留意西湖梅花，雪景并非每年都有。江南湿冷，带保暖外套。杭州足浴看实际安排。"
+        },
+        {
+          "ref": "H1:458-468",
+          "text": "已选 3～4 月 · 西湖春花 · 西湖边玉兰、樱花、桃花先后开放，苏堤赏桃柳，乌龟潭一带可看樱花，乌镇河边也渐绿。具体游船路线要核实。"
+        },
+        {
+          "ref": "H1:469-477",
+          "text": "已选 5～6 月 · 新绿与梅雨 · 乌镇河边柳树、西湖周围山色以浓绿为主。6 月中旬后留意梅雨，可聊小雨中的水乡景致，提醒备伞。"
+        },
+        {
+          "ref": "H1:478-486",
+          "text": "已选 7～8 月 · 赏荷与避热 · 可从西湖荷花、雷峰塔和乌镇夜景介绍暑期亲子玩法。天气偏热，可商量把户外放在早晚，中午休息或转室内。"
+        },
+        {
+          "ref": "H1:487-495",
+          "text": "已选 9～10 月 · 桂花与初秋 · 西湖仍有绿意，乌镇树木开始转色。9 月底至 10 月可留意杭州桂花。十一长假前后人多，时间可调时建议错峰。"
+        },
+        {
+          "ref": "H1:496-506",
+          "text": "已选 11～12 月 · 园林秋色 · 11 月中旬至 12 月可留意西湖红枫、苏州园林的银杏和枫叶、乌镇河边的水杉。12 月转冷，提醒带外套。"
+        },
+        {
+          "ref": "H1:507-508",
+          "text": "追问花期再细讲 · 下面按原稿所列往年花期和地点回答，按客人的月份选相关花种。"
+        },
+        {
+          "ref": "H1:509-509",
+          "text": "梅花 · 2 月下旬至 3 月中旬 · 原稿列灵隐寺、曲院风荷和杭州植物园，适合讨论冬末至早春赏梅。"
+        },
+        {
+          "ref": "H1:510-510",
+          "text": "玉兰 · 3 月上旬至下旬 · 原稿列钱王祠、湖滨的宁波路和法喜寺。确认客人想看的地点后再核是否顺路。"
+        },
+        {
+          "ref": "H1:511-511",
+          "text": "樱花 · 3 月中旬至 4 月上旬 · 可比较太子湾公园和乌龟潭。原稿提到西湖游船经过乌龟潭，具体航线另核。"
+        },
+        {
+          "ref": "H1:512-512",
+          "text": "桃花 · 3 月下旬至 4 月中旬 · 原稿列苏堤、湖滨公园和龙井村，先结合本次行程选顺路的地点。"
+        },
+        {
+          "ref": "H1:513-513",
+          "text": "荷花 · 6 月下旬至 8 月 · 夏季可留意曲院风荷和西湖沿岸的荷花。"
+        },
+        {
+          "ref": "H1:514-520",
+          "text": "花况随天气变化 · 往年花期只供规划，临近出行另核当年花况。原稿有不同花种的配图提示，不能据此判断实时花况。"
+        },
+        {
+          "ref": "H1:521-524",
+          "text": "赏花点要看是否顺路 · 本段以西湖周边顺路点为主。西溪湿地等在这套安排中较绕，特别想去再核加排条件。花期与加排均不能先保证。"
+        },
+        {
+          "ref": "H1:525-528",
+          "text": "客流与长假 · 春节、五一和十一长假，西湖与乌镇通常更拥挤。能调整可建议避开，时间固定就讨论调整游览顺序，不能保证避开人潮。"
+        },
+        {
+          "ref": "H1:530-533",
+          "text": "选和问题有关的故事 · 从客人所问景点切入，点到为止。外滩以建筑和夜景为主，避免把游览介绍带入敏感争议。"
+        },
+        {
+          "ref": "H1:534-537",
+          "text": "寒山寺与枫桥 · 从《枫桥夜泊》里的夜船和钟声讲寺院意境。诗作缘起的轶事要与可验证的景点信息区分。"
+        },
+        {
+          "ref": "H1:538-539",
+          "text": "狮子林的假山 · 看洞洞相连、容易绕回原地的假山，适合聊园林里的迷宫体验。仿建故事需先核史料。"
+        },
+        {
+          "ref": "H1:540-542",
+          "text": "七里山塘街 · 从阊门往虎丘的河街距离讲名称由来，喜欢夜景可聊红灯笼倒映河面的画面。"
+        },
+        {
+          "ref": "H1:543-545",
+          "text": "乌镇枕水人家 · 看房屋一侧临岸、一侧架在水上的格局，也可比较西栅亮灯前后的氛围。是否住在景区内看住宿安排。"
+        },
+        {
+          "ref": "H1:546-547",
+          "text": "西湖苏堤与白堤 · 从两条长堤聊杭州治湖故事和描写西湖的诗意，历史人物及堤名由来需另核。"
+        },
+        {
+          "ref": "H1:548-549",
+          "text": "杭州商宅建筑 · 可从清代商人的钱庄和药铺背景转到宅院雕梁画栋与用料，避免使用未经核实的宅院排名。"
+        },
+        {
+          "ref": "H1:550-551",
+          "text": "德寿宫遗址 · 从南宋退位皇帝的居所、遗址发掘与复原聊宋代生活审美。开放安排按实际日期核实。"
+        },
+        {
+          "ref": "H1:552-553",
+          "text": "外滩建筑与夜景 · 从沿江旧建筑的不同风格切入，对照黄浦江对岸陆家嘴的现代高楼和夜间灯光。"
+        },
+        {
+          "ref": "H1:554-555",
+          "text": "豫园与老城厢 · 可聊明代私家园林的家庭故事，把九曲桥、湖心亭和城隍庙一带的小笼汤包串成一个游览话题。"
+        },
+        {
+          "ref": "H1:556-557",
+          "text": "东方明珠与上海中心 · 从外滩看浦东天际线，用塔身的球体和上海中心扭转向上的轮廓辨认两处建筑。"
+        },
+        {
+          "ref": "H1:558-559",
+          "text": "南京路步行体验 · 沿路可看老字号和百货，晚上从霓虹灯下的街景聊到外滩散步。"
+        },
+        {
+          "ref": "H1:560-561",
+          "text": "武康路老洋房 · 喜欢拍照可看梧桐、老洋房和船形的武康大楼。自由活动怎么去、是否含交通卡另核。"
+        },
+        {
+          "ref": "H1:562-563",
+          "text": "石库门与弄堂 · 用石头门框、黑木门和巷道辨认石库门，再说田子坊、新天地里的小店、咖啡馆和餐厅。"
+        },
+        {
+          "ref": "H1:564-567",
+          "text": "让讲解回应兴趣 · 客人愿意深入了解时，可说明现场讲解能帮助理解建筑和景色。讲解范围看具体服务安排。"
+        }
+      ]
+    },
+    "beijing-experiences": {
+      "title": "北京景点与短途规划示例。只供增补讨论，交通、票务和费用另核",
+      "content": [
+        {
+          "text": "故宮＋珍寶館 · 故宫可看宫殿布局和珍宝馆的器物。 适用条件：实名预约与节假日闭馆安排。",
+          "ref": "H2:291-308"
+        },
+        {
+          "text": "天壇祈年殿 · 祈年殿可从古代祈丰收的用途和木构建筑讲起。",
+          "ref": "H2:309-324"
+        },
+        {
+          "text": "頤和園 · 皇家园林有彩绘长廊，园区大，可给长辈多留时间。",
+          "ref": "H2:325-340"
+        },
+        {
+          "text": "宮事頤庭下午茶 · 可以安排宫廷主题的茶点体验。 适用条件：赠送、退换和场次。",
+          "ref": "H2:341-356"
+        },
+        {
+          "text": "什剎海三輪車胡同 · 三轮车穿胡同，沿途可看四合院，再步行到什刹海与烟袋斜街。",
+          "ref": "H2:357-372"
+        },
+        {
+          "text": "前門大街・大柵欄 · 前门大街可看老字号和铛铛车，大栅栏有大观楼。",
+          "ref": "H2:373-390"
+        },
+        {
+          "text": "慕田峪長城 · 长城沿山势延伸，可讨论缆车或索道与滑道的组合。 适用条件：滑道有年龄与陪同限制，使用前需确认场地最新要求。",
+          "ref": "H2:391-412"
+        },
+        {
+          "text": "八達嶺長城 · 有缆车上下山选项，适合希望少走台阶的人。 适用条件：节假日客流。",
+          "ref": "H2:413-428"
+        },
+        {
+          "text": "古北水鎮 · 可住一晚看长城脚下的水镇夜色，也有手作体验。 适用条件：打铁花场次和季节。",
+          "ref": "H2:429-449"
+        },
+        {
+          "text": "司馬台長城 · 可从古北水镇接司马台长城，考虑缆车上下。 适用条件：夜间开放情况。",
+          "ref": "H2:450-465"
+        },
+        {
+          "text": "鳥巢・水立方 · 可顺路看奥运场馆外观。 适用条件：仅外观，未列入内。",
+          "ref": "H2:466-482"
+        },
+        {
+          "text": "環球影城 · 亲子行程可把环球影城排在最后一天。 适用条件：五日示例只列接送，不含导游。票务需另核。",
+          "ref": "H2:483-497"
+        },
+        {
+          "text": "北京烤鴨 · 烤鸭店各有风格，可按口味讨论餐厅。 适用条件：午晚餐另计。",
+          "ref": "H2:498-513"
+        },
+        {
+          "text": "宮宴 · 宫廷主题的餐食可结合歌舞表演。 适用条件：自费，按餐厅、场次与座位核价。",
+          "ref": "H2:514-529"
+        },
+        {
+          "text": "天津 · 可多留一天看五大道洋楼和天津之眼。",
+          "ref": "H2:530-544"
+        },
+        {
+          "text": "承德避暑山莊 · 可多留一至两天看清代行宫和周边寺庙。",
+          "ref": "H2:545-559"
+        },
+        {
+          "text": "崇禮滑雪 · 冬季可延伸到崇礼滑雪。 适用条件：雪季与开放状况。",
+          "ref": "H2:560-574"
+        },
+        {
+          "text": "秦皇島・北戴河 · 可看山海关和老龙头，夏季还可到北戴河看海。",
+          "ref": "H2:575-590"
+        },
+        {
+          "text": "规划示例 · D1 慕田峪長城、鳥巢、水立方（外觀）",
+          "ref": "H2:114-122"
+        },
+        {
+          "text": "规划示例 · D1 八達嶺長城、鳥巢、水立方（外觀）",
+          "ref": "H2:123-131"
+        },
+        {
+          "text": "规划示例 · D1 故宮、珍寶館",
+          "ref": "H2:132-140"
+        },
+        {
+          "text": "规划示例 · D1 故宮、珍寶館、前門大街 / D2 頤和園、慕田峪長城",
+          "ref": "H2:141-152"
+        },
+        {
+          "text": "规划示例 · D1 故宮、珍寶館 / D2 慕田峪長城、鳥巢、水立方（外觀） / D3 頤和園、前門大街",
+          "ref": "H2:153-168"
+        },
+        {
+          "text": "规划示例 · D1 古北水鎮 / D2 司馬台長城、鳥巢、水立方（外觀） / D3 故宮、珍寶館 / D4 頤和園、前門大街",
+          "ref": "H2:169-187"
+        },
+        {
+          "text": "规划示例 · D1–4 同北京 4 天示例 / D5 環球影城",
+          "ref": "H2:188-199"
+        }
+      ]
+    },
+    "trip-extensions": {
+      "title": "西藏前后可讨论的延伸方向。另核交通、天数和费用",
+      "content": [
+        {
+          "text": "成都熊猫与城市体验",
+          "ref": "H3:1291-1301"
+        },
+        {
+          "text": "北京长城与皇城",
+          "ref": "H3:1302-1312"
+        },
+        {
+          "text": "上海与江南水乡",
+          "ref": "H3:1313-1323"
+        },
+        {
+          "text": "张家界自然景观",
+          "ref": "H3:1324-1334"
+        },
+        {
+          "text": "广州转机停留",
+          "ref": "H3:1335-1345"
+        },
+        {
+          "text": "深圳科技体验",
+          "ref": "H3:1346-1356"
+        },
+        {
+          "text": "青藏铁路出藏可衔接西宁与青海湖，车次和产品另核。",
+          "ref": "H3:1357-1386"
+        },
+        {
+          "text": "西安兵马俑、古城墙及小吃。",
+          "ref": "H3:1413-1415"
+        },
+        {
+          "text": "重庆山城体验。",
+          "ref": "H3:1416-1418"
+        },
+        {
+          "text": "厦门鼓浪屿、福建土楼与闽南小吃。",
+          "ref": "H3:1419-1421"
+        },
+        {
+          "text": "桂林漓江、阳朔与龙脊梯田。",
+          "ref": "H3:1422-1424"
+        },
+        {
+          "text": "云南昆明、大理、丽江的古城与雪山。",
+          "ref": "H3:1425-1427"
+        },
+        {
+          "text": "长江三峡游轮。",
+          "ref": "H3:1428-1430"
+        },
+        {
+          "text": "另提阿里转山 15 日，区别于阿里 13 日，只有意向与季节。",
+          "ref": "H3:411-412"
+        }
+      ]
+    },
+    "au-travel-questions": {
+      "title": "澳洲西藏咨询，方向未定时如何开场，按需核对费用、住宿与交通",
+      "content": [
+        {
+          "ref": "H3:98-121",
+          "text": "先答再查漏 · 先答眼前问题，沿用已知的兴趣、时间、同行和导游需求。缺口影响选择时，优先补问最关键的一项。证件只在相关时核类别。"
+        },
+        {
+          "ref": "H3:130-133",
+          "text": "可用天数 · 分清整段假期和在藏天数。若含澳洲往返，按实际航班和中转核算，不固定减两天。"
+        },
+        {
+          "ref": "H3:142-145",
+          "text": "住宿取向 · 按客人偏好比较舒适度与当地特色。具体旅馆按入住日期核开放、房态和房型，不能凭人均团费认定双床或已拼房。"
+        },
+        {
+          "ref": "H3:150-153",
+          "text": "机票进度 · 看过机票与已经订妥要分开。按实际出发城市、已定航段及前后行程核对衔接。"
+        },
+        {
+          "ref": "H3:470-474",
+          "text": "西藏初询 · 客人已问西藏但方向未定时，可从珠峰、拉萨人文或湖泊山景中选两种作对照。已问路线、日期或费用就先答所问。"
+        },
+        {
+          "ref": "H3:1234-1236",
+          "text": "调整介绍角度 · 同一行程再次提到时，补上客户尚未了解又有助决策的内容，不重复整段介绍。"
+        },
+        {
+          "ref": "H3:1237-1241",
+          "text": "景观与住宿 · 可以从珠峰北壁在不同光线下的景观谈起。按线路核对日期和住宿，冬季不能套用绒布住宿示例。"
+        },
+        {
+          "ref": "H3:1242-1245",
+          "text": "人文故事 · 客户关注文化时，可从大昭寺、老城和转经习惯切入，了解是否愿意多留时间。"
+        },
+        {
+          "ref": "H3:1246-1249",
+          "text": "比较两条路线 · 示例比较拉萨进与林芝进的路线。围绕可用天数、起点和节奏说明取舍，不能据此保证身体适应情况。"
+        },
+        {
+          "ref": "H3:1250-1253",
+          "text": "务实型咨询 · 按客户问题分别核对当地天数、导游、交通、住宿、门票和手续。只采用相应线路已确认的服务范围。"
+        },
+        {
+          "ref": "H3:1254-1259",
+          "text": "配图讲解方法 · 如有获批图片，可交代景点、行程所在路段及一个观察点。羊卓雍措仅是方法示例，先核线路是否经过。"
+        },
+        {
+          "ref": "H3:1260-1268",
+          "text": "夜景与远眺示例 · 珠峰夜空、布达拉宫灯光和山口远眺可用于了解摄影兴趣。夜间动线、天气和可见峰数均不作保证。"
+        },
+        {
+          "ref": "H3:1269",
+          "text": "图片使用范围 · 原稿提供选图数量建议。实际只允许使用当前产品、语言和渠道均获批准的素材。"
+        },
+        {
+          "ref": "H3:4037-4038",
+          "text": "语气与单位 · 语气自然克制，长度和温度优先使用公制。按客户当前语言和习惯调整表达。"
+        },
+        {
+          "ref": "H3:4039-4040",
+          "text": "费用核对 · 先答客户关心的费用项。按线路、日期、人数、团型和导游服务区分已含、另付与待核。比价时说明条件差异。"
+        },
+        {
+          "ref": "H3:4041-4042",
+          "text": "户外与摄影 · 客户明确喜欢摄影时，再讨论观景点、可停留时间和不同光线下的体验。"
+        },
+        {
+          "ref": "H3:4043-4044",
+          "text": "旅行提醒 · 客户担心安全时，区分当期官方提示、行程组织及可核实的服务条件。旧稿风险等级不作为当前事实。"
+        },
+        {
+          "ref": "H3:4045-4046",
+          "text": "保险范围 · 区分旅行社安排与旅客个人保单。高海拔、医疗转运、延误取消等保障须按有效条款核对。"
+        },
+        {
+          "ref": "H3:4047-4048",
+          "text": "按假期安排行程 · 以本人能休的日期为准。学校假期与公众假期可能不同，不由所在地直接推定。"
+        },
+        {
+          "ref": "H3:4049-4050",
+          "text": "城市生活体验 · 客户喜欢咖啡或在地饮食时，可比较拉萨咖啡馆与甜茶馆。未列入行程的消费另核。"
+        },
+        {
+          "ref": "H3:4051-4052",
+          "text": "个性化调整 · 问清最想保留或删减的体验，再核改动涉及的天数和费用。"
+        },
+        {
+          "ref": "H3:4053-4054",
+          "text": "长途衔接 · 成都过夜只作备选。按实际出发地、机场和班次核对衔接。团内用车不代表中转接送或住宿已含，费用另核。"
+        }
+      ]
+    },
+    "au-school-breaks": {
+      "title": "澳洲各州 / 领地 2027 公校假期与学期间隔。只作选期参考",
+      "content": [
+        {
+          "text": "按 2027 年公立学校作选期参考。仅适用于已确认的州或领地。周末、公众假日和不上课日口径有别，校方通知、个人实际可休区间和交通优先。不能从校历推断已请假、出发日、有团或余位。",
+          "ref": "H3:898-980"
+        },
+        {
+          "text": "NSW 新南威尔士州 2027 学期间公告假期 秋 04/12–04/23，冬 07/05–07/16，春 09/27–10/08，年末从 12/21 起。教育部按工作日列假期。东区、西区夏假结束日不同，周末和学生免到校日另核。",
+          "ref": "新州教育部 · 2026-12-27 · NSW"
+        },
+        {
+          "text": "VIC 维多利亚州 2027 学期间隔 秋 03/26–04/11，冬 06/26–07/11，春 09/18–10/03，年末从 12/18 起。按学期结束后到下一学期前的自然日计算。",
+          "ref": "维州政府 · 2026-12-27 · VIC"
+        },
+        {
+          "text": "QLD 昆士兰州 2027 学期间公告假期 秋 03/26–04/11，冬 06/26–07/11，春 09/18–10/04，年末从 12/11 起。核对学校是否另有学生免到校日。",
+          "ref": "昆州教育部 · 2026-12-27 · QLD"
+        },
+        {
+          "text": "ACT 首都领地 2027 学生返校前间隔 秋 04/10–04/27，冬 07/03–07/19，春 09/25–10/11，年末从 12/18 起。按学生返校日计算，含周末等非上课日。",
+          "ref": "首都领地政府 · 2026-12-27 · ACT"
+        },
+        {
+          "text": "WA 西澳大利亚州 2027 学期间公告假期 秋 04/10–04/25，冬 07/03–07/18，春 09/25–10/10，年末从 12/17 起。采用公立中小学公告休息日，年末从学期结束次日算。",
+          "ref": "西澳教育部 · 2026-12-27 · WA"
+        },
+        {
+          "text": "SA 南澳大利亚州 2027 学期间公告假期 秋 04/10–04/25，冬 07/03–07/18，春 09/25–10/10，年末从 12/11 起。采用教育部公布的学校假期。",
+          "ref": "南澳教育部 · 2026-12-27 · SA"
+        },
+        {
+          "text": "TAS 塔斯马尼亚州 2027 学期间公告假期 秋 04/10–04/25，冬 07/03–07/18，春 09/25–10/10，年末从 12/17 起。年末从学校学期结束次日算。高中学院依考试可能不同。",
+          "ref": "塔州教育部门 · 2026-12-27 · TAS"
+        },
+        {
+          "text": "NT 北领地 2027 学生返校前间隔 秋 04/03–04/12，冬 06/19–07/12，春 09/18–10/04，年末从 12/10 起。按多数公校学生返校日计算，不适用于 Gunbalanya 的弹性校历。",
+          "ref": "北领地政府 · 2026-12-27 · NT"
+        }
+      ]
+    }
+  }
+}
