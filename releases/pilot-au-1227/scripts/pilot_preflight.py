@@ -411,7 +411,7 @@ def host_matches():
             and ROOT.resolve() == ROOT and DATABASE.resolve() == DATABASE and DATABASE.stat().st_ino == 784970)
 
 
-def _database_checks(db):
+def _database_checks(db, *, closed_admission=None):
     checks = {}
     if "target_matches" in db:
         checks["dedicated_target"] = db["target_matches"]
@@ -421,7 +421,14 @@ def _database_checks(db):
     checks["heartbeats"] = len(db["heartbeats_s"]) == 2 and all(
         age is not None and 0 <= age < 60 for age in db["heartbeats_s"].values()
     )
-    checks["no_existing_pilot"] = not any(db[name] for name in ("pilot_sessions", "pilot_bindings", "pilot_settings"))
+    owners = tuple(db[name] for name in ("pilot_sessions", "pilot_bindings", "pilot_settings"))
+    if closed_admission is None:
+        checks["no_existing_pilot"] = not any(owners)
+    else:
+        # Replacement is a distinct operation. A dedicated-entry preflight
+        # cannot reuse this mode, and all three ownership counts must agree.
+        checks["closed_previous_admission"] = ("target_matches" not in db and owners==(1,1,1)
+                                                and closed_admission(db) is True)
     checks["queue_quiet_at_sample"] = not any(db[name] for name in ("callbacks", "active_runs", "submitting"))
     # These are separate from in-flight customer sends. A failed staff
     # notification alone can also make /v1/health/ready report degraded.

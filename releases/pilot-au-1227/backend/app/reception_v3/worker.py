@@ -16,10 +16,11 @@ def clock_due(row, now):
     """Do not rewrite every idle conversation just to persist a ticking clock."""
     simulation = row.controls.get('simulation', {})
     value = service.state(row)
-    if value.get('pending_event'):
+    # A pending evaluation has its own clock owner. Only dispatch actual
+    # timers or the existing live hand-off cleanup on the delivery pool.
+    if value.get('pending_event') and (value.get('handoff') or row.controls.get('human')):
         return True
-    elapsed = max(0, (service.date(now)-service.date(simulation.get('last_wall_at', now))).total_seconds())
-    current = service.date(service.later(row.virtual_now, elapsed))
+    current = service.date(service.clock_at(row, now))
     timers = [value.get(k) for k in ('delivery_due_at', 'intake_deadline', 'next_check_at')]
     timers.extend([(value.get('interaction_pending') or {}).get('due_at'), simulation.get('end_virtual_at')])
     return any(service.date(t) <= current for t in timers if t)
@@ -27,7 +28,7 @@ def clock_due(row, now):
 
 def model_turn(session_id, environment):
     with SessionLocal() as db:
-        return service.tick(db, session_id=session_id, advance_clock=False, environment=environment)
+        return service.tick(db, session_id=session_id, model_only=True, environment=environment)
 
 
 def delivery_turn(session_id, environment):

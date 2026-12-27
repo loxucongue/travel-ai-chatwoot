@@ -121,7 +121,17 @@ def dispatch(args, receipt, platform_file, approval, approval_sha):
             pilot.close(db,args.batch,drain=args.action=='drain')
             return pilot_control.status(db)
         inbox, release = binding(db)
-        require(release==receipt['probe']['worker_release'] and not pilot.read(db),'already_armed')
+        require(release==receipt['probe']['worker_release'], 'wrong_release')
+        prior=None
+        if receipt.get('upgrade_from'):
+            import pilot_shared_upgrade as prior
+            require(prior.PIN==receipt['upgrade_from'], 'upgrade_parent')
+        closed=pilot.read(db)
+        if prior:
+            prior.continuation(closed,args.batch,args.digest,release,args.limit)
+            require(all(closed[k]==v for k,v in SCOPE.items()),'closed_scope')
+        else:
+            require(not closed,'already_armed')
         platform=inspect_page(db)
         json.dump(platform, platform_file)
         platform_file.flush()
@@ -130,21 +140,42 @@ def dispatch(args, receipt, platform_file, approval, approval_sha):
         plan=market_input(db,inbox)
         short={k:plan[k] for k in ('digest','market','products','locale','channels','shared_rates','followup_enabled')}
         if args.action=='preview':
-            return {'scope':SCOPE,'page_ok':True,'release':release,'selection':short,'active':False}
+            return {'scope':SCOPE,'page_ok':True,'release':release,'selection':short,'active':False,
+                    'until':closed['expires'] if prior else None,'remaining':args.limit if prior else None}
         require(plan['digest']==args.digest and args.limit in (1,2) and args.minutes==360,'review_digest')
         db.rollback()
         db.execute(text('BEGIN IMMEDIATE'))
         inbox, release=binding(db)
-        require(not pilot.read(db) and market_input(db,inbox)==plan, 'changed_after_review')
+        require(pilot.read(db)==closed and market_input(db,inbox)==plan, 'changed_after_review')
         require(audit.page_target(approval,approval_sha,Path(platform_file.name),args.expected)==SCOPE,'fresh_map')
-        fence=publish(db,inbox,plan,args.pin)
-        cfg=pilot.start(db,**SCOPE, mode='automatic',limit=args.limit,minutes=args.minutes, release=release,
+        if prior:
+            from app import pilot_market
+            from app.reception_pilot import market_release as market
+            record=pilot_market._record(db,inbox,market._state(db,inbox))
+            require(record and record['version']==1 and record['digest']==prior.OFFER==plan['digest']
+                    and record['products']==PRODUCTS, 'published_selection_changed')
+            minutes=prior.continuation(closed,args.batch,args.digest,release,args.limit)
+            fence=closed['approval']
+        else:
+            minutes=args.minutes
+            fence=publish(db,inbox,plan,args.pin)
+        cfg=pilot.start(db,**SCOPE, mode='automatic',limit=args.limit,minutes=minutes, release=release,
                         market=plan['market'],market_version=1,market_digest=plan['digest'])
+        if prior:
+            require(cfg.expires<=closed['expires'] and cfg.members==[] and cfg.approval.model_dump()==closed['approval'],
+                    'window_or_approval_changed')
+            # Preserve the original deadline down to the second. Neither this
+            # repair nor a future retry grants a new six-hour window.
+            candidate=pilot.read(db)
+            require(pilot.current(candidate)==cfg, 'window_changed')
+            cfg=cfg.model_copy(update={'expires':closed['expires']})
+            pilot._write(db,candidate,cfg.model_dump(exclude_none=True))
         require(cfg.approval.shared and cfg.approval.guard==fence['guard'] and pilot.current(pilot.read(db))==cfg,
                 'admission_check')
         db.add(AuditLog(tenant_id=inbox.tenant_id,action='pilot.start',resource_type='inbox_binding',
             resource_id=str(inbox.id),details=dict(batch=cfg.batch,release=release,expires=cfg.expires,
-            digest=plan['digest'],limit=cfg.limit,principal='deployment:'+args.pin,shared=True)))
+            digest=plan['digest'],limit=cfg.limit,principal='deployment:'+args.pin,shared=True,
+            previous_batch=closed['batch'] if prior else None)))
         require(pid(LIVE)==receipt['actual_pid'] and audit.owns_lock(receipt['actual_pid']), 'owner_changed')
         db.commit()
         result=pilot_control.status(db)
@@ -170,7 +201,7 @@ def main():
         if args.action in ('start','preview'):
             roll.verify_others(receipt)
             roll.db_gate()
-            roll.check_process(who,args.action=='start')
+            roll.check_process(who,args.action=='start' or bool(roll.previous()))
             require(audit.owns_lock(who),'previous_owner')
         receipt['actual_pid']=who
         stamp=str(time.time_ns())

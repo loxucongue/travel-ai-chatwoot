@@ -62,6 +62,21 @@ def sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def previous():
+    receipt = read(EVID/'receipt.json')
+    if 'upgrade_from' not in receipt:
+        return None
+    import pilot_shared_upgrade as prior
+    require(receipt['upgrade_from']==prior.PIN and receipt['closed_authorization']==prior.CLOSED
+            and receipt['worker']['output_sha']==prior.AFTER and receipt['probe']['worker_release']==prior.RELEASE,
+            'upgrade_receipt')
+    return prior
+
+
+def previous_drop(prior):
+    return TEXT.replace(str(WORK).encode(), str(prior.PRE).encode())
+
+
 def precheck(pin, expected):
     require(sys.flags.isolated and sys.dont_write_bytecode and __debug__ and os.geteuid() == 0, 'operator')
     require(audit.host_matches() and HOME == ROOT / 'releases' / ('pilot-au-' + pin[:12])
@@ -71,6 +86,9 @@ def precheck(pin, expected):
             and receipt['worker']['output_sha'] == expected and receipt['original_revision'] == audit.GUARD_REV,
             'pin')
     stage.source_pin(HOME/'source', pin, receipt['source_sha'])
+    if prior := previous():
+        prior.pinned(stage, HOME)
+        require(stage.git('rev-parse','--verify',pin+'^1').decode().strip()==prior.PIN, 'upgrade_parent')
     audit.check_bundle(WORK, expected)
     require(stage.content_hash(HOME/'runtime') == receipt['installed_runtime_sha'], 'runtime')
     require(sha(BOOT) == '2088a25be327c912b65c4c3a3de2991044a2c0d33554a04810fa8119f17b560e', 'bootstrap')
@@ -133,6 +151,8 @@ def check_process(who, new):
                  if s.split()[4] == str(APP) or s.split()[4].startswith(str(APP)+'/')]
         require(len(paths) == 1 and paths[0][0] == str(APP) and 'ro' in paths[0][1].split(','), 'overlay_readonly')
         require(('CHINA2GO_PILOT_BUNDLE='+str(WORK)).encode() in (proc/'environ').read_bytes().split(b'\0'), 'root')
+    elif prior := previous():
+        prior.baseline_mount(who)
     else:
         require(audit.source_inventory(app) == (115, audit.GUARD_SOURCE)
                 and audit.mounts_match(proc, read(audit.GUARD_RECEIPT/'progress.json')['digest'], count=19),
@@ -161,7 +181,20 @@ def ready(unit, new, state, expected=0, seconds=52):
 
 
 def install(new):
-    if new:
+    prior=previous()
+    if prior:
+        before, after=previous_drop(prior), TEXT
+        if not new:
+            before, after=after, before
+        require(DROP.is_file() and not DROP.is_symlink() and DROP.read_bytes()==before, 'release_changed')
+        candidate=DROP.with_suffix('.new-'+HOME.name)
+        with candidate.open('xb') as out:
+            out.write(after)
+            out.flush()
+            os.fsync(out.fileno())
+        require(DROP.read_bytes()==before,'concurrent_mount_edit')
+        os.replace(candidate,DROP)
+    elif new:
         with DROP.open('xb') as f:
             f.write(TEXT)
             f.flush()
@@ -213,10 +246,14 @@ def prepare(new, receipt, digest):
         'ReadWritePaths='+str(BACK/'data'), 'BindReadOnlyPaths='+mounts, 'KillSignal=SIGINT',
         'KillMode=mixed','SuccessExitStatus=SIGINT','SendSIGKILL=no','TimeoutStopSec=300',
         'Environment=PYTHONDONTWRITEBYTECODE=1','MemoryMax=1350M','TasksMax=100')
+    release=receipt['probe']['worker_release']
     if new:
         properties += ('Environment=CHINA2GO_PILOT_BUNDLE='+str(WORK),)
+    elif prior := previous():
+        properties += ('Environment=CHINA2GO_PILOT_BUNDLE='+str(prior.PRE),)
+        release=prior.PREVIOUS_RELEASE
     run('systemd-run','--collect','--quiet','--unit='+TEMP, *['-p'+p for p in properties],
-        PY,'-IB',str(Path(__file__).resolve()),'bridge',receipt['probe']['worker_release'],digest)
+        PY,'-IB',str(Path(__file__).resolve()),'bridge',release,digest)
     return ready(TEMP,new,'prepared')
 
 
@@ -254,7 +291,14 @@ def switch(new, receipt, digest):
         return final
     except BaseException as exc:
         log('handover_error', kind=type(exc).__name__)
-        if changed or DROP.exists() == new:
+        prior=previous()
+        if prior:
+            current=DROP.read_bytes()
+            before,after=(previous_drop(prior),TEXT) if new else (TEXT,previous_drop(prior))
+            require(current in (before,after),'unrecognized_drop_in')
+            if current==after:
+                install(not new)
+        elif changed or DROP.exists() == new:
             install(not new)
         active = pid(LIVE)
         other = pid(TEMP)
@@ -280,7 +324,8 @@ def switch(new, receipt, digest):
 
 def db_gate():
     r = audit.read_db(audit.DATABASE)
-    checks = audit._database_checks(r)
+    prior = previous()
+    checks = audit._database_checks(r, closed_admission=prior.guard if prior else None)
     require(all(checks.values()) and not r['reused_external_inboxes'], 'unsafe_queue')
     require(r['unknown_receipts'] <= 16, 'new_unknown_delivery')
 
@@ -320,17 +365,26 @@ def main():
             return
         db_gate()
         if a.action=='deploy':
-            require(not DROP.exists() and not DROP.is_symlink()
-                    and max(DROP.parent.glob('*.conf')).name < DROP.name,'config_collision')
-            before,_,_=stage.evaluate_host(receipt['site_sha'])
+            prior=previous()
+            if prior:
+                require(not DROP.is_symlink() and DROP.read_bytes()==previous_drop(prior)
+                        and max(DROP.parent.glob('*.conf'))==DROP,'config_collision')
+            else:
+                require(not DROP.exists() and not DROP.is_symlink()
+                        and max(DROP.parent.glob('*.conf')).name < DROP.name,'config_collision')
+            before,_,_=stage.evaluate_host(receipt['site_sha'],upgrade=bool(prior))
             require(before['processes'] == receipt['processes'], 'old_pid_changed')
             if not (EVID/'incumbent.json').exists():
                 save(EVID/'incumbent.json',dict(bootstrap=sha(BOOT),env=sha(ENV),
                     mounts=prop(LIVE,'BindReadOnlyPaths').replace(':rbind',''),
                     files={v:sha(Path(v)) for v in prop(LIVE,'DropInPaths').split()},
                     previous=before, target=a.pin, config=TEXT.decode()))
-            require(read(EVID/'incumbent.json')['mounts'] == prop(LIVE,'BindReadOnlyPaths').replace(':rbind',''),
+            snap=read(EVID/'incumbent.json')
+            require(snap['mounts'] == prop(LIVE,'BindReadOnlyPaths').replace(':rbind','')
+                    and snap['files']=={v:sha(Path(v)) for v in prop(LIVE,'DropInPaths').split()},
                     'old_config_changed')
+            if prior:
+                require(snap['mounts']==f'{prior.PRE}/backend/app:{APP}' and a.digest==prior.OFFER,'scope_drift')
         else:
             require(DROP.read_bytes()==TEXT, 'wrong_rollback')
         value = a.action == 'deploy'

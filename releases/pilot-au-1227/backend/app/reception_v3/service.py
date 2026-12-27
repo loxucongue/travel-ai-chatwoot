@@ -1788,18 +1788,34 @@ def skip_stale_party_quote(db, row, part):
     return True
 
 
-def advance(row, wall_now=None, *, deliver=True, db=None):
-    """Advance wall clock; deliver at most one message, never burst after a stall."""
-    simulation = deepcopy(row.controls.get('simulation', {}))
+def clock_at(row, now):
+    baseline = row.controls.get('simulation', {}).get('last_wall_at', now)
+    return later(row.virtual_now, max(0, (date(now) - date(baseline)).total_seconds()))
+
+
+def set_clock(row, stamp, *, wall_at=None):
+    """Reset both anchors so the next tick never adds a previous idle gap again."""
+    row.virtual_now = stamp
+    simulation = {**row.controls.get('simulation', {}), 'last_wall_at': wall_at or stamp}
+    row.controls = {**row.controls, 'simulation': simulation}
+
+
+def _tick_clock(row, wall_now):
+    simulation = row.controls.get('simulation', {})
     if simulation.get('status') != 'running':
         return False
     now = wall_now or utcnow()
-    seconds = max(0, (date(now) - date(simulation.get('last_wall_at', now))).total_seconds())
-    row.virtual_now = later(row.virtual_now, seconds)
-    simulation['last_wall_at'] = now
-    row.controls = {**row.controls, 'simulation': simulation}
+    set_clock(row, clock_at(row, now), wall_at=now)
     if simulation.get('end_virtual_at') and date(row.virtual_now) >= date(simulation['end_virtual_at']):
         control(row, 'stop')
+    return True
+
+
+def advance(row, wall_now=None, *, deliver=True, db=None):
+    """Advance wall clock; deliver at most one message, never burst after a stall."""
+    if not _tick_clock(row, wall_now):
+        return False
+    if row.controls['simulation']['status'] != 'running':
         return True
     value = state(row)
     drafts = [m for m in row.messages if m.get('status') == 'draft']
@@ -2106,7 +2122,7 @@ def _hold_sales(row, value, reason, *, replied):
             value.pop(key, None)
 
 
-def tick(db, *, session_id=None, wall_now=None, advance_clock=True, environment='playground'):
+def tick(db, *, session_id=None, wall_now=None, advance_clock=True, environment='playground', model_only=False):
     engine = LIVE_ENGINE if environment == 'live' else 'v3'
     query = select(AutomationSession).where(AutomationSession.engine_version == engine, AutomationSession.environment == environment)
     if session_id is not None:
@@ -2120,7 +2136,13 @@ def tick(db, *, session_id=None, wall_now=None, advance_clock=True, environment=
                 save(row, state(row))
     if advance_clock:
         for row in rows:
-            advance(row, wall_now, db=db)
+            if model_only:
+                # Recheck time after queueing without consuming a timer, draft,
+                # or incoming event that belongs to the delivery worker.
+                if state(row).get('pending_event'):
+                    _tick_clock(row, wall_now)
+            else:
+                advance(row, wall_now, db=db)
     db.commit()
     for row in rows:
         value = state(row)

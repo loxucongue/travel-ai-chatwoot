@@ -610,7 +610,7 @@ def accept(db, conversation, message, *, pilot_owner=None):
             service.control(row, 'resume')
         else:
             return False
-    row.virtual_now = utcnow()
+    service.set_clock(row, utcnow())
     from app.engagement_labels import observe_followup_return
     observe_followup_return(db, conversation, message)
     service.add_message(db, row, message.content or '[客户发送附件]', f'cw-{message.chatwoot_message_id}',
@@ -898,7 +898,7 @@ def deliver_one(db, row):
         for attempt in range(3):
             try:
                 db.refresh(row)
-                row.virtual_now = utcnow()
+                service.set_clock(row, utcnow())
                 service.complete_delivery(row, part['id'], 'submitted')
                 row.messages = [{**m, 'status':'submitted', 'chatwoot_message_id':result['id']} if m.get('id') == part['id'] else m for m in row.messages]
                 db.commit()

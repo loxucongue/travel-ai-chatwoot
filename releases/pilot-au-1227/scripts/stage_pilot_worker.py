@@ -74,7 +74,13 @@ def source_pin(source, pin, expected):
     require(re.fullmatch('[a-f0-9]{40}', pin) and re.fullmatch('[a-f0-9]{64}', expected), 'invalid_pin')
     require(REPO.resolve() == REPO and git('remote', 'get-url', 'origin').decode().strip() == ORIGIN, 'repository')
     require(git('rev-parse', '--verify', pin + '^{commit}').decode().strip() == pin, 'candidate_revision')
-    require(git('rev-parse', '--verify', pin + '^1').decode().strip() == GUARD_BRANCH, 'candidate_parent')
+    parent = git('rev-parse', '--verify', pin + '^1').decode().strip()
+    if parent != GUARD_BRANCH:
+        import pilot_shared_upgrade as prior
+        require(parent == prior.PIN and git('rev-list','--parents','-n','1',pin).decode().split()==[pin,parent],
+                'candidate_parent')
+        delta=set(git('diff','--no-renames','--name-only','-z',parent,pin).decode().strip('\0').split('\0'))
+        require(delta=={SCRIPTS+'/'+p for p in prior.AUTHORIZED_SOURCE},'unexpected_upgrade_source')
     names = git('diff', '--no-renames', '--name-only', '-z', GUARD_BRANCH, pin).decode().strip('\0').split('\0')
     require(names and all(name.startswith(SCRIPTS + '/') for name in names), 'release_scope')
     require(content_hash(source) == expected, 'source_fingerprint')
@@ -90,7 +96,7 @@ def source_pin(source, pin, expected):
             'unexpected_source_files')
 
 
-def current_settings():
+def current_settings(*, upgrade=False):
     with closing(sqlite3.connect(audit.DATABASE.as_uri() + '?mode=ro', uri=True, timeout=1)) as db:
         db.execute('PRAGMA query_only=ON')
         db.execute('BEGIN')
@@ -99,8 +105,12 @@ def current_settings():
         require(len(rows) == 1, 'route_selection')
         active = set(json.loads(rows[0][0])['routing']['enabled_route_variants'])
         require({'peach_9d_2027', 'peach_11d_2027'} <= active, 'missing_products')
-        require(not db.execute("SELECT count(*) FROM app_settings WHERE key GLOB 'pilot*' "
-                               "OR key GLOB '*market_release*' OR key GLOB 'market:*'").fetchone()[0], 'existing_market')
+        if upgrade:
+            import pilot_shared_upgrade as prior
+            prior.check_rows(db)
+        else:
+            require(not db.execute("SELECT count(*) FROM app_settings WHERE key GLOB 'pilot*' "
+                                   "OR key GLOB '*market_release*' OR key GLOB 'market:*'").fetchone()[0], 'existing_market')
         counts = {name: db.execute('SELECT count(*) FROM ' + name).fetchone()[0]
                   for name in ('inbox_bindings', 'chatwoot_connections')}
         counts['live'] = db.execute("SELECT count(*) FROM automation_sessions WHERE environment='live'").fetchone()[0]
@@ -115,13 +125,20 @@ def process_sample():
     return info, stamps
 
 
-def evaluate_host(expected):
+def evaluate_host(expected, *, upgrade=False):
     require(audit.host_matches(), 'host')
     health = audit.read_db(audit.DATABASE)
-    data = audit._database_checks(health)
-    require(all(data[key] for key in ('unique_both_engines', 'heartbeats', 'no_existing_pilot')), 'database')
+    if upgrade:
+        import pilot_shared_upgrade as prior
+        data = audit._database_checks(health, closed_admission=prior.guard)
+        require(data['closed_previous_admission'], 'unverified_prior_batch')
+        prior.pinned(sys.modules[__name__], HERE.parents[1])
+    else:
+        data = audit._database_checks(health)
+        require(data['no_existing_pilot'], 'existing_pilot')
+    require(data['unique_both_engines'] and data['heartbeats'], 'database')
     processes, stamps = process_sample()
-    payload, counts = current_settings()
+    payload, counts = current_settings(upgrade=upgrade)
     stamps['route'] = sha256(payload).hexdigest()
     require(audit.fingerprint(stamps) == expected, 'deployment_site_changed')
     receipt = read(audit.GUARD_RECEIPT / 'progress.json')
@@ -133,8 +150,11 @@ def evaluate_host(expected):
     worker = processes['china2go-worker']['pid']
     proc = Path('/proc') / str(worker)
     require(audit.owns_lock(worker), 'worker_lock')
-    require(audit.fingerprint(receipt['digest']) == audit.GUARD_MOUNTS
-            and audit.mounts_match(proc, receipt['digest'], count=19), 'guard_mounts')
+    require(audit.fingerprint(receipt['digest']) == audit.GUARD_MOUNTS,'guard_receipt')
+    if upgrade:
+        prior.baseline_mount(worker)
+    else:
+        require(audit.mounts_match(proc, receipt['digest'], count=19), 'guard_mounts')
     actual = {}
     for service, desired in (('china2go-worker', audit.GUARD_SOURCE),
                              ('china2go-api', SHARED), ('china2go-playground', SHARED)):
@@ -142,7 +162,8 @@ def evaluate_host(expected):
         require((view / str(audit.DATABASE).lstrip('/')).samefile(audit.DATABASE), 'db_mount')
         sources = view / str(audit.BACKEND / 'app').lstrip('/')
         count, digest = audit.source_inventory(sources)
-        require(count == 115 and digest == desired, 'current_sources')
+        expected_sources = prior.INVENTORY if upgrade and service=='china2go-worker' else (115, desired)
+        require((count,digest) == expected_sources, 'current_sources')
         actual[service] = {'sha256': digest, 'count': count}
     require(audit.shared_matches(ROOT, previous) == (True, 791), 'shared_drift')
     require(audit.nginx_matches(record['nginx']), 'nginx_files')
@@ -164,7 +185,7 @@ def evaluate_host(expected):
     # reinterpret this as the activation check or update any 1.0 receipt.
     result = dict(observed_at=int(time.time()), site=expected, processes=processes, app=actual, database=health,
                   checks=data, counts=counts, original_worker_pid=receipt['pid'], current_worker_pid=worker,
-                  baseline=audit.GUARD_REV, mounts=len(receipt['digest']), shared_count=len(previous),
+                  baseline=audit.GUARD_REV, mounts=1 if upgrade else len(receipt['digest']), shared_count=len(previous),
                   shared_sha=FILES, config_sha=stamps['route'], memory_available_kib=available,
                   free_mib=free // 2**20, pilot_authorized=False, production_writes=0, selected_page=None)
     return result, payload, previous
@@ -286,12 +307,17 @@ def stage_offline(args):
             and home.parent.stat().st_uid == 0 and not home.parent.stat().st_mode & 0o022
             and set(home.iterdir()) == {source}, 'release_directory')
     source_pin(source, args.pin, args.source_sha)
+    upgrade = bool(getattr(args,'from_closed',False))
+    if upgrade:
+        import pilot_shared_upgrade as prior
+        require(git('rev-parse', '--verify', args.pin+'^1').decode().strip()==prior.PIN
+                and args.worker_sha==prior.AFTER and args.release==prior.RELEASE, 'upgrade_pin')
     os.umask(0o077)
     backup = ROOT / 'backups' / home.name
     require(backup.resolve() == backup and not backup.exists() and not (home / 'worker').exists(), 'immutable_stage')
     with (ROOT / 'deploy.lock').open('rb') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        before, config, previous = evaluate_host(args.site_sha)
+        before, config, previous = evaluate_host(args.site_sha, upgrade=upgrade)
         require(sha256(config).hexdigest() == before['config_sha'], 'profile_sample')
         backup.mkdir(mode=0o700)
         save(backup / 'before.json', before)
@@ -300,20 +326,23 @@ def stage_offline(args):
         # Never import the application in the environment that can see production.
         from build_pilot_worker import assemble
         target = home / 'worker'
-        with tempfile.TemporaryDirectory(dir=backup, prefix='baseline-') as tmp:
-            snapshot = Path(tmp) / 'app'
-            copy_live_sources(Path('/proc') / str(before['current_worker_pid']), snapshot)
-            result = assemble(snapshot, target)
+        if upgrade:
+            result = prior.build(target, source)
+        else:
+            with tempfile.TemporaryDirectory(dir=backup, prefix='baseline-') as tmp:
+                snapshot = Path(tmp) / 'app'
+                copy_live_sources(Path('/proc') / str(before['current_worker_pid']), snapshot)
+                result = assemble(snapshot, target)
         require(result['output_sha'] == args.worker_sha, 'worker_digest')
         clean = audit.check_bundle(target, args.worker_sha)
         save(backup / 'worker-manifest.json', result)
-        mid, _, _ = evaluate_host(args.site_sha)
+        mid, _, _ = evaluate_host(args.site_sha, upgrade=upgrade)
         compare_samples(before, mid)
         report = test_in_place(home, backup, config, previous, args.release, before['config_sha'])
         save(backup / 'probe.json', report)
         require(audit.check_bundle(target, args.worker_sha) == clean, 'worker_drift')
         require(content_hash(source) == args.source_sha, 'delivery_drift')
-        after, _, _ = evaluate_host(args.site_sha)
+        after, _, _ = evaluate_host(args.site_sha, upgrade=upgrade)
         save(backup / 'after.json', after)
         compare_samples(before, after)
         receipt = dict(state='staged_offline', pin=args.pin, source_sha=args.source_sha, site_sha=args.site_sha,
@@ -325,6 +354,9 @@ def stage_offline(args):
                        boot_sha=sha256(Path('/proc/sys/kernel/random/boot_id').read_bytes()).hexdigest(),
                        shared_digest=FILES, config_sha=after['config_sha'], backup='release_configuration_only',
                        verified_at=int(time.time()))
+        if upgrade:
+            receipt['upgrade_from'] = prior.PIN
+            receipt['closed_authorization'] = prior.CLOSED
         save(backup / 'receipt.json', receipt)
         print(json.dumps(receipt, sort_keys=True))
 
@@ -333,4 +365,5 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ('pin', 'site-sha', 'source-sha', 'worker-sha', 'release'):
         parser.add_argument('--' + key, required=True)
+    parser.add_argument('--from-closed',action='store_true')
     stage_offline(parser.parse_args())
