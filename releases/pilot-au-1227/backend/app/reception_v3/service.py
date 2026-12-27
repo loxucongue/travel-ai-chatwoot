@@ -926,8 +926,8 @@ def update_profile(db, row, run, decision, *, bundle=None):
     understanding = route_understanding_from_run(run)
     # Replay can supply a prior raw decision. Apply the same verified route
     # scope before persisting memory, resolving templates or enqueueing a plan.
-    validate_selection_scope(decision, run.input_snapshot, understanding)
-    scoped = preserve_selection(decision, run.input_snapshot, understanding)
+    checked = validate_selection_scope(decision, run.input_snapshot, understanding)
+    scoped = preserve_selection(checked, run.input_snapshot, understanding)
     if scoped.get('route_choice') == 'recommend':
         # The actual selection and catalog must still match at execution.
         # Older snapshots may contain only the event.

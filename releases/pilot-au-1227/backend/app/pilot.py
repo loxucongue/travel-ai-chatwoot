@@ -34,13 +34,16 @@ class Owner(BaseModel):
     batch: str = Field(pattern=r'^[0-9a-f]{32}$')
     mode: Literal['review', 'automatic']
     started: str
-    expires: str
+    expires: str | None = None
+    # Absent in historical ownership pins. Only an explicit, approved
+    # continuous scope may omit the timer and cumulative slot limit.
+    continuous: bool | None = None
     approval: pilot_market.Approval | None = None
 
 
 class Batch(Owner):
     status: Literal['running', 'draining', 'stopped']
-    limit: int = Field(ge=1, le=5)
+    limit: int | None = Field(default=None, ge=1, le=5)
     members: list[int] = Field(max_length=5)
 
 
@@ -85,9 +88,15 @@ def read(db, *, unclaimed_state_id=None):
 def current(value):
     try:
         cfg = Batch.model_validate(value)
-        if (cfg.status == 'stopped' or not _time(cfg.started) <= _time(utcnow()) < _time(cfg.expires)
-                or len(set(cfg.members)) != len(cfg.members) or len(cfg.members) > cfg.limit
-                or any(i < 1 for i in cfg.members)):
+        now = _time(utcnow())
+        if cfg.status == 'stopped' or now < _time(cfg.started):
+            return None
+        if cfg.continuous:
+            if (cfg.mode != 'automatic' or not cfg.approval or not cfg.approval.shared
+                    or cfg.limit is not None or cfg.expires is not None or cfg.members):
+                return None
+        elif (cfg.limit is None or now >= _time(cfg.expires) or len(set(cfg.members)) != len(cfg.members)
+              or len(cfg.members) > cfg.limit or any(i < 1 for i in cfg.members)):
             return None
         return cfg
     except (ValidationError, ValueError, OverflowError, OSError):
@@ -108,15 +117,22 @@ def _write(db, previous, data):
 
 
 def start(db, *, tenant_id, account_id, binding_id, inbox_id, mode, limit, minutes, release,
-          market=None, market_version=None, market_digest=None):
+          market=None, market_version=None, market_digest=None, continuous=False):
     from app.config import settings
     from app.reception_pilot import service
     from app.reception_pilot import LIVE_ENGINE
     previous = read(db)
     if previous is not None and (not isinstance(previous, dict) or previous.get('status') != 'stopped'):
         raise ValueError('pilot_stop_existing_batch_first')
-    if type(minutes) is not int or not 1 <= minutes <= 480:
+    if type(continuous) is not bool:
+        raise ValueError('pilot_continuous_invalid')
+    if continuous:
+        if minutes is not None or limit is not None or mode != 'automatic':
+            raise ValueError('pilot_continuous_invalid')
+    elif type(minutes) is not int or not 1 <= minutes <= 480:
         raise ValueError('pilot_duration_invalid')
+    elif limit is None:
+        raise ValueError('pilot_limit_invalid')
     if LIVE_ENGINE != ENGINE or service.RUN_RELEASE != release:
         raise ValueError('pilot_release_mismatch')
     binding = db.get(InboxBinding, binding_id, populate_existing=True)
@@ -132,10 +148,13 @@ def start(db, *, tenant_id, account_id, binding_id, inbox_id, mode, limit, minut
                 'ig_tombstone', 'reconcile_ig_recalls', 'ig_block_recalled_send', '_ig_recalled')):
             raise ValueError('pilot_requires_ig_recall_support')
     approval = pilot_market.approval(db, binding, account_id, market, market_version, market_digest)
+    if continuous and not (approval and approval.shared):
+        raise ValueError('pilot_continuous_requires_shared_market')
     at = utcnow()
     cfg = Batch(tenant_id=tenant_id, account_id=account_id, binding_id=binding_id,
                 inbox_id=inbox_id, release=release, batch=uuid4().hex, mode=mode, started=at,
-                expires=(_time(at) + timedelta(minutes=minutes)).isoformat(),
+                expires=None if continuous else (_time(at) + timedelta(minutes=minutes)).isoformat(),
+                continuous=True if continuous else None,
                 status='running', limit=limit, members=[], approval=approval)
     _write(db, previous, cfg.model_dump(exclude_none=True))
     return cfg
@@ -174,9 +193,15 @@ def remote_matches(row, remote):
                 and remote.get('can_reply') is True and remote.get('status', 'open') == 'open')
 
 
+def member(row, cfg):
+    """A continuous enrollment lives on its session, never in a growing settings array."""
+    return bool(row and cfg and (cfg.continuous or row.conversation_state_id in cfg.members)
+                and (row.controls.get(PIN) or {}).get('batch') == cfg.batch)
+
+
 def owned(db, row, cfg, release):
     """Only current batch membership grants review or send privileges."""
-    return bool(row and cfg and cfg.release == release and row.conversation_state_id in cfg.members
+    return bool(member(row, cfg) and cfg.release == release
                 and _same_owner(db, row, cfg)
                 and pilot_market.authorized(db, db.get(InboxBinding, cfg.binding_id), cfg, row))
 
@@ -592,13 +617,14 @@ def route(db, conversation, message, row, created=None):
         return True
     previous = read(db)
     cfg = current(previous)
-    if cfg and cfg.members and _scope(cfg, conversation):
+    if cfg and (cfg.continuous or cfg.members) and _scope(cfg, conversation):
         # A second thread for an enrolled contact should not be picked up
         # by the other engine or copy the first conversation's private state.
         sibling = db.scalar(select(AutomationSession).join(
             ConversationState, ConversationState.id == AutomationSession.conversation_state_id
         ).where(AutomationSession.environment == 'live', AutomationSession.engine_version == ENGINE,
-                ConversationState.id.in_(cfg.members), ConversationState.id != conversation.id,
+                (AutomationSession.controls[PIN]['batch'].as_string() == cfg.batch if cfg.continuous
+                 else ConversationState.id.in_(cfg.members)), ConversationState.id != conversation.id,
                 ConversationState.tenant_id == conversation.tenant_id,
                 ConversationState.inbox_binding_id == conversation.inbox_binding_id,
                 ConversationState.contact_id == conversation.contact_id).limit(1))
@@ -606,7 +632,7 @@ def route(db, conversation, message, row, created=None):
             retire(db, sibling, 'second_conversation')
             ensure_handoff(db, conversation, 'pilot_second_conversation', '该客户另有试点会话，请人工承接。', dispatch=False)
             return True
-    if (not created or not cfg or cfg.status != 'running' or len(cfg.members) >= cfg.limit
+    if (not created or not cfg or cfg.status != 'running' or (not cfg.continuous and len(cfg.members) >= cfg.limit)
             or not _new(db, conversation, message, created, cfg)
             or not pilot_market.authorized(db, conversation.inbox, cfg)):
         return pilot_market.hold(db, conversation) if reserved else False
@@ -616,7 +642,9 @@ def route(db, conversation, message, row, created=None):
     # A revoked approval rolls back the same transaction as the slot and
     # inbound mirror. The relay may retry it, but cannot inherit a partial pin.
     try:
-        _write(db, previous, dict(previous, members=[*cfg.members, conversation.id]))
+        # Also compare-and-swap the unchanged page setting for continuous
+        # admission: a concurrent drain/stop must still fence this transaction.
+        _write(db, previous, previous if cfg.continuous else dict(previous, members=[*cfg.members, conversation.id]))
         conversation.ai_engine_version, conversation.ai_engine_release_id = ENGINE, cfg.release
         live.accept(db, conversation, message, pilot_owner=_pin(cfg, conversation))
         row = live.session_for(db, conversation.id)
@@ -687,15 +715,34 @@ def sessions(db):
         .execution_options(populate_existing=True)).all()
 
 
-def sweep(db, release):
-    from app.reception_pilot import live
-    count = 0
+def _pending_sessions():
     # Keep full transcripts of retired sessions out of the periodic scan.
-    rows = db.scalars(select(AutomationSession).where(
+    return select(AutomationSession).where(
         AutomationSession.environment == 'live', AutomationSession.engine_version == ENGINE,
         (AutomationSession.controls['pilot_retired'].as_string().is_(None)
          | (AutomationSession.controls['simulation']['status'].as_string() == 'running'))
-    ).execution_options(populate_existing=True)).all()
+    ).execution_options(populate_existing=True)
+
+
+def sweep_page(db, release, after_id, *, size=5):
+    """Keep maintenance on the shared intake thread bounded even after weeks of ads.
+
+    A send always checks its own current permission, independently of this scan.
+    """
+    stmt = _pending_sessions().where(AutomationSession.id > after_id).order_by(AutomationSession.id).limit(size)
+    rows = db.scalars(stmt).all()
+    _sweep_rows(db, release, rows)
+    return rows[-1].id if len(rows) == size else 0
+
+
+def sweep(db, release):
+    # Explicit revocation and operator drain reconcile all affected rows now.
+    return _sweep_rows(db, release, db.scalars(_pending_sessions()).all())
+
+
+def _sweep_rows(db, release, rows):
+    from app.reception_pilot import live
+    count = 0
     for row in rows:
         if row.controls.get('pilot_retired') and (
                 row.controls.get('simulation', {}).get('status') == 'stopped'

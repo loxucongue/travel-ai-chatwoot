@@ -18,14 +18,16 @@ class Scheduler:
         self.incumbent = Incumbent(environment)
         self.candidate = Candidate(environment, concurrency=2)
         self.next_sweep = 0
+        self.sweep_after = 0
 
     def tick(self):
         self.incumbent.tick()
         try:
             if time.monotonic() >= self.next_sweep:
                 with SessionLocal() as db:
-                    pilot.sweep(db, RUN_RELEASE)
+                    next_id = pilot.sweep_page(db, RUN_RELEASE, self.sweep_after)
                     db.commit()
+                    self.sweep_after = next_id
                 self.next_sweep = time.monotonic() + 3
             self.candidate.tick()
         except Exception as exc:

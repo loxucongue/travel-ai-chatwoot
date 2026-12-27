@@ -138,6 +138,29 @@ def check_bundle(directory, expected):
             "assets": len(ASSETS), "markets": len(mapping)}
 
 
+def observed_status(action, receipt, payload):
+    """Surface intervening restarts even if a fresh heartbeat looks healthy.
+
+    Preserve the batch readout and never block a safety stop or drain on an
+    unrelated service. The deployment verifier still checks its original pins.
+    """
+    if action != "status" or not payload.get("ok"):
+        return payload
+    try:
+        current = units()
+    except (OSError, KeyError, ValueError, subprocess.SubprocessError):
+        return {**payload, "ok": False, "reason": "process_inventory_unavailable"}
+    previous = receipt.get("processes") or {}
+    if set(previous) != set(UNITS) or set(current) != set(UNITS):
+        return {**payload, "ok": False, "reason": "incomplete_process_inventory"}
+    # The deployment deliberately replaces the live worker. Its release and
+    # lock are verified separately. Compare the retained services to staging.
+    changed = [name for name in UNITS if name != "china2go-worker" and previous[name] != current[name]]
+    if changed:
+        return {**payload, "ok": False, "reason": "other_process_changed", "changed_units": changed}
+    return payload
+
+
 def units():
     result = {}
     fields = "MainPID,ExecMainStartTimestampMonotonic,ActiveState,NeedDaemonReload,KillSignal,SendSIGKILL,KillMode"

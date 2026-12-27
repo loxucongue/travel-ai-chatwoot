@@ -1876,7 +1876,7 @@ def run_agent(context: dict):
                 if error:
                     raise DecisionContractError(error)
                 verified = understanding if understanding_logs and understanding_logs[-1].get('status') == 'completed' else None
-                validate_selection_scope(decision, context, verified)
+                decision = validate_selection_scope(decision, context, verified)
                 if decision['route_choice'] == 'recommend' and not (verified and verified.get('intent') == 'select'):
                     scoped = scope_recommendation(decision, context, log, inquiry_route)
                 else:

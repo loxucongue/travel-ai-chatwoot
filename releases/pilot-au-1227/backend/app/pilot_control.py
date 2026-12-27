@@ -13,7 +13,7 @@ import json
 from sqlalchemy import select, func
 
 from app import pilot, pilot_market
-from app.automation_models import AutomationRun
+from app.automation_models import AutomationRun, AutomationSession
 from app.db import SessionLocal
 from app.models import HandoffTask, InboxBinding, MessageEvent, OutboundMessage
 
@@ -64,7 +64,7 @@ def review(db, batch, state_id):
     if (not cfg or cfg.batch != batch or cfg.release != RUN_RELEASE
             or cfg.mode != 'review' or state_id not in cfg.members):
         raise ValueError('pilot_review_unavailable')
-    row = next((r for r in pilot.sessions(db) if r.conversation_state_id == state_id), None)
+    row = _session(db, state_id)
     if not row or row.controls.get('pilot_retired') != 'review':
         raise ValueError('pilot_review_unavailable')
     drafts = _review_parts(db, cfg, row, RUN_RELEASE)
@@ -75,6 +75,12 @@ def review(db, batch, state_id):
             'stale_price_parts': len(row.controls['pilot_review']['parts']) - len(drafts),
             'drafts': [{k: m[k] for k in ('content', 'content_type', 'media_id', 'plan_id') if k in m}
                        for m in drafts]}
+
+
+def _session(db, state_id):
+    return db.scalar(select(AutomationSession).where(
+        AutomationSession.environment == 'live', AutomationSession.engine_version == pilot.ENGINE,
+        AutomationSession.conversation_state_id == state_id).execution_options(populate_existing=True))
 
 
 def _run_history(db, row):
@@ -108,9 +114,9 @@ def journey(db, batch, state_id, *, show_masked=False):
     from app.reception_pilot import service
     from app.reception_pilot.reception_review import CONFIRMED, INVALID, masked
     cfg = pilot.current(pilot.read(db))
-    if not cfg or cfg.batch != batch or state_id not in cfg.members:
+    if not cfg or cfg.batch != batch or (not cfg.continuous and state_id not in cfg.members):
         raise ValueError('pilot_journey_unavailable')
-    row = next((r for r in pilot.sessions(db) if r.conversation_state_id == state_id), None)
+    row = _session(db, state_id)
     if not pilot.owned(db, row, cfg, service.RUN_RELEASE):
         raise ValueError('pilot_journey_unavailable')
     runs = _run_history(db, row)
@@ -193,7 +199,7 @@ def _entry_observation(db, cfg, release, approved):
         .select_from(HandoffTask).join(state, state.id == HandoffTask.conversation_state_id)
         .where(state.tenant_id == cfg.tenant_id, state.inbox_binding_id == cfg.binding_id,
                HandoffTask.reason_code == 'pilot_protected_entry', HandoffTask.status.in_(('pending', 'claimed')),
-               HandoffTask.created_at >= cfg.started, HandoffTask.created_at < cfg.expires,
+               HandoffTask.created_at >= cfg.started, True if cfg.continuous else HandoffTask.created_at < cfg.expires,
                HandoffTask.created_at <= utcnow())).one()
     return dict(result, guard_matches=True, window_open_handoffs=total, currently_without_ai_flag=absent)
 
@@ -211,8 +217,7 @@ def status(db):
         observation = _entry_observation(db, cfg, service.RUN_RELEASE, approved)
     rows = pilot.sessions(db)
     ids = [r.id for r in rows]
-    active = [r for r in rows if cfg and r.conversation_state_id in cfg.members
-              and r.controls.get(pilot.PIN, {}).get('batch') == cfg.batch]
+    active = [r for r in rows if pilot.member(r, cfg)]
     reviews = {}
     for row in active:
         drafts = _review_parts(db, cfg, row, service.RUN_RELEASE)
@@ -230,7 +235,8 @@ def status(db):
         'mode': cfg.mode if cfg else None,
         'scope': [cfg.tenant_id, cfg.account_id, cfg.binding_id, cfg.inbox_id] if cfg else None,
         'expires': cfg.expires if cfg else None,
-        'members': len(cfg.members) if cfg else 0,
+        'continuous': bool(cfg and cfg.continuous),
+        'members': len(active) if cfg and cfg.continuous else len(cfg.members) if cfg else 0,
         'limit': cfg.limit if cfg else 0,
         'review_ids': sorted(reviews),
         'pending_answer_ids': quote_review.pending_answer_ids(db, active),

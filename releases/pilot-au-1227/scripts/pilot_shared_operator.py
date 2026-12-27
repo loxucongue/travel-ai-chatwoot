@@ -128,10 +128,11 @@ def dispatch(args, receipt, platform_file, approval, approval_sha):
             require(prior.PIN==receipt['upgrade_from'], 'upgrade_parent')
         closed=pilot.read(db)
         if prior:
-            prior.continuation(closed,args.batch,args.digest,release,args.limit)
+            prior.reopen(closed,args.batch,args.digest,release,continuous=args.continuous,
+                         minutes=args.minutes,limit=args.limit)
             require(all(closed[k]==v for k,v in SCOPE.items()),'closed_scope')
         else:
-            require(not closed,'already_armed')
+            require(not closed and not args.continuous,'already_armed')
         platform=inspect_page(db)
         json.dump(platform, platform_file)
         platform_file.flush()
@@ -141,8 +142,8 @@ def dispatch(args, receipt, platform_file, approval, approval_sha):
         short={k:plan[k] for k in ('digest','market','products','locale','channels','shared_rates','followup_enabled')}
         if args.action=='preview':
             return {'scope':SCOPE,'page_ok':True,'release':release,'selection':short,'active':False,
-                    'until':closed['expires'] if prior else None,'remaining':args.limit if prior else None}
-        require(plan['digest']==args.digest and args.limit in (1,2) and args.minutes==360,'review_digest')
+                    'continuous':args.continuous,'until':None,'remaining':None}
+        require(plan['digest']==args.digest and (prior or args.limit in (1,2) and args.minutes==360),'review_digest')
         db.rollback()
         db.execute(text('BEGIN IMMEDIATE'))
         inbox, release=binding(db)
@@ -154,27 +155,24 @@ def dispatch(args, receipt, platform_file, approval, approval_sha):
             record=pilot_market._record(db,inbox,market._state(db,inbox))
             require(record and record['version']==1 and record['digest']==prior.OFFER==plan['digest']
                     and record['products']==PRODUCTS, 'published_selection_changed')
-            minutes=prior.continuation(closed,args.batch,args.digest,release,args.limit)
+            prior.check_rows(db.connection().connection.driver_connection)
+            prior.reopen(closed,args.batch,args.digest,release,continuous=args.continuous,
+                         minutes=args.minutes,limit=args.limit)
             fence=closed['approval']
         else:
-            minutes=args.minutes
             fence=publish(db,inbox,plan,args.pin)
-        cfg=pilot.start(db,**SCOPE, mode='automatic',limit=args.limit,minutes=minutes, release=release,
+        cfg=pilot.start(db,**SCOPE, mode='automatic',limit=args.limit,minutes=args.minutes,
+                        continuous=args.continuous,release=release,
                         market=plan['market'],market_version=1,market_digest=plan['digest'])
         if prior:
-            require(cfg.expires<=closed['expires'] and cfg.members==[] and cfg.approval.model_dump()==closed['approval'],
-                    'window_or_approval_changed')
-            # Preserve the original deadline down to the second. Neither this
-            # repair nor a future retry grants a new six-hour window.
-            candidate=pilot.read(db)
-            require(pilot.current(candidate)==cfg, 'window_changed')
-            cfg=cfg.model_copy(update={'expires':closed['expires']})
-            pilot._write(db,candidate,cfg.model_dump(exclude_none=True))
+            require(cfg.continuous and cfg.expires is None and cfg.limit is None and cfg.members==[]
+                    and cfg.batch!=closed['batch'] and cfg.approval.model_dump()==closed['approval'],
+                    'continuous_or_approval_changed')
         require(cfg.approval.shared and cfg.approval.guard==fence['guard'] and pilot.current(pilot.read(db))==cfg,
                 'admission_check')
         db.add(AuditLog(tenant_id=inbox.tenant_id,action='pilot.start',resource_type='inbox_binding',
             resource_id=str(inbox.id),details=dict(batch=cfg.batch,release=release,expires=cfg.expires,
-            digest=plan['digest'],limit=cfg.limit,principal='deployment:'+args.pin,shared=True,
+            digest=plan['digest'],limit=cfg.limit,continuous=bool(cfg.continuous),principal='deployment:'+args.pin,shared=True,
             previous_batch=closed['batch'] if prior else None)))
         require(pid(LIVE)==receipt['actual_pid'] and audit.owns_lock(receipt['actual_pid']), 'owner_changed')
         db.commit()
@@ -190,9 +188,15 @@ def main():
     parser.add_argument('expected')
     parser.add_argument('--digest')
     parser.add_argument('--batch')
-    parser.add_argument('--limit',type=int,default=2)
-    parser.add_argument('--minutes',type=int,default=360)
+    parser.add_argument('--limit',type=int)
+    parser.add_argument('--minutes',type=int)
+    parser.add_argument('--continuous',action='store_true')
     args=parser.parse_args()
+    if not args.continuous:
+        if args.limit is None:
+            args.limit=2
+        if args.minutes is None:
+            args.minutes=360
     os.umask(0o077)
     with (ROOT/'deploy.lock').open('rb') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -259,6 +263,7 @@ def main():
                 if tempmap.exists() and tempmap.stat().st_size:
                     require(tempmap.is_file() and not tempmap.is_symlink() and tempmap.stat().st_size<32768,'platform_map')
                     json.dump(read(tempmap),sink)
+        payload=audit.observed_status(args.action,receipt,payload)
         save(EVID/('operator-'+args.action+'-'+stamp+'.json'), payload)
         print(json.dumps(payload,ensure_ascii=False))
         raise SystemExit(0 if payload['ok'] else 1)

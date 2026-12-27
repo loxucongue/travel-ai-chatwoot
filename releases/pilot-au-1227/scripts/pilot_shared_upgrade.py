@@ -1,38 +1,36 @@
-"""Upgrade exactly the stopped AU admission. No migration of contacts, guards, or data.
-
-This is a separate lifecycle from first installation. Verify the old worker and
-one retired, human-claimed customer before building or moving the worker lock.
-"""
+"""Reopen one reviewed, stopped AU shared page. Existing owners stay in their original lane."""
 from contextlib import closing
-from datetime import datetime, timezone
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
 import sqlite3
 
 import pilot_preflight as audit
 
-PIN = '3eb09809b5e018f5d8d2be5628a2196d7ad24c51'
+PIN = '7c85d4841977210a9bc4d17560b0a8c27fec5ae9'
 ROOT = audit.ROOT
 OLD = ROOT / 'releases' / ('pilot-au-' + PIN[:12])
 PRE = OLD / 'worker'
 EVIDENCE = ROOT / 'backups' / OLD.name
-BEFORE = '8c2fa6ead5527da928b032f54b7994b5758a87421f5efbbb20ad7a072dd33346'
-PREVIOUS_RELEASE = 'reception-v3-728738ba8c4e2f36'
-SOURCE = '7bb3025bbe44b1d4b0585857deeccd5cd60ab5bc1ebd1a9af30e30a92ae326d8'
-RUNTIME = 'ac907c1af8e7656e7b23168c08ee99a5a49cfba2fa2153d4607f22464218576a'
-INVENTORY = (218, '14aa3efc028b41f896e6c8ff8d9d5f6cc6545cd645780e4c97fd7428628f19b7')
-# The operator reviewed these five existing configuration rows together.
-# This digest includes the closed generation, membership, guard and dates.
-CLOSED = '49bfb56cba0fac3e404355f248280f133af68c45712cd3f505793e55b6304a6d'
+BEFORE = '420c10eda0900889cc152d926017907d64d3debaa60a325b8b7a06b8882dbddd'
+PREVIOUS_RELEASE = 'reception-v3-50bbc6ddde80ce88'
+SOURCE = '927631c60e3f511d356d044d467f5560858d442b8d1710998cdeb9110ad2df42'
+RUNTIME = 'b222c9596374179c6a0d70d49be0e4e53dfa1072c1a0e1043d030877c23f3220'
+INVENTORY = (218, '82cdc879ed574b2b50fb64bb6429b3bfa583668d3e7d516f02575cb390934e59')
+# This generation finished with no new admissions. The human-owned
+# conversation belongs to the earlier generation, which was never migrated.
+CLOSED = '1f43ecb72dc84bc968c3cc9da2c9379e5bc560966c88ce73fbc65868e1fcbd3f'
+RETIRED_RELEASE = 'reception-v3-728738ba8c4e2f36'
+RETIRED_OWNER = 'b952498a8d513daecfee81523e3f71818ec064218cc363c06b4a833b05fcbb97'
 OFFER = '4d219d029eeaa12ed1c15d149a8e9c0bb13430bb1182ebfe4e551ecf71b6cf95'
-AFTER = '420c10eda0900889cc152d926017907d64d3debaa60a325b8b7a06b8882dbddd'
-RELEASE = 'reception-v3-50bbc6ddde80ce88'
-CHANGES = ('live.py', 'service.py', 'worker.py')
-AUTHORIZED_SOURCE = {'backend/app/reception_v3/'+f for f in CHANGES} | {
-    'scripts/stage_pilot_worker.py', 'scripts/pilot_shared_rollout.py',
-    'scripts/pilot_shared_operator.py', 'scripts/pilot_shared_upgrade.py', 'scripts/pilot_preflight.py'}
+AFTER = '8c23db11d058046d87a45c79a694a3b9361344d00db3361b5f46becd34179e1a'
+RELEASE = 'reception-v3-8ef040c7f0221d15'
+CHANGES = ('route_choice.py', 'runtime.py', 'service.py')
+CONTROL = ('pilot.py', 'pilot_control.py', 'pilot_worker.py')
+AUTHORIZED_SOURCE = ({'backend/app/reception_v3/'+f for f in CHANGES}
+                     | {'backend/app/'+f for f in CONTROL}
+                     | {'scripts/pilot_shared_operator.py', 'scripts/pilot_shared_upgrade.py',
+                        'scripts/pilot_preflight.py'})
 
 
 def require(ok, why):
@@ -71,24 +69,27 @@ def check_rows(db):
                                "or key glob '*market_release*' or key='reception_pilot_batch' order by key"))
     require(len(settings) == 5 and audit.fingerprint(settings)==CLOSED,'not_exact_closed_window')
     batch = json.loads(dict(settings)['reception_pilot_batch'])
-    require(batch['status']=='stopped' and batch['release']==PREVIOUS_RELEASE and batch['limit']==2
+    require(batch['status']=='stopped' and batch['release']==PREVIOUS_RELEASE and batch['limit']==1
             and batch['approval']['digest']==OFFER and batch['approval']['shared']
-            and len(batch['members'])==1, 'prior_admission')
-    member = batch['members'][0]
+            and batch['members']==[] and batch.get('continuous') is None, 'prior_admission')
     rows = list(db.execute("""select s.conversation_state_id, s.engine_release_id, s.inbox_binding_id,
             c.ai_engine_version, c.ai_engine_release_id, c.inbox_binding_id, c.tenant_id, s.controls,
             s.due_at, s.id from automation_sessions s join conversation_states c on c.id=s.conversation_state_id
             where s.environment='live' and s.engine_version='pilot3'"""))
-    require(len(rows)==1 and rows[0][:7]==(member,PREVIOUS_RELEASE,4,'pilot3',PREVIOUS_RELEASE,4,1),
+    require(len(rows)==1 and rows[0][1:7]==(RETIRED_RELEASE,4,'pilot3',RETIRED_RELEASE,4,1),
             'previous_owner_changed')
     ctrl=json.loads(rows[0][7])
+    member=rows[0][0]
+    owner=ctrl.get('_pilot_owner',{})
+    require(audit.fingerprint(owner)==RETIRED_OWNER and owner['batch']!=batch['batch']
+            and owner['release']==RETIRED_RELEASE and owner['state_id']==member, 'not_the_retired_owner')
     require(ctrl.get('human') and ctrl.get('pilot_retired') and ctrl['simulation']['status']=='stopped'
-            and ctrl['_pilot_owner']['batch']==batch['batch'] and not ctrl['v3'].get('pending_event')
+            and not ctrl['v3'].get('pending_event')
             and rows[0][8] is None and not db.execute("""select 1 from automation_sessions s, json_each(s.messages) m
               where s.id=? and json_extract(m.value,'$.status') in ('draft','submitting') limit 1""",
               (rows[0][9],)).fetchone(), 'previous_customer_not_retired')
     require(db.execute("""select 1 from handoff_tasks where conversation_state_id=? and claimed_at is not null
-            and claimed_at>=? limit 1""",(member,batch['started'])).fetchone(), 'advisor_not_confirmed')
+            and claimed_at>=? limit 1""",(member,owner['started'])).fetchone(), 'advisor_not_confirmed')
     require(not db.execute("select 1 from automation_runs where session_id=? and status in "
             "('running','leased','processing','pending') limit 1",(rows[0][9],)).fetchone(),'old_run_active')
     return batch
@@ -111,6 +112,8 @@ def build(target, source):
     target.mkdir(mode=0o700)
     revised=dict(prior['files'])
     edits={'backend/app/reception_pilot/'+f:f for f in CHANGES}
+    controls={'backend/app/'+f for f in CONTROL}
+    identity='backend/app/reception_pilot/build_identity.py'
     for name, digest in prior['files'].items():
         src=PRE/name
         dest=target/name
@@ -120,22 +123,35 @@ def build(target, source):
             write(dest, qualify((source/'backend/app/reception_v3'/edits[name]).read_text('utf8')))
             revised[name]=sha256(dest.read_bytes()).hexdigest()
             require(revised[name]!=digest,'missing_change')
-        else:
+        elif name in controls:
+            write(dest, (source/name).read_text('utf8'))
+            revised[name]=sha256(dest.read_bytes()).hexdigest()
+            require(revised[name]!=digest, 'missing_control_change')
+        elif name!=identity:
             dest.parent.mkdir(exist_ok=True,parents=True)
             dest.write_bytes(src.read_bytes())
+    # The build identity is generated. Refresh only the digest of the shared
+    # files. The approved market files and their checksums must not change.
+    def shared(files):
+        return audit.fingerprint({k:v for k,v in files.items() if not k.startswith(audit.CANDIDATE)})
+    old=(PRE/identity).read_text('utf8')
+    before=shared(prior['files'])
+    require(old.startswith('SHARED_DIGEST = '+repr(before)+'\n') and old.count(before)==1,'shared_identity')
+    write(target/identity, old.replace(before,shared(revised)))
+    revised[identity]=sha256((target/identity).read_bytes()).hexdigest()
+    require({k for k in revised if revised[k]!=prior['files'][k]}==set(edits)|controls|{identity},
+            'unexpected_manifest_delta')
     result=dict(prior,files=revised,output_sha=audit.fingerprint(revised))
     require(result['output_sha']==AFTER, 'unexpected_file_change')
     write(target/'worker-manifest.json',json.dumps(result,sort_keys=True,indent=2)+'\n')
     return result
 
 
-def continuation(previous, batch, digest, release, limit):
+def reopen(previous, batch, digest, release, *, continuous, limit=None, minutes=None):
+    # An explicit new instruction reopens this reviewed page. There is no
+    # timer renewal and no carry-over of customers from either older run.
     require(previous and previous.get('status')=='stopped' and previous['batch']==batch
             and previous['release']==PREVIOUS_RELEASE and release==RELEASE
             and previous['approval']['digest']==digest==OFFER and previous['approval']['shared']
-            and previous['limit']==2 and previous['limit']-len(previous['members'])==limit==1,
-            'continuation_not_authorized')
-    until=datetime.fromisoformat(previous['expires'])
-    left=int((until-datetime.now(timezone.utc)).total_seconds()//60)
-    require(1<=left<360,'window_closed')
-    return left
+            and previous['limit']==1 and previous['members']==[] and previous.get('continuous') is None
+            and continuous is True and minutes is None and limit is None, 'reopen_not_authorized')

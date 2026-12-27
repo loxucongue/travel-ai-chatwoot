@@ -102,6 +102,120 @@ def selection_scope(decision, context, verified):
     return '', set()
 
 
+def _label_key(text, *, keep_unit=False):
+    """Normalize day units inside product labels, not dates or holiday preferences."""
+    from app.engagement_labels import route_title_key
+
+    digits = '零一二三四五六七八九'
+
+    def day(match):
+        value = match[1]
+        if '十' in value:
+            tens, _, ones = value.partition('十')
+            value = 10 * digits.index(tens or '一') + digits.index(ones or '零')
+        elif not value.isdigit():
+            value = digits.index(value)
+        unit = match[0][-1] if keep_unit else '日'
+        return f'{value}{unit}'
+
+    return re.sub(r'([一二三四五六七八九]?十[一二三四五六七八九]?|[一二三四五六七八九]|\d{1,2})[天日]',
+                  day, route_title_key(text))
+
+
+_DURATION = re.compile(r'(?<![\d月])(\d{1,2})(?:日|days?|d(?![a-z]))')
+
+
+# A bare calendar day (9日, 11日出发) cannot revoke an earlier product
+# reference. A duration unit or a complete catalog title can.
+_TRIP_LENGTH = re.compile(r'(?<!\d)(\d{1,2})(?:天|days?|d(?![a-z])|日(?=[游遊线線]|路[线線]|行程|那[条條]))')
+
+# Only in the customer's verified choice, a day count can also close a
+# clause. Require a word before the count and no calendar month or suffix.
+_CITED_LENGTH = re.compile(r'(?<=[^\W\d_])(?<![年月])(\d{1,2})日(?=$|[,。.!?！？;])')
+
+
+def _named_titles(texts, bundle):
+    from app.reception_v3 import markets
+    from app.route_packages import ROUTES
+
+    routes, market = bundle['routes'], bundle['market']
+    translated = {}
+    key = market.get('id')
+    if market.get('revision') and key in markets.catalog()['markets']:
+        edition = markets.for_market(key)
+        if edition['revision'] == market['revision']:
+            for route in edition['markets'][key]['products']:
+                item = edition['products'][route]
+                translated[route] = [item[lang][0] for lang in markets.LOCALES if lang in item]
+    # Only the label registry participates. No disabled route, pricing, facts or
+    # contact data enter the market view or the model's correction message.
+    named = set()
+    for key in set(ROUTES) | set(routes) | set(translated):
+        catalog = ROUTES.get(key, {})
+        active = routes.get(key, {})
+        labels = (catalog.get('name'), catalog.get('selection_title'), *catalog.get('selection_aliases', []),
+                  active.get('name'), *active.get('aliases', []), *translated.get(key, []))
+        for label in filter(None, labels):
+            title = _label_key(label)
+            if not _DURATION.search(title) or not _DURATION.sub('', title):
+                continue
+            if any(re.search(r'(?<!\d)' + re.escape(title), text) for text in texts):
+                named.add(key)
+                break
+    return named
+
+
+def _title_conflicts(context, targets, selected, selection_id):
+    """A public title may disprove a proposed product, never select it or supply its fare."""
+    from app.reception_v3.consultation import customer_input
+
+    routes = context['skills']['routes']
+    pending = {key: routes[key]['itinerary_days'] for key in targets if routes.get(key, {}).get('itinerary_days')}
+    if not pending:
+        return set()
+    # Read only visible customer originals, including the title of an earlier
+    # ad click. An answer, a party size or a date cannot change the product.
+    # Consider the merged request together so separate comparison lines count.
+    current = {m.get('id') for m in context.get('buffered_questions') or [] if isinstance(m, dict)}
+    citations = {selection_id: selected} if selection_id else {}
+    prior = (context.get('profile') or {}).get('_route_offer') or {}
+    if (prior.get('status') == 'accepted' and prior.get('route') == context.get('route_variant')
+            and prior.get('source_message_id') and prior['source_message_id'] not in current):
+        citations[prior['source_message_id']] = prior['route']
+    turns = []
+    merged = []
+    for m in reversed(context.get('messages') or []):
+        if (not m.get('id') or m.get('direction') != 'incoming' or not customer_input(m)
+                or not isinstance(m.get('content'), str)):
+            continue
+        item = (m['id'], _label_key(m['content'], keep_unit=True))
+        if m['id'] in current:
+            merged.append(item)
+        else:
+            turns.append([item])
+    for turn in [merged, *turns]:
+        # An accepted shorthand only supersedes earlier titles. Check its
+        # entire source, never a clipped quote ending just before 出发.
+        for mid, text in turn:
+            route = citations.get(mid)
+            if route in pending and pending[route] in {int(d) for d in _CITED_LENGTH.findall(text)}:
+                pending.pop(route)
+        texts = [text for _, text in turn]
+        lengths = {int(d) for text in texts for d in _TRIP_LENGTH.findall(text)}
+        if not lengths and not any(_DURATION.search(text) for text in texts):
+            continue
+        # A newer compatible duration can clear an older contradiction, but
+        # cannot create one. Only an actual catalog title can do that.
+        pending = {key: days for key, days in pending.items() if days not in lengths}
+        if not pending:
+            return set()
+        titles = [re.sub(r'(?<=\d)天', '日', text) for text in texts]
+        named = _named_titles(titles, context['skills'])
+        if named:
+            return pending.keys() - named
+    return set()
+
+
 def validate_selection_scope(decision, context, verified):
     """Check structured product references against this turn's verified selection.
 
@@ -109,15 +223,43 @@ def validate_selection_scope(decision, context, verified):
     rendered. Never copy a quote ID onto a different product to 'repair' it.
     """
     if context.get('event') != 'customer_message' or decision.get('action') == 'handoff':
-        return
+        return decision
     from app.reception_v3.message_references import message_route
     from app.reception_v3.party_quotes import structured_quote
     from app.reception_v3.route_understanding import DecisionContractError
 
     selected, discussed = selection_scope(decision, context, verified)
-    if not selected:
-        return
     current = context.get('route_variant', '')
+    default = reply_route(decision, context.get('profile'), current)
+    # Direct tool replies, comparisons and per-message scripts can all issue
+    # a fare without selecting a route. Validate the actual pricing namespace.
+    conflicts = set()
+    if (context.get('skills') or {}).get('market'):
+        targets = {message_route(context['skills'], m, default, before_pricing=True)
+                   for m in decision.get('messages', [])
+                   if structured_quote(m) or m.get('budget') == 'tour_with_airfare'}
+        if selected:
+            targets.add(selected)
+        if targets:
+            citation = selection_source(decision, context, verified) if selected else None
+            conflicts = _title_conflicts(context, targets, selected, citation)
+    if conflicts:
+        from app.reception_v3.fare_delivery import plain_note
+        if (selected in conflicts and decision.get('action') == 'reply' and decision.get('messages')
+                and not decision.get('start_introduction') and not decision.get('reference_introduction_route')
+                and all(plain_note(m, '') for m in decision['messages'])):
+            # No product action depends on the mistaken ID. Keep the answer
+            # unchanged and the previous selection intact, without a retry.
+            profile = dict(decision.get('profile') or {})
+            if profile.get('discussion_route') == selected:
+                profile.pop('discussion_route')
+            return {**decision, 'profile': profile, 'route_choice': 'unchanged',
+                    'route_variant': context.get('route_variant') or '', 'selection_evidence': None}
+        raise DecisionContractError(
+            'selection_route_conflict: 客户点名的产品与所选线路或报价不符。核对原题，不套用另一条线的价格。'
+            '未开放的产品可直接说明待核实，其他方案作为建议单独介绍。')
+    if not selected:
+        return decision
     target = decision.get('route_variant') or current
     replacement = verified and _replacement_presentation(decision, context, verified)
     if (target != selected and not replacement and (decision.get('route_choice') == 'selected'
@@ -125,7 +267,6 @@ def validate_selection_scope(decision, context, verified):
         raise DecisionContractError(
             f'selection_route_conflict: 本輪客戶選擇 {selected}，不能選定或介紹 {target}。'
             '核對所選產品及適用條件後重新回答。')
-    default = reply_route(decision, context.get('profile'), current)
     materials = {m['key']: m.get('routes', []) for m in context.get('available_materials', [])}
     for message in decision.get('messages', []):
         # These actions have a product now but no catalog script until the
@@ -147,6 +288,7 @@ def validate_selection_scope(decision, context, verified):
                 '沒有前置理解時用 comparison_evidence 引用本輪客戶原話。')
         if any(materials.get(key) and route not in materials[key] for key in assets):
             raise DecisionContractError('selection_material_conflict: 圖片與本條消息的產品不匹配，請核對素材和 messages.route。')
+    return decision
 
 
 def selection_status(decision, context, verified):
