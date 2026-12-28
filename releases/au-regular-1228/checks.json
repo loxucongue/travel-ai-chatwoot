@@ -1,0 +1,473 @@
+{
+  "acknowledgement": "Internal regular fare reference only. No approval of prices or maps.",
+  "applications": 227,
+  "base_1_0": "b292c53711d0",
+  "branch": "codex/au-regular-1228",
+  "catalog_sha256": "92caef059de7be283bb2e1686039352dd6621e48f9d51add64b19861e6c6854f",
+  "changed": [
+    "pilot_worker.py",
+    "reception_pilot/build_identity.py",
+    "reception_pilot/inbound_terms.py",
+    "reception_pilot/live.py",
+    "reception_pilot/markets.py",
+    "reception_pilot/page_response.py",
+    "reception_pilot/runtime.py",
+    "reception_pilot/service.py",
+    "reception_pilot/worker.py"
+  ],
+  "deployed": {
+    "after": {
+      "active": 0,
+      "approval_rev": 2,
+      "changes": [
+        "pilot_worker.py",
+        "reception_pilot/build_identity.py",
+        "reception_pilot/inbound_terms.py",
+        "reception_pilot/live.py",
+        "reception_pilot/markets.py",
+        "reception_pilot/page_response.py",
+        "reception_pilot/runtime.py",
+        "reception_pilot/service.py",
+        "reception_pilot/worker.py"
+      ],
+      "checked": 1798472040,
+      "continuity": true,
+      "fresh": {
+        "live-maintenance-worker": 3,
+        "live-reply-worker": 1
+      },
+      "human": 2,
+      "inbox_message_count_since_watch": 0,
+      "market": 2,
+      "members": 9,
+      "pending": 0,
+      "phase": "verified",
+      "products": [
+        "peach_9d_2027",
+        "peach_11d_2027",
+        "tibet_overview_10d",
+        "tibet_linzhi_8d",
+        "tibet_essence_8d",
+        "tibet_winter_8d"
+      ],
+      "public": [
+        [
+          "after",
+          363,
+          0
+        ],
+        [
+          "before",
+          363,
+          0
+        ],
+        [
+          "preflight",
+          363,
+          0
+        ],
+        [
+          "verify",
+          363,
+          0
+        ]
+      ],
+      "rates": [
+        "peach_9d_2027",
+        "peach_11d_2027"
+      ],
+      "retained": 218,
+      "states": {
+        "running": 7,
+        "stopped": 2
+      },
+      "submitting": 0,
+      "unknown": 16,
+      "worker": "reception-v3-4736b93b41047eca"
+    },
+    "before": {
+      "active": 0,
+      "approval_rev": 1,
+      "changes": [],
+      "checked": 1798470819,
+      "continuity": true,
+      "fresh": {
+        "live-maintenance-worker": 25,
+        "live-reply-worker": 0
+      },
+      "human": 2,
+      "inbox_message_count_since_watch": 0,
+      "market": 1,
+      "members": 9,
+      "pending": 0,
+      "phase": "preflight_passed",
+      "products": [
+        "peach_9d_2027",
+        "peach_11d_2027"
+      ],
+      "public": [
+        [
+          "preflight",
+          363,
+          0
+        ]
+      ],
+      "rates": [
+        "peach_9d_2027",
+        "peach_11d_2027"
+      ],
+      "retained": 227,
+      "states": {
+        "running": 7,
+        "stopped": 2
+      },
+      "submitting": 0,
+      "unknown": 16,
+      "worker": "reception-v3-1fe79e979b81d2cb"
+    },
+    "external": [
+      [
+        "WEB",
+        "/",
+        200,
+        "text/html",
+        true
+      ],
+      [
+        "WEB",
+        "/conversations",
+        200,
+        "text/html",
+        true
+      ],
+      [
+        "WEB",
+        "/handoff",
+        200,
+        "text/html",
+        true
+      ],
+      [
+        "API",
+        "/health",
+        200,
+        "application/json",
+        true
+      ],
+      [
+        "API",
+        "/health/ready",
+        200,
+        "application/json",
+        true
+      ],
+      [
+        "API",
+        "/auth/me",
+        401,
+        "application/json",
+        true
+      ],
+      [
+        "API",
+        "/conversations",
+        401,
+        "application/json",
+        true
+      ]
+    ],
+    "notification": {
+      "bark_http_accepted": 200
+    },
+    "shutdown": {
+      "checks": [
+        [
+          "after",
+          {
+            "active_runs": 0,
+            "callbacks": 0,
+            "pilot_sessions": 10,
+            "submitting": 0,
+            "unknown_receipts": 16
+          }
+        ],
+        [
+          "verify",
+          {
+            "active_runs": 0,
+            "callbacks": 0,
+            "pilot_sessions": 10,
+            "submitting": 0,
+            "unknown_receipts": 16
+          }
+        ]
+      ],
+      "current_pid_same": true,
+      "old_generator_finalizers": 6,
+      "old_nonmember": 1,
+      "other_pending": 0,
+      "warnings": 6
+    },
+    "stability": {
+      "all_replies": {},
+      "au_events": {},
+      "au_outstanding": {},
+      "channels": {},
+      "issues": {},
+      "journal_lines": 1,
+      "owner_bindings": {
+        "4": 9
+      },
+      "pilot_runs": {},
+      "secs": 351
+    },
+    "timeline": {
+      "disk_free_mib": 14979,
+      "events": [
+        {
+          "action": "capacity",
+          "at": 1798470297,
+          "disk_mib": 14993,
+          "memory_mib": 1631
+        },
+        {
+          "action": "public_matches",
+          "at": 1798470334,
+          "checks": 363,
+          "phase": "preflight"
+        },
+        {
+          "action": "preflight_passed",
+          "at": 1798470337
+        },
+        {
+          "action": "capacity",
+          "at": 1798470962,
+          "disk_mib": 14984,
+          "memory_mib": 1602
+        },
+        {
+          "action": "public_matches",
+          "at": 1798470969,
+          "checks": 363,
+          "phase": "before"
+        },
+        {
+          "action": "capacity",
+          "at": 1798470986,
+          "disk_mib": 14984,
+          "memory_mib": 1573
+        },
+        {
+          "action": "prepared",
+          "at": 1798470990,
+          "new": true
+        },
+        {
+          "action": "draining",
+          "at": 1798471694,
+          "new": true
+        },
+        {
+          "action": "bridge_active",
+          "at": 1798471717,
+          "new": true
+        },
+        {
+          "action": "active",
+          "at": 1798471752,
+          "new": true
+        },
+        {
+          "action": "public_matches",
+          "at": 1798471771,
+          "checks": 363,
+          "phase": "after"
+        },
+        {
+          "action": "accepted",
+          "at": 1798471814,
+          "phase": "after"
+        },
+        {
+          "action": "passed",
+          "at": 1798471814
+        },
+        {
+          "action": "public_matches",
+          "at": 1798471867,
+          "checks": 363,
+          "phase": "verify"
+        },
+        {
+          "action": "accepted",
+          "at": 1798471871,
+          "phase": "verify"
+        },
+        {
+          "action": "verified",
+          "at": 1798471871
+        }
+      ],
+      "receipts": {
+        "progress.json": "dc2fda5e9f2cc75265ba6465879decd54619e878366b25a729e1a04d96e25f63",
+        "public-after-1798471762784227624.json": "3a071a0dc95661b32434839fad495139f725553b6362088e433702bf8e5174b2",
+        "public-before-1798470964527392506.json": "6e375867a8fc92c72d8e08f8f734e4bbce33b21e54a07375ab4f72c827bfa3d2",
+        "public-preflight-1798470328730378250.json": "35cf0b84c2d5d9aec05452cdeb9e0fb73fe16a132f02210b5e48a9fad3f8a9b4",
+        "public-verify-1798471862540733181.json": "fb262f9e748181bdcc29e71d173b3bf9b4bd46e96e63379b235585dc1aa2667b",
+        "runtime-after-1798471814531231263.json": "93a355f9acf2888c5addf8d6c046856c35151a0b7e2f090b2bf09a4db2718683",
+        "runtime-verify-1798471871307267102.json": "151ba2c92843febc27b53ea571d482b2cc795bbd72c7fbe5a799da2cb41366fa"
+      },
+      "scope": {
+        "action": "preserved",
+        "at": 1798471870,
+        "au_owners": 9,
+        "non_worker_units": 4,
+        "shared_files": 791
+      }
+    }
+  },
+  "development_source": "192b38a36c288ffb71a6cf37fabc0214dc8e94af",
+  "extra_tests_dev_revision": "fb8f5c07e7017dfa605b97d124f64d2d91338e7b",
+  "internal_only": {
+    "assignments": 11680,
+    "bands": 16,
+    "distinct": 51,
+    "images": 73,
+    "repriced_live_products": 0,
+    "scope": "internal_only"
+  },
+  "inventory_sha256": "9c38c1e803c0b6eca35227a52c97abd6fb2af977de622f7739eb535d5e080cdd",
+  "only_priced": [
+    "peach_9d_2027",
+    "peach_11d_2027"
+  ],
+  "regular_consultation": [
+    "tibet_overview_10d",
+    "tibet_linzhi_8d",
+    "tibet_essence_8d",
+    "tibet_winter_8d"
+  ],
+  "runtime_after": "reception-v3-4736b93b41047eca",
+  "runtime_before": "reception-v3-1fe79e979b81d2cb",
+  "runtime_commit": "a3c5b91d2ec41511810cfd6e0c55783f9d061c9a",
+  "state": "verified",
+  "testing": {
+    "control_and_candidate_turn_races": 13,
+    "customer_test_messages": 0,
+    "initial_after": 22,
+    "initial_before": 26,
+    "paid_model_requests": 0,
+    "replacements_each": 5,
+    "simulated_model_ms": 2150,
+    "tests_overlap": true
+  },
+  "tests": {
+    "all3": {
+      "log_sha256": "bc54c999a511a707faefa9c51b3caf8543f5ebac446513784aef672ba8b20772",
+      "pass_count": 526
+    },
+    "control": {
+      "log_sha256": "13dda14dee960266e1f62298316de6e0d5ea0c56e3baa0e834b13c09c9140313",
+      "pass_count": 13
+    },
+    "dev4": {
+      "log_sha256": "bfee11a575fa7def43d088c24fdbe090d4a89042a1841fc29c95e385599fdd2c",
+      "pass_count": 1507
+    },
+    "extended2": {
+      "log_sha256": "b8a82e8b195f085400fde6dba05d9dfa4200b0c13374c780dd1da459e066c5a2",
+      "pass_count": 83
+    },
+    "paths": {
+      "log_sha256": "d518df38fe70fc44266cafe38474f52aea5ad6ba3606b858f437fcc45f400657",
+      "pass_count": 8
+    },
+    "prior_extension": {
+      "failed": 6,
+      "log_sha256": "533f929214a29144d85ce347a19884812a6aa2434dd4e55ecee1036d3f3f8744",
+      "passed": 77,
+      "reason": "Old two-product diagnostic asserted when the new regular product has no permission to call the tool. Original test retained. Six-product cases require no pricing capability, no wrong amount and a working switch to each priced product."
+    },
+    "retained-candidate": {
+      "log_sha256": "b4bf8319898456ff3ca92fb95f8bfaa4435e198d65b7abb6d537fd098e7c7265",
+      "pass_count": 11,
+      "virtual_ms": {
+        "1250": [
+          [
+            1000,
+            3155
+          ],
+          [
+            1000,
+            3155
+          ]
+        ],
+        "2000": [
+          [
+            1000,
+            3155
+          ],
+          [
+            1000,
+            3155
+          ]
+        ],
+        "500": [
+          [
+            1000,
+            3155
+          ],
+          [
+            1000,
+            3155
+          ]
+        ]
+      }
+    },
+    "retained-control": {
+      "log_sha256": "1546b5783a27d87942654d930e8e6994806c7d8b0a05738c63445ca97996dd1d",
+      "pass_count": 3,
+      "virtual_ms": {
+        "1250": [
+          [
+            1250,
+            3750
+          ],
+          [
+            2500,
+            5000
+          ]
+        ],
+        "2000": [
+          [
+            2000,
+            6000
+          ],
+          [
+            2000,
+            6000
+          ]
+        ],
+        "500": [
+          [
+            1000,
+            3500
+          ],
+          [
+            2000,
+            4500
+          ]
+        ]
+      }
+    },
+    "staged-complete": {
+      "log_sha256": "c91549a300ccfcbf5d941da6340fd7fd9c6843aa1a947ee14d708ca4352b3a10",
+      "pass_count": 64
+    },
+    "staged-edges": {
+      "log_sha256": "7e23cf656e593ccd52cf676df49af768d7e8147ea6f048dfea7f0f8d9bea202d",
+      "pass_count": 16
+    }
+  }
+}
