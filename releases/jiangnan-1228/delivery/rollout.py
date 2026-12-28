@@ -219,7 +219,22 @@ def queue_gate():
         if any(report[k] for k in ('callbacks','active_runs','submitting')):
             time.sleep(.6)
             continue
-        s.db_gate()
+        try:
+            s.db_gate()
+        except ValueError as error:
+            # A callback or a late heartbeat can arrive between the two samples.
+            # Resample under the same lock. Only the original full gate may admit.
+            if str(error) != 'unsafe_queue':
+                raise
+            current = audit.read_db(DB)
+            checks = audit._database_checks(current, continuous_admission=au.guard)
+            log('queue_recheck', checks=checks, heartbeats=current['heartbeats_s'],
+                callbacks=current['callbacks'], active=current['active_runs'], sending=current['submitting'])
+            if (current['reused_external_inboxes'] or current['unknown_receipts'] > 16
+                    or not all(v for k,v in checks.items() if k not in ('heartbeats','queue_quiet_at_sample'))):
+                raise
+            time.sleep(1)
+            continue
         return
     raise TimeoutError('queue_not_drained')
 

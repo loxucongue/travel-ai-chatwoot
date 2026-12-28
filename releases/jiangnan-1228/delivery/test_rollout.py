@@ -175,6 +175,32 @@ def test_transient_queue_rechecks_full_gate(module):
         module.queue_gate()
 
 
+@pytest.mark.parametrize('reason', ['recover', 'deadline', 'overdue', 'unknown', 'unique', 'owner'])
+def test_second_sample_must_still_pass_full_gate(module,reason):
+    worker = Worker(module)
+    times = iter([0, 0, 126 if reason=='deadline' else 1])
+    module.time = SimpleNamespace(monotonic=lambda:next(times),sleep=lambda delay:None)
+    worker.read_db = lambda db: dict(callbacks=0,active_runs=0,submitting=0,
+        unknown_receipts=17 if reason=='unknown' else 16,reused_external_inboxes=0,
+        heartbeats_s={'live-maintenance-worker':61,'live-reply-worker':0})
+    worker._database_checks = lambda *a, **kw: dict(heartbeats=False,queue_quiet_at_sample=True,
+        no_failed_or_overdue_tasks=reason!='overdue',continuous_admission=reason!='owner',
+        unique_both_engines=reason!='unique')
+    calls = []
+    def gate():
+        calls.append(1)
+        if len(calls)==1:
+            raise ValueError('unsafe_queue')
+    worker.db_gate = gate
+    if reason=='recover':
+        module.queue_gate()
+        assert len(calls)==2
+    else:
+        with pytest.raises(TimeoutError if reason=='deadline' else ValueError):
+            module.queue_gate()
+        assert len(calls)==1
+
+
 def test_preserve_pilot_loader_inode_in_both_namespaces(module):
     module.s=SimpleNamespace(ENV='old-env')
     module.au=SimpleNamespace(ENV='authority',grant=lambda:'unchanged')

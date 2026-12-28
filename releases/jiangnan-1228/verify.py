@@ -127,15 +127,16 @@ def run(db, phase):
 
     raw = db.connection().connection.driver_connection
     media.validate(raw)
-    records = media.records(raw)
-    if phase == 'preflight':
-        assert not records, 'already_registered'
+    records = media.retired_records(raw) if phase == 'preflight' else media.records(raw)
+    if phase == 'preflight' and not records:
         for item in media.ASSETS:
             assert not raw.execute('SELECT 1 FROM material_assets WHERE file_hash=?',
                                    (item['sha256'],)).fetchone(), 'hash_collision'
     bundle = catalog(db)
     report = dict(phase=phase, routes=len(bundle['routes']), tw_inboxes=len(TW),
-                  assets=len(records), fares=fares(db, bundle))
+                  assets=0 if phase=='preflight' else len(records), fares=fares(db, bundle))
+    if phase=='preflight':
+        report['retired'] = len(records)
     if phase != 'preflight':
         report['planner_2501'] = poster(db, bundle, records)
     return report

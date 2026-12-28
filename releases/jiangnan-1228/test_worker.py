@@ -82,5 +82,25 @@ def test_probes_and_media_roundtrip(tmp_path, monkeypatch):
     media.deactivate(tmp_path)
     assert db.execute("select count(*) from material_assets where available=1").fetchone()[0] == 0
     assert db.execute("select count(*) from stored_media").fetchone()[0] == 55
+    # Retrying a rolled back release must reuse the original rows by identity.
+    from hashlib import sha256
+    retry = tmp_path/'retry'
+    retry.mkdir()
+    monkeypatch.setattr(media, 'RETIRED', tmp_path.resolve())
+    monkeypatch.setattr(media, 'RETIRED_HASH', sha256((tmp_path/'assets.json').read_bytes()).hexdigest())
+    (tmp_path/'progress.json').write_text(json.dumps({'status':'rolled_back','commit':media.RETIRED_PIN}))
+    db.execute('update material_assets set available=1 where id=?', (original[0]['aid'],))
+    db.commit()
+    with pytest.raises(ValueError, match='retired_conflict'):
+        media.install(retry)
+    db.execute('update material_assets set available=0 where id=?', (original[0]['aid'],))
+    db.commit()
+    monkeypatch.setattr(sys, 'argv', ['verify.py', str(BACK), 'preflight'])
+    verify.main()
+    assert media.install(retry) == original
+    media.verify()
+    assert db.execute("select count(*) from stored_media").fetchone()[0] == 55
+    media.deactivate(retry)
+    assert db.execute("select count(*) from material_assets where available=1").fetchone()[0] == 0
     db.close()
     gc.collect()

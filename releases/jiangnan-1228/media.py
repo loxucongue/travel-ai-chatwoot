@@ -12,6 +12,9 @@ ROUTE = 'jiangnan_micro_5d'
 VERSION = 'china2go-peach-two-products-20260829-v1'
 SOURCE = 'China2Go-TW-jiangnan-20261228'
 ASSETS = json.loads((ROOT/'assets.json').read_bytes())
+RETIRED_PIN = '0a9a3cc82333286ab7345e7a3d27087b63a4aead'
+RETIRED = DB.parents[2]/'backups'/('jiangnan-'+RETIRED_PIN[:12])
+RETIRED_HASH = '4217fd9393ea5a20d4371a9f1f0d47ed24ff9b8fb349143faedb38311bcb7d32'
 
 
 def check(v, msg):
@@ -97,6 +100,27 @@ def connection(write=False):
     return db
 
 
+def retired_records(db):
+    """Only the intact, retired registration from our own aborted handoff may be reused."""
+    rows = records(db, False)
+    if not rows:
+        return []
+    journal = RETIRED/'assets.json'
+    check(RETIRED.resolve()==RETIRED and RETIRED.is_dir() and not journal.is_symlink(), 'retired_origin')
+    status = json.loads((RETIRED/'progress.json').read_bytes())
+    data = journal.read_bytes()
+    check(status['status']=='rolled_back' and status['commit']==RETIRED_PIN and
+          sha256(data).hexdigest()==RETIRED_HASH and len(rows)==54 and json.loads(data)==rows,
+          'retired_manifest')
+    for row in rows:
+        matches = db.execute('select id,available,metadata_json from material_assets where file_hash=?',
+                             (row['sha256'],)).fetchall()
+        check(len(matches)==1 and matches[0][0]==row['aid'] and matches[0][1]==0,'retired_conflict')
+        meta = json.loads(matches[0][2])
+        check(meta.get('review_state')=='approved' and meta.get('live_approved') is True, 'retired_review')
+    return rows
+
+
 def install(back):
     inspect()
     folder=DB.parent/'media'/SOURCE
@@ -115,12 +139,19 @@ def install(back):
     journal=Path(back)/'assets.json'
     with connection(True) as db:
         db.execute('begin immediate')
-        prior=records(db)
-        if prior:
-            check(len(prior)==54 and journal.is_file() and json.loads(journal.read_bytes())==prior,'already_installed')
+        if journal.is_file():
+            prior=records(db)
+            check(len(prior)==54 and json.loads(journal.read_bytes())==prior,'already_installed')
             return prior
-        rows=add(db,folder)
-        with journal.open('w',encoding='utf8') as fp:
+        rows=retired_records(db)
+        if rows:
+            for row in rows:
+                check(db.execute('update material_assets set available=1 where id=? and asset_key=? '
+                                 'and file_hash=? and available=0',
+                                 (row['aid'], row['key'], row['sha256'])).rowcount==1,'changed_row')
+        else:
+            rows=add(db,folder)
+        with journal.open('x',encoding='utf8') as fp:
             json.dump(rows,fp)
             fp.flush()
             os.fsync(fp.fileno())
