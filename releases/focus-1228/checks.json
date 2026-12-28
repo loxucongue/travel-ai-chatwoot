@@ -1,0 +1,126 @@
+{
+  "application_first_commit": "e24001e3e4d33996c143ace5f040e736e7752e40",
+  "base_commit": "0c230910357dd9372f0433cd8d9086bba74a54de",
+  "manifest_sha256": "f07d585e6c6cf0297a210e35f967747361c345d3990f403635fa10b540d2735a",
+  "canonical_inventory_sha256": "dd989a3b6dc7d13c856aa0cb217bca9b995cb68fe998645682a60db0fd8ce702",
+  "suites": {
+    "recovery": {
+      "log_sha256": "92c841960a7204ec42c7edfb9e10a3fdcded4996d0e0953f24fc0956d060c4ff",
+      "passed": 397,
+      "failed": 0,
+      "count_in_current": true
+    },
+    "guard": {
+      "log_sha256": "032f07d258b53d01411f67b4907b87dfd8ee4fb87fb3f29b4c2a1c59a91642d8",
+      "passed": 157,
+      "failed": 0,
+      "count_in_current": true
+    },
+    "recent": {
+      "log_sha256": "2cec19b8538acab51053692579c19ea049137b90cc8cbf3eb82a88b84c220fc5",
+      "passed": 819,
+      "failed": 0,
+      "count_in_current": true
+    },
+    "full": {
+      "log_sha256": "fa5691de57303d9b6ca4b1151ba3e4b03f44b6552cfd17eafa6b9c8da8346ba3",
+      "passed": 288,
+      "failed": 0,
+      "count_in_current": true
+    },
+    "adjacent-22": {
+      "log_sha256": "efa735667b323880d3d20d297f6344d924afa512ea41e2cf456785ccd5d0bb81",
+      "passed": 22,
+      "failed": 0,
+      "count_in_current": true
+    },
+    "crm52": {
+      "log_sha256": "4ffaa9d8fc6faa6f14f5e17bb057fe6a7ddf3838fe15cd3d479040248695e73b",
+      "passed": 52,
+      "failed": 0,
+      "count_in_current": true
+    },
+    "reverify-32": {
+      "log_sha256": "6e667d03b3d1a7e7e12de58f788b888c434a1b769a4b69558d5892ff93e40ff0",
+      "passed": 32,
+      "failed": 0,
+      "count_in_current": false
+    },
+    "jiangnan_and_delivery": {
+      "log_sha256": "b49335fe6a62a555690fceafada9f7db178fa02480acf307598c0b7d1b182d9b",
+      "passed": 169,
+      "failed": 0,
+      "count_in_current": true
+    },
+    "focus": {
+      "log_sha256": "5f8bc37b666f0953b8db563151272409753b2e412955088802f7981c5e4d66ff",
+      "passed": 157,
+      "failed": 0,
+      "count_in_current": true
+    },
+    "original_1025": {
+      "log_sha256": "56a3a23c259e076566a32fea9d8f10af553f52153335b36f46f05d5d82c5b2d0",
+      "passed": 9,
+      "failed": 0,
+      "count_in_current": true
+    },
+    "current_1017": {
+      "log_sha256": "bfa14f775f810577ca8b53619c96b5f966c0544e73113bf5b0544a3624086dc4",
+      "passed": 35,
+      "failed": 0,
+      "count_in_current": true
+    },
+    "original_1017": {
+      "log_sha256": "6a1beef24752e8be969b0b3430ae2bd0c8216292405ccd5e368d462d9ee51f7c",
+      "passed": 31,
+      "failed": 4,
+      "count_in_current": false
+    },
+    "prior_original_1017": {
+      "log_sha256": "b2930c5910f68e33227db617df676fff9e0cc38bf288103a3bd9281daf6c4c80",
+      "passed": 31,
+      "failed": 4,
+      "count_in_current": false
+    },
+    "prior_original_1025": {
+      "log_sha256": "8b7f9a9ac6f172a2623ce5b0477062563e4b38e66e83f79686a2c81e769749e7",
+      "passed": 6,
+      "failed": 3,
+      "count_in_current": false
+    }
+  },
+  "unchanged_archive_failures": [
+    "test_april_is_checked_before_first_model_call_and_closed_intro_rejected",
+    "test_exact_cny_dates_override_weekday_winter_and_holiday_but_not_other_dates[tibet_essence_8d-2027-02-06-11480]",
+    "test_exact_cny_dates_override_weekday_winter_and_holiday_but_not_other_dates[tibet_overview_10d-2027-02-10-12980]",
+    "test_exact_cny_dates_override_weekday_winter_and_holiday_but_not_other_dates[tibet_winter_8d-2027-02-05-10980]"
+  ],
+  "corrected_1025": [
+    "test_known_date_without_tool_evidence_requires_check_for_winter_too",
+    "test_may_winter_recommendation_is_rejected_before_customer_delivery",
+    "test_winter_still_available_when_customer_really_chooses_winter_dates"
+  ],
+  "current_passes": 2105,
+  "parity": {
+    "prices": 720,
+    "scripts": 166,
+    "advert_titles": 157,
+    "hooks": 10,
+    "report_sha256": "c9a923a64ad371ca8fd2abbac6adfd89b5ed404e2837bbdd20e6ae6203e07e69"
+  },
+  "isolated_replay": {
+    "historical_and_variants": 24,
+    "comparison_nodes": 59,
+    "comparison_equal": 58,
+    "comparison_changed": [
+      "transfer_text_only"
+    ],
+    "timers_triggered_once": 5,
+    "comparison_before_sha256": "f36a4858aded707a76cd2c7dad77fa675e94b209385ac6bdcdd302c8b3b7afc4",
+    "comparison_after_sha256": "8882b76866ac67e41e72cc01e5b82d3e9df7472210d5eb636238a1e311c9e08d",
+    "other_replays_sha256": "03604e09362ad33ee1d047275b525b906c79c5a29510fdca5dcbc59617b55a0d",
+    "gate_sha256": "03604e09362ad33ee1d047275b525b906c79c5a29510fdca5dcbc59617b55a0d",
+    "verifygate_sha256": "e859e555f83601bc56cfb316c86ccedf1157e119162712a482bd7f3b6dee17f3"
+  },
+  "release_commit": "b292c53711d0d6b68eee6f5ba9380ad40474b6ce"
+}
