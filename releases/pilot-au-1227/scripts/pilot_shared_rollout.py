@@ -1,5 +1,5 @@
 """Live scheduler only. No changes to the API, web root, channel policy or shared source.
-The combined worker has no new-chat authority until the separate admission command.
+Initial activation is separate. A continuous replacement preserves one exact existing admission.
 Run the pinned script with isolated Python inside a managed, bounded release unit.
 """
 import argparse
@@ -66,11 +66,28 @@ def previous():
     receipt = read(EVID/'receipt.json')
     if 'upgrade_from' not in receipt:
         return None
-    import pilot_shared_upgrade as prior
-    require(receipt['upgrade_from']==prior.PIN and receipt['closed_authorization']==prior.CLOSED
+    if 'retained_authorization' in receipt:
+        prior = stage.upgrade_module('continuous')
+        require(receipt['retained_authorization'] == prior.AUTH and 'closed_authorization' not in receipt
+                and receipt['previous_release'] == prior.PREVIOUS_RELEASE and receipt['existing_members'] >= 2
+                and receipt['active_members'] == receipt['existing_members'], 'continuous_receipt')
+    else:
+        prior = stage.upgrade_module(True)
+        require(receipt['closed_authorization'] == prior.CLOSED, 'closed_receipt')
+    require(receipt['upgrade_from']==prior.PIN
             and receipt['worker']['output_sha']==prior.AFTER and receipt['probe']['worker_release']==prior.RELEASE,
             'upgrade_receipt')
     return prior
+
+
+def continuous(prior):
+    return prior is not None and hasattr(prior, 'grant')
+
+
+def drop_in(prior):
+    if continuous(prior):
+        return TEXT + f'Environment={prior.ENV}={prior.grant()}\n'.encode()
+    return TEXT
 
 
 def previous_drop(prior):
@@ -109,6 +126,7 @@ def bridge():
     import signal
     signal.signal(signal.SIGINT, signal.default_int_handler)
     require(Path(engine.url.database).samefile(audit.DATABASE), 'database')
+    keep = stage.upgrade_module('continuous') if sys.argv[4:] == ['continuous'] else None
     with SessionLocal() as db:
         live_reply.assert_armed(db)
         if os.environ.get('CHINA2GO_PILOT_BUNDLE'):
@@ -125,6 +143,17 @@ def bridge():
             require(inbox and inbox.tenant_id == 1 and inbox.chatwoot_inbox_id == 150774, 'binding')
             preview = market_release._prepare(inbox, release, skills.compile_skills(db))
             require(preview['shared_rates'] == release.products and preview['digest'] == sys.argv[3], 'market')
+            if keep:
+                from app import pilot
+                cfg = pilot.current(pilot.read(db))
+                require(cfg and cfg.status == 'running' and preview['digest'] == keep.OFFER, 'inactive_page')
+                keep.check_rows(db.connection().connection.driver_connection)
+                if service.RUN_RELEASE == keep.RELEASE:
+                    require(pilot.execution_matches(cfg, service.RUN_RELEASE)
+                            and os.environ.get(keep.ENV) == keep.grant(), 'wrong_execution')
+                else:
+                    require(service.RUN_RELEASE == cfg.release == keep.PREVIOUS_RELEASE
+                            and keep.ENV not in os.environ, 'wrong_reverse')
     def ready(state):
         temp = READY.with_suffix('.tmp')
         temp.write_text(json.dumps(dict(pid=os.getpid(), state=state, runtime_sha256=sha(Path(runtime.__file__)))))
@@ -132,6 +161,15 @@ def bridge():
     def own():
         fd = (BACK/'data/live-reply.lock').open('a+b')
         fcntl.flock(fd, fcntl.LOCK_EX)
+        if keep:
+            # Re-check after the old scheduler drained. A callback arriving in
+            # the handover stays on the normal durable queue. A half-sent card
+            # must never be resumed by an incompatible renderer.
+            with sqlite3.connect(audit.DATABASE.as_uri() + '?mode=ro', uri=True, timeout=2) as conn:
+                conn.execute('PRAGMA query_only=ON')
+                conn.execute('BEGIN')
+                keep.check_rows(conn)
+                require(keep.no_inflight(conn), 'delivery_raced_handoff')
         ready('active')
         return fd
     live_reply_worker.acquire_lock = own
@@ -150,7 +188,12 @@ def check_process(who, new):
         paths = [(s.split()[4], s.split()[5]) for s in (proc/'mountinfo').read_text().splitlines()
                  if s.split()[4] == str(APP) or s.split()[4].startswith(str(APP)+'/')]
         require(len(paths) == 1 and paths[0][0] == str(APP) and 'ro' in paths[0][1].split(','), 'overlay_readonly')
-        require(('CHINA2GO_PILOT_BUNDLE='+str(WORK)).encode() in (proc/'environ').read_bytes().split(b'\0'), 'root')
+        environ = (proc/'environ').read_bytes().split(b'\0')
+        require(('CHINA2GO_PILOT_BUNDLE='+str(WORK)).encode() in environ, 'root')
+        prior = previous()
+        if continuous(prior):
+            require([v for v in environ if v.startswith((prior.ENV + '=').encode())] ==
+                    [(prior.ENV + '=' + prior.grant()).encode()], 'execution_env')
     elif prior := previous():
         prior.baseline_mount(who)
     else:
@@ -183,7 +226,7 @@ def ready(unit, new, state, expected=0, seconds=52):
 def install(new):
     prior=previous()
     if prior:
-        before, after=previous_drop(prior), TEXT
+        before, after=previous_drop(prior), drop_in(prior)
         if not new:
             before, after=after, before
         require(DROP.is_file() and not DROP.is_symlink() and DROP.read_bytes()==before, 'release_changed')
@@ -214,7 +257,9 @@ def stop(unit, who):
     require(not pid(unit) and not Path('/proc', str(who)).exists(), 'not_drained')
 
 
-def idle(db):
+def idle(db, prior=None):
+    if continuous(prior) and not prior.idle(db):
+        return False
     return all(db.execute(sql).fetchone() is None for sql in [
         "select 1 from webhook_events where status in ('pending','retry','dead') limit 1",
         "select 1 from automation_runs where id > (select max(id)-300 from automation_runs) "
@@ -226,12 +271,13 @@ def idle(db):
 def quiet(a, b, reporting=True):
     # The live scheduler waits 60s *after* the previous reporting commit.
     # Never use its start time as proof of quiescence.
+    prior = previous()
     end = time.monotonic() + (2350 if reporting else 75)
     with sqlite3.connect(audit.DATABASE.as_uri()+'?mode=ro', uri=True, timeout=1, isolation_level=None) as db:
         db.execute('PRAGMA query_only=ON')
         while time.monotonic() < end:
             age = db.execute("select unixepoch()-unixepoch(refreshed_at) from bi_refresh where id=1").fetchone()[0]
-            if (not reporting or age is not None and 0 <= age <= 35) and idle(db):
+            if (not reporting or age is not None and 0 <= age <= 35) and idle(db, prior):
                 if pid(LIVE) == a and pid(TEMP) == b and audit.owns_lock(a if reporting else b):
                     return
                 raise RuntimeError('ownership_changed')
@@ -247,13 +293,16 @@ def prepare(new, receipt, digest):
         'KillMode=mixed','SuccessExitStatus=SIGINT','SendSIGKILL=no','TimeoutStopSec=300',
         'Environment=PYTHONDONTWRITEBYTECODE=1','MemoryMax=1350M','TasksMax=100')
     release=receipt['probe']['worker_release']
+    prior = previous()
     if new:
         properties += ('Environment=CHINA2GO_PILOT_BUNDLE='+str(WORK),)
-    elif prior := previous():
+        if continuous(prior):
+            properties += (f'Environment={prior.ENV}={prior.grant()}',)
+    elif prior:
         properties += ('Environment=CHINA2GO_PILOT_BUNDLE='+str(prior.PRE),)
         release=prior.PREVIOUS_RELEASE
     run('systemd-run','--collect','--quiet','--unit='+TEMP, *['-p'+p for p in properties],
-        PY,'-IB',str(Path(__file__).resolve()),'bridge',release,digest)
+        PY,'-IB',str(Path(__file__).resolve()),'bridge',release,digest, *(['continuous'] if continuous(prior) else []))
     return ready(TEMP,new,'prepared')
 
 
@@ -292,9 +341,21 @@ def switch(new, receipt, digest):
     except BaseException as exc:
         log('handover_error', kind=type(exc).__name__)
         prior=previous()
+        active = pid(LIVE)
+        if active and active != incumbent and audit.owns_lock(active):
+            # Do not revert the drop-in behind an already active new process.
+            # Reverse through the same prepared, single-lock handoff instead.
+            require(not pid(TEMP) and DROP.read_bytes() ==
+                    (drop_in(prior) if new else previous_drop(prior)), 'live_reverse_scope')
+            log('final_requires_reverse', pid=active)
+            if new:
+                switch(False, receipt, digest)
+                verify_others(receipt)
+                check_process(pid(LIVE), False)
+            raise
         if prior:
             current=DROP.read_bytes()
-            before,after=(previous_drop(prior),TEXT) if new else (TEXT,previous_drop(prior))
+            before,after=(previous_drop(prior),drop_in(prior)) if new else (drop_in(prior),previous_drop(prior))
             require(current in (before,after),'unrecognized_drop_in')
             if current==after:
                 install(not new)
@@ -310,6 +371,7 @@ def switch(new, receipt, digest):
                 stop(LIVE,active)
             run('systemctl','start',LIVE)
             restored = ready(LIVE,not new,'prepared')
+            quiet(restored, other, reporting=False)
             stop(TEMP,other)
             ready(LIVE,not new,'active',restored)
         elif not active and not other:
@@ -325,7 +387,8 @@ def switch(new, receipt, digest):
 def db_gate():
     r = audit.read_db(audit.DATABASE)
     prior = previous()
-    checks = audit._database_checks(r, closed_admission=prior.guard if prior else None)
+    checks = (audit._database_checks(r, continuous_admission=prior.guard) if continuous(prior)
+              else audit._database_checks(r, closed_admission=prior.guard if prior else None))
     require(all(checks.values()) and not r['reused_external_inboxes'], 'unsafe_queue')
     require(r['unknown_receipts'] <= 16, 'new_unknown_delivery')
 
@@ -357,7 +420,13 @@ def main():
     with (ROOT / 'deploy.lock').open('rb') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         receipt=precheck(a.pin,a.expected)
+        prior = previous()
+        if continuous(prior):
+            require(a.digest == prior.OFFER, 'changed_offer')
         if a.action=='verify':
+            if continuous(prior):
+                require(DROP.read_bytes() == drop_in(prior) and not pid(TEMP), 'config_changed')
+                prior.guard(audit.read_db(audit.DATABASE))
             verify_others(receipt)
             check_process(pid(LIVE),True)
             require(audit.owns_lock(pid(LIVE)), 'owner')
@@ -372,13 +441,13 @@ def main():
             else:
                 require(not DROP.exists() and not DROP.is_symlink()
                         and max(DROP.parent.glob('*.conf')).name < DROP.name,'config_collision')
-            before,_,_=stage.evaluate_host(receipt['site_sha'],upgrade=bool(prior))
+            before,_,_=stage.evaluate_host(receipt['site_sha'],upgrade='continuous' if continuous(prior) else bool(prior))
             require(before['processes'] == receipt['processes'], 'old_pid_changed')
             if not (EVID/'incumbent.json').exists():
                 save(EVID/'incumbent.json',dict(bootstrap=sha(BOOT),env=sha(ENV),
                     mounts=prop(LIVE,'BindReadOnlyPaths').replace(':rbind',''),
                     files={v:sha(Path(v)) for v in prop(LIVE,'DropInPaths').split()},
-                    previous=before, target=a.pin, config=TEXT.decode()))
+                    previous=before, target=a.pin, config=drop_in(prior).decode()))
             snap=read(EVID/'incumbent.json')
             require(snap['mounts'] == prop(LIVE,'BindReadOnlyPaths').replace(':rbind','')
                     and snap['files']=={v:sha(Path(v)) for v in prop(LIVE,'DropInPaths').split()},
@@ -386,7 +455,7 @@ def main():
             if prior:
                 require(snap['mounts']==f'{prior.PRE}/backend/app:{APP}' and a.digest==prior.OFFER,'scope_drift')
         else:
-            require(DROP.read_bytes()==TEXT, 'wrong_rollback')
+            require(DROP.read_bytes()==drop_in(prior), 'wrong_rollback')
         value = a.action == 'deploy'
         who = switch(value,receipt,a.digest)
         try:
@@ -399,6 +468,9 @@ def main():
                 raise RuntimeError('heartbeat')
             verify_others(receipt)
             check_process(who,value)
+            if continuous(prior):
+                prior.guard(report)
+                require(DROP.read_bytes() == (drop_in(prior) if value else previous_drop(prior)), 'wrong_active_config')
             require(audit.owns_lock(who) and not pid(TEMP) and pid(LIVE)==who,'owner')
             log('verified',pid=who,new=value,heartbeats=report['heartbeats_s'])
         except BaseException:

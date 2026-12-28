@@ -6,6 +6,8 @@ change lanes. A revoked batch is not a fallback to the incumbent.
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
+import os
+import re
 from typing import Literal
 from uuid import uuid4
 
@@ -22,6 +24,7 @@ from app.reception_rollout import reception_inbox_allowed
 ENGINE = 'pilot3'
 KEY = 'reception_pilot_batch'
 PIN = '_pilot_owner'
+EXECUTION_ENV = 'CHINA2GO_CONTINUOUS_EXECUTION'
 
 
 class Owner(BaseModel):
@@ -103,6 +106,42 @@ def current(value):
         return None
 
 
+def _release_matches(cfg, release):
+    """Allow one pinned worker to run the same continuous admission across a handoff.
+
+    Ownership stays on the original release so the previous worker can take
+    back every session. Only the running code identifies the executing release.
+    """
+    from app.reception_pilot import LIVE_ENGINE, service
+    if LIVE_ENGINE != ENGINE or release != service.RUN_RELEASE:
+        return False
+    grant = os.environ.get(EXECUTION_ENV)
+    if grant is None:
+        return cfg.release == release
+    if (not cfg.continuous or cfg.mode != 'automatic' or cfg.limit is not None or cfg.expires is not None or cfg.members
+            or not cfg.approval or not cfg.approval.shared or cfg.approval.market != 'au_page'
+            or cfg.release == release or not all(re.fullmatch(r'reception-v3-[0-9a-f]{16}', value)
+                                                for value in (cfg.release, release))):
+        return False
+    # Draining only closes admission. No other field is mutable under this grant.
+    payload = cfg.model_dump(exclude_none=True, exclude={'status'})
+    digest = sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    return grant == f'{cfg.release}:{release}:{digest}'
+
+
+def execution_matches(cfg, release):
+    return bool(isinstance(cfg, Batch) and cfg.status in ('running', 'draining') and _release_matches(cfg, release))
+
+
+def notice_batch(raw, release):
+    """A human may complete an existing task after stop. This never permits AI."""
+    try:
+        cfg = Batch.model_validate(raw)
+    except ValidationError:
+        return None
+    return cfg if _release_matches(cfg, release) else None
+
+
 def _write(db, previous, data):
     if previous is None:
         db.add(AppSetting(key=KEY, value=data))
@@ -156,6 +195,8 @@ def start(db, *, tenant_id, account_id, binding_id, inbox_id, mode, limit, minut
                 expires=None if continuous else (_time(at) + timedelta(minutes=minutes)).isoformat(),
                 continuous=True if continuous else None,
                 status='running', limit=limit, members=[], approval=approval)
+    if not execution_matches(cfg, release):
+        raise ValueError('pilot_release_mismatch')
     _write(db, previous, cfg.model_dump(exclude_none=True))
     return cfg
 
@@ -201,7 +242,7 @@ def member(row, cfg):
 
 def owned(db, row, cfg, release):
     """Only current batch membership grants review or send privileges."""
-    return bool(member(row, cfg) and cfg.release == release
+    return bool(member(row, cfg) and execution_matches(cfg, release)
                 and _same_owner(db, row, cfg)
                 and pilot_market.authorized(db, db.get(InboxBinding, cfg.binding_id), cfg, row))
 
@@ -637,7 +678,7 @@ def route(db, conversation, message, row, created=None):
             or not pilot_market.authorized(db, conversation.inbox, cfg)):
         return pilot_market.hold(db, conversation) if reserved else False
     from app.reception_pilot import live, service
-    if service.RUN_RELEASE != cfg.release or not live.permitted(db, conversation):
+    if not execution_matches(cfg, service.RUN_RELEASE) or not live.permitted(db, conversation):
         return pilot_market.hold(db, conversation) if reserved else False
     # A revoked approval rolls back the same transaction as the slot and
     # inbound mirror. The relay may retry it, but cannot inherit a partial pin.

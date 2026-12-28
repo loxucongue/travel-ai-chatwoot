@@ -214,6 +214,28 @@ def pricing_evidence(bundle, *, route_ids=None):
     return result
 
 
+def delivered_markers(message, context):
+    """One delivery can have two distinct pricing namespaces, but only one receipt."""
+    from app.reception_v3 import au_fare_card
+
+    marker = message.get('party_quote')
+    if not isinstance(marker, dict):
+        return []
+    if 'shared_card' not in marker and 'pair' not in marker:
+        return [marker]
+    items = au_fare_card.members(marker)
+    if not items or not message.get('content'):
+        return []
+    # As for an ordinary receipt, recover the sizes actually sent. Today's
+    # size changes the next offer, never the calculation basis of the old one.
+    profile = dict(context.get('profile') or {}, party_size=items[0].get('party_size'),
+                   party_size_range=None, group_type='shared')
+    if au_fare_card.current(marker, context['skills'], context.get('route_variant') or '', profile,
+                            context.get('now'), content=message['content']):
+        return items
+    return []
+
+
 def _previous_offer(context, route, table):
     """Recover only a delivered template whose exact terms still verify.
 
@@ -223,10 +245,15 @@ def _previous_offer(context, route, table):
     if not party_windows.same_period(context, route, table.get('checked_scope')):
         return None
     for msg in reversed(context.get('messages') or []):
-        marker = msg.get('party_quote')
         if (msg.get('direction') != 'outgoing' or msg.get('private') or not msg.get('quote_template')
-                or msg.get('status') not in ('simulated_delivered', 'submitted', 'sent', 'delivered', 'read')
-                or not isinstance(marker, dict) or marker.get('route') != route):
+                or msg.get('status') not in ('simulated_delivered', 'submitted', 'sent', 'delivered', 'read')):
+            continue
+        marker = next((m for m in delivered_markers(msg, context) if m.get('route') == route), None)
+        if not marker:
+            from app.reception_v3.au_fare_card import ROUTES
+            raw = msg.get('party_quote')
+            if isinstance(raw, dict) and (raw.get('route') == route or 'pair' in raw and route in ROUTES):
+                return None
             continue
         count = marker.get('party_size')
         group = marker.get('group_type')
@@ -1667,8 +1694,16 @@ def _copied_delivery(context, route, amounts):
     for m in reversed(context.get('messages') or []):
         marker = m.get('party_quote')
         if (m.get('direction') == 'outgoing' and not m.get('private') and m.get('status') in DELIVERED
-                and m.get('quote_template') and isinstance(marker, dict) and marker.get('route') == route):
-            return bool(amounts & text_amounts(_monetary_text(m.get('content') or '')))
+                and m.get('quote_template') and isinstance(marker, dict)):
+            # This guard only rejects a copied amount. Never use a receipt as
+            # authority to quote or accept a different product.
+            from app.reception_v3.au_fare_card import members
+            if any(item.get('route') == route for item in members(marker)):
+                if 'pair' in marker and isinstance(stamp := marker.get('shared_card'), dict):
+                    prices = stamp.get('rates')
+                    if isinstance(prices, dict) and isinstance(prices.get(route), list):
+                        return any(type(price) is int and price in amounts for price in prices[route])
+                return bool(amounts & text_amounts(_monetary_text(m.get('content') or '')))
     return False
 
 
@@ -1979,6 +2014,12 @@ def _listed_comparison(spec, selected, profile):
             or spec.get('quote_locale') not in ('zh-Hans', 'zh-Hant', 'en')):
         return False
     count = profile.get('party_size')
+    # The shared AU page also accepts a comparison before anyone commits
+    # to a headcount. One common size still has to match every active tier.
+    # This never fills a booking profile or licenses a different group size.
+    if (count is None and not profile.get('party_size_min') and spec.get('family') == 'au'
+            and (profile.get('group_type') or 'undecided') == 'undecided'):
+        count = selected[0].get('party_size_min')
     return (type(count) is int and not profile.get('party_size_range')
             and all(s.get('party_size_min') == s.get('party_size_max') == count
                     and s.get('quote_group_type') in ('private', 'shared')
@@ -2135,6 +2176,9 @@ def delivery_markers(decision, bundle, previous, content_route, selected):
 
 
 def still_applicable(marker, bundle, selected, profile, *, now=None):
+    if isinstance(marker, dict) and ('shared_card' in marker or 'pair' in marker):
+        from app.reception_v3 import au_fare_card
+        return au_fare_card.current(marker, bundle, selected, profile, now)
     if not isinstance(marker, dict) or not marker.get('route'):
         return False
     market = bundle.get('market') or {}
@@ -2264,7 +2308,7 @@ def _validated_explanation(message, spec, ids):
     return quoted <= amounts | {spec['party_pricing']['base_price_cny']}
 
 
-def comparison_text(spec, ids, *, show_difference=False):
+def comparison_text(spec, ids, *, show_difference=False, notice_first=False):
     """Render verified alternatives, grouping equal effective per-person prices.
 
     Preserve the configured price line's wording and every surrounding term;
@@ -2332,7 +2376,11 @@ def comparison_text(spec, ids, *, show_difference=False):
             else:
                 lines.append(f'{count}人方案每人少付人民币 {difference:,} 元。')
     from app.reception_v3.inbound_terms import quote_note
-    return '\n'.join(part for part in (header, '\n'.join(lines), footer) if part) + quote_note(spec, selected)
+    body = '\n'.join(part for part in (header, '\n'.join(lines), footer) if part)
+    notice = quote_note(spec, selected)
+    if notice_first and notice:
+        return notice.lstrip('\n') + '\n\n' + body
+    return body + notice
 
 
 def apply_price_scripts(spec, *, legacy_ceiling=None):

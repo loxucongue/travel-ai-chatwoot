@@ -56,6 +56,17 @@ def state(row):
     return deepcopy((row.controls or {}).get('v3', {}))
 
 
+def shared_au_automatic(row):
+    """Timing only. Callers separately verify the live owner and active publication."""
+    if LIVE_ENGINE != 'pilot3' or row.environment != 'live' or row.engine_version != LIVE_ENGINE:
+        return False
+    from app.pilot import PIN
+    owner = (row.controls or {}).get(PIN) or {}
+    approval = owner.get('approval') or {}
+    return (owner.get('mode') == 'automatic' and approval.get('shared') is True
+            and approval.get('market') == 'au_page')
+
+
 def save(row, value):
     if LIVE_ENGINE == 'pilot3' and row.environment == 'live':
         # A customer reply and its introduction can continue, but silence
@@ -452,6 +463,16 @@ def add_message(db, row, content, client_key, content_type='text', attachments=N
             append_plan(row, value, opening_parts(db, row, bundle), 'opening', bundle['reply'].get('opening_interval_seconds', 2))
     save(row, value)
     row.due_at = utcnow() if value.get('pending_event') else None
+
+
+def _reply_interval(row, event, kind, parts, interval):
+    # Delivery already rechecks the channel for each part. Keep one poll
+    # between text replies and preserve any explicit interval_seconds_after.
+    if (event == 'customer_message' and kind == 'reply' and shared_au_automatic(row)
+            and all(p.get('content_type', 'text') == 'text' and not p.get('media_id')
+                    and not p.get('contact_invitation') and not p.get('proactive') for p in parts)):
+        return min(interval, 0.5)
+    return interval
 
 
 def append_plan(row, value, parts, kind, interval, run_id=None):
@@ -916,6 +937,13 @@ def parts_for(db, row, bundle, decision, *, followup=False, followup_context=Non
         from app.reception_v3.material_rules import followup_media_allowed
         if not followup_media_allowed(route, row.memory):
             raise DecisionContractError('invalid_silence_followup_materials')
+    if (not followup and decision['action'] == 'reply' and not decision.get('start_introduction')
+            and not decision.get('reference_introduction_route') and markers
+            and (bundle.get('market') or {}).get('id') == 'au_page'):
+        from app.reception_v3 import au_fare_card
+        dates = {message_route(bundle, decision['messages'][i], content_route): day
+                 for i, day in delivery_dates.items()}
+        parts = au_fare_card.present(parts, bundle, dates)
     return route, parts
 
 
@@ -1487,6 +1515,7 @@ def apply_decision(db, row, run, bundle, decision):
         elif value.pop('opening_media_pending', False):
             parts = [p for p in opening_parts(db, row, bundle) if p['content_type'] != 'text'] + parts
     interval = bundle['routes'].get(route, {}).get('interval_seconds', bundle['reply']['opening_interval_seconds'])
+    interval = _reply_interval(row, run.input_snapshot.get('event'), kind, parts, interval)
     reserve_quoted_offers(db, row, bundle, parts)
     append_plan(row, value, parts, kind, interval, run.id)
     if run.input_snapshot.get('event') == 'silence_due':
@@ -1654,6 +1683,15 @@ def stale_quote_marker(db, row, part, current, now):
     """Read-only comparison shared by the queue and the operator's frozen draft."""
     from app.reception_v3.party_quotes import seasonal_applicable, seasonal_context, still_applicable
     selected, profile = row.controls.get('route_variant', ''), row.memory or {}
+    marker = part.get('party_quote')
+    if isinstance(marker, dict) and ('shared_card' in marker or 'pair' in marker):
+        from app.reception_v3 import au_fare_card
+        if (part.get('quote_template') and part.get('content_type') == 'text' and part.get('content')
+                and not any(k in part for k in QUOTE_BINDINGS if k != 'party_quote')
+                and not {'quote_offer', 'quote_scenario', 'checked_alternative', 'air_context'}.intersection(part)
+                and au_fare_card.current(marker, current, selected, profile, now, content=part['content'])):
+            return None
+        return 'party_quote', marker
     if 'room_source' in part:
         from app.reception_v3 import room_terms
         marker = part['room_source']
@@ -2130,10 +2168,20 @@ def tick(db, *, session_id=None, wall_now=None, advance_clock=True, environment=
     rows = db.scalars(query.order_by(AutomationSession.id)).all()
     if engine == 'pilot3':
         from app.pilot import valid
-        rows = [row for row in rows if valid(db, row, RUN_RELEASE)]
+        ready = []
         for row in rows:
-            if state(row).get('pending_event') in ('silence_due', 'interaction_due', 'intake_due'):
-                save(row, state(row))
+            if not valid(db, row, RUN_RELEASE):
+                continue
+            value = state(row)
+            # A second message may have extended the merge window after scheduling.
+            # Leave that generation's clock and revision alone until it is due.
+            if (model_only and value.get('pending_event') == 'customer_message' and shared_au_automatic(row)
+                    and value.get('model_not_before') and date(value['model_not_before']) > date(wall_now or utcnow())):
+                continue
+            if value.get('pending_event') in ('silence_due', 'interaction_due', 'intake_due'):
+                save(row, value)
+            ready.append(row)
+        rows = ready
     if advance_clock:
         for row in rows:
             if model_only:

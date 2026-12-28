@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import sqlite3
+import sys
 
 import pilot_preflight as audit
 
@@ -38,28 +39,30 @@ def require(ok, why):
         raise ValueError(why)
 
 
-def pinned(stage, home):
-    require(home != OLD and OLD.resolve() == OLD and PRE.resolve() == PRE, 'prior_path')
-    record = stage.read(EVIDENCE / 'receipt.json')
-    require(record['pin'] == PIN and record['worker']['output_sha'] == BEFORE
-            and record['probe']['worker_release'] == PREVIOUS_RELEASE
+def pinned(stage, home, *, base=None):
+    base = base or sys.modules[__name__]
+    require(home != base.OLD and base.OLD.resolve() == base.OLD and base.PRE.resolve() == base.PRE, 'prior_path')
+    record = stage.read(base.EVIDENCE / 'receipt.json')
+    require(record['pin'] == base.PIN and record['worker']['output_sha'] == base.BEFORE
+            and record['probe']['worker_release'] == base.PREVIOUS_RELEASE
             and record['original_revision'] == audit.GUARD_REV
-            and record['source_sha'] == SOURCE and stage.content_hash(OLD/'source') == SOURCE
-            and record['installed_runtime_sha'] == RUNTIME and stage.content_hash(OLD/'runtime') == RUNTIME
-            and audit.check_bundle(PRE, BEFORE) == record['worker'], 'prior_release_drift')
-    require(audit.source_inventory(PRE/'backend/app') == INVENTORY, 'prior_code')
+            and record['source_sha'] == base.SOURCE and stage.content_hash(base.OLD/'source') == base.SOURCE
+            and record['installed_runtime_sha'] == base.RUNTIME and stage.content_hash(base.OLD/'runtime') == base.RUNTIME
+            and audit.check_bundle(base.PRE, base.BEFORE) == record['worker'], 'prior_release_drift')
+    require(audit.source_inventory(base.PRE/'backend/app') == base.INVENTORY, 'prior_code')
     return record
 
 
-def baseline_mount(who):
+def baseline_mount(who, *, base=None):
+    base = base or sys.modules[__name__]
     proc = Path('/proc') / str(who)
     target = audit.BACKEND/'app'
     view = proc / 'root' / str(target).lstrip('/')
     rows = [line.split() for line in (proc/'mountinfo').read_text().splitlines()
             if line.split()[4] == str(target) or line.split()[4].startswith(str(target)+'/')]
     require(len(rows)==1 and rows[0][4]==str(target) and 'ro' in rows[0][5].split(',')
-            and view.samefile(PRE/'backend/app') and audit.source_inventory(view)==INVENTORY
-            and ('CHINA2GO_PILOT_BUNDLE='+str(PRE)).encode() in (proc/'environ').read_bytes().split(b'\0'),
+            and view.samefile(base.PRE/'backend/app') and audit.source_inventory(view)==base.INVENTORY
+            and ('CHINA2GO_PILOT_BUNDLE='+str(base.PRE)).encode() in (proc/'environ').read_bytes().split(b'\0'),
             'prior_mount')
 
 
@@ -76,6 +79,11 @@ def check_rows(db):
             c.ai_engine_version, c.ai_engine_release_id, c.inbox_binding_id, c.tenant_id, s.controls,
             s.due_at, s.id from automation_sessions s join conversation_states c on c.id=s.conversation_state_id
             where s.environment='live' and s.engine_version='pilot3'"""))
+    check_retired(db, rows, batch)
+    return batch
+
+
+def check_retired(db, rows, batch):
     require(len(rows)==1 and rows[0][1:7]==(RETIRED_RELEASE,4,'pilot3',RETIRED_RELEASE,4,1),
             'previous_owner_changed')
     ctrl=json.loads(rows[0][7])
@@ -92,7 +100,6 @@ def check_rows(db):
             and claimed_at>=? limit 1""",(member,owner['started'])).fetchone(), 'advisor_not_confirmed')
     require(not db.execute("select 1 from automation_runs where session_id=? and status in "
             "('running','leased','processing','pending') limit 1",(rows[0][9],)).fetchone(),'old_run_active')
-    return batch
 
 
 def guard(report):
@@ -104,20 +111,21 @@ def guard(report):
     return True
 
 
-def build(target, source):
+def build(target, source, *, base=None):
+    base = base or sys.modules[__name__]
     from build_pilot_worker import qualify, write
     require(target.resolve()==target and not target.exists() and target.parent==source.parent, 'fresh_target')
-    require(audit.check_bundle(PRE, BEFORE), 'invalid_prior')
-    prior=json.loads((PRE/'worker-manifest.json').read_text())
+    require(audit.check_bundle(base.PRE, base.BEFORE), 'invalid_prior')
+    prior=json.loads((base.PRE/'worker-manifest.json').read_text())
     target.mkdir(mode=0o700)
     revised=dict(prior['files'])
-    edits={'backend/app/reception_pilot/'+f:f for f in CHANGES}
-    controls={'backend/app/'+f for f in CONTROL}
+    edits={'backend/app/reception_pilot/'+f:f for f in base.CHANGES}
+    controls={'backend/app/'+f for f in base.CONTROL}
     identity='backend/app/reception_pilot/build_identity.py'
     for name, digest in prior['files'].items():
-        src=PRE/name
+        src=base.PRE/name
         dest=target/name
-        require(src.resolve()==src and src.is_relative_to(PRE) and dest.is_relative_to(target)
+        require(src.resolve()==src and src.is_relative_to(base.PRE) and dest.is_relative_to(target)
                 and sha256(src.read_bytes()).hexdigest()==digest, 'previous_file')
         if name in edits:
             write(dest, qualify((source/'backend/app/reception_v3'/edits[name]).read_text('utf8')))
@@ -130,19 +138,26 @@ def build(target, source):
         elif name!=identity:
             dest.parent.mkdir(exist_ok=True,parents=True)
             dest.write_bytes(src.read_bytes())
+    added = set(edits) - prior['files'].keys()
+    require(added == {'backend/app/reception_pilot/' + f for f in getattr(base, 'NEW_FILES', ())},
+            'unexpected_source_addition')
+    for name in sorted(added):
+        require(Path(edits[name]).name == edits[name] and edits[name].endswith('.py'), 'bad_new_file')
+        write(target/name, qualify((source/'backend/app/reception_v3'/edits[name]).read_text('utf8')))
+        revised[name] = sha256((target/name).read_bytes()).hexdigest()
     # The build identity is generated. Refresh only the digest of the shared
     # files. The approved market files and their checksums must not change.
     def shared(files):
         return audit.fingerprint({k:v for k,v in files.items() if not k.startswith(audit.CANDIDATE)})
-    old=(PRE/identity).read_text('utf8')
+    old=(base.PRE/identity).read_text('utf8')
     before=shared(prior['files'])
     require(old.startswith('SHARED_DIGEST = '+repr(before)+'\n') and old.count(before)==1,'shared_identity')
     write(target/identity, old.replace(before,shared(revised)))
     revised[identity]=sha256((target/identity).read_bytes()).hexdigest()
-    require({k for k in revised if revised[k]!=prior['files'][k]}==set(edits)|controls|{identity},
+    require({k for k in revised if revised[k]!=prior['files'].get(k)}==set(edits)|controls|{identity},
             'unexpected_manifest_delta')
     result=dict(prior,files=revised,output_sha=audit.fingerprint(revised))
-    require(result['output_sha']==AFTER, 'unexpected_file_change')
+    require(result['output_sha']==base.AFTER, 'unexpected_file_change')
     write(target/'worker-manifest.json',json.dumps(result,sort_keys=True,indent=2)+'\n')
     return result
 

@@ -59,7 +59,103 @@ def school_periods(spec, summary):
     return {**summary, "text": heading + "。\n" + summary["text"]}
 
 
-def current_request(task, context):
+def page_catalog(context):
+    """Pre-read a small published comparison set, without selecting either product.
+
+    This is a projection of the same localized skills, not a tool result for any
+    requested day. An edition with assets, extra scripts or different calendars
+    uses the full registry path instead.
+    """
+    from app.reception_v3 import au_fare_card, markets, seasonal_quotes
+
+    bundle = context["skills"]
+    market = bundle.get("market") or {}
+    routes = bundle["routes"]
+    if (context.get("event") != "customer_message" or not context.get("now")
+            or market.get("id") != "au_page" or routes.keys() != au_fare_card.ROUTES.keys()
+            or not (terms := au_fare_card.approved_terms(bundle))):
+        return None
+    today = seasonal_quotes._calendar_day(bundle, context["now"])
+    edition = markets.for_market(market["id"])
+    products = {}
+    for key, spec in routes.items():
+        policy = spec["departure_availability"]
+        year, = policy["years"]
+        if (any(a != b for a, b in policy["ranges"])
+                or any(not s.get("quote_group_type") for s in spec["scripts"])
+                or set(spec["groups"]) != {"overview", "highlights"}
+                or any(g["assets"] for g in spec["groups"].values())):
+            return None
+        days = [date.fromisoformat(f"{year}-{a}") for a, _ in policy["ranges"]]
+        listed = seasonal_quotes._available_departures(spec, days, today)
+        if not listed or len(listed) != len(days):
+            # Do not reinterpret past or short-notice dates as newly approved.
+            return None
+        item = edition["products"][key]
+        facts = [f["text"] for f in spec["facts"]]
+        if facts[:2] != list(item[market["locale"]][1:3]):
+            return None
+        products[key] = {
+            "days": spec["itinerary_days"],
+            "facts": facts,
+            # The page defaults to English. Supply the actual published place
+            # names even when the first customer's writing system is different.
+            "other_languages": {lang: item[lang][1:3] for lang in markets.LOCALES if lang != market["locale"]},
+        }
+    # Reuse the send-time product scope. A known mismatch may narrow the
+    # offers; it must never select an alternative product or suppress advice.
+    from app.reception_v3.route_choice import _title_conflicts
+    mismatch = _title_conflicts(context, routes, None, None)
+    return dict(products=products, fare_routes=[k for k in products if k not in mismatch],
+                listed_arrivals=listed, guide=spec["rate_service"],
+                shared_card=dict(first=au_fare_card.INTRO[market["locale"]],
+                                 coverage=terms["coverage"], solo=terms["shared"]["solo"]))
+
+
+def page_reply(task, catalog):
+    """A single delivery view. Keep checks, tools and saved customer state unchanged."""
+    # Prices, campaign internals and the old lower-price protection are still
+    # checked by the original calculator and the send-time validation.
+    evidence = {}
+    for key, table in task.get("pricing_evidence", {}).items():
+        if key not in catalog["fare_routes"]:
+            evidence[key] = {"status": "different_product"}
+            continue
+        if not table.get("per_person_prices") or not table.get("departure_scope"):
+            evidence[key] = table
+            continue
+        # Keep current effective rates visible for the advisor. The customer
+        # sees prices only through the calculator. A missing party tier in one
+        # service must not silently fall through to another service's rate.
+        entry = {k: v for k, v in table.items() if k not in (
+            "source_ref", "base_price_cny", "departure_scope", "per_person_prices", "usage",
+            "reference_script_id")}
+        rates = {}
+        for row in table["per_person_prices"]:
+            rates.setdefault(row["group_type"], {})[str(row["party_size"])] = row["price_cny"]
+        entry["per_person_cny_by_party_size"] = rates
+        protected = [[row["group_type"], row["party_size"]] for row in table["per_person_prices"]
+                     if row.get("honors_prior_lower_quote")]
+        if protected:
+            entry["honors_prior_lower_quote"] = protected
+        evidence[key] = entry
+    task["pricing_evidence"] = evidence
+    task["quote_delivery"] = (
+        "fare.sizes 填客户询价人数，按所问团型和人数匹配 per_person_cny_by_party_size。未给人数时 basis=reference，sizes=[]。"
+        "指定团型没有对应档位时也用 fare，系统按实际询价条件返回缺价说明和已公布的费用范围。"
+        "团费仅限已列日期中文导游团，外币和其他服务另核。"
+        "试算不改变客户选择。"
+    )
+    if not catalog["fare_routes"]:
+        task["quote_delivery"] = "本次所问产品没有对应价表，用 answer 简答待核部分。其他产品的价格不适用。"
+    task["conversation_focus"]["response"] = {
+        "price_card": "shared_card 是拼团答复的完整条款，已覆盖是否要自己凑团、含和不含。"
+                      "fare 本身就是给客户的答复。",
+        "calendar": "listed_arrivals 是两线共用的已列林芝抵达日，可直接介绍。成团、余位、办件另核。",
+    }
+
+
+def current_request(task, context, *, catalog=None):
     """Present previous pricing terms separately from the latest customer statement.
 
     Calculators have already been given the saved profile. This projection
@@ -85,6 +181,8 @@ def current_request(task, context):
         focus["prior_pricing"] = {"group_type": profile.pop("group_type"),
                                   "usage": "上次核价条件。团型、导游语言、聊天语言各自独立，选择看客户最新原话。"}
     task["conversation_focus"] = focus
+    if catalog:
+        page_reply(task, catalog)
 
 
 def reference_party(spec, count, group):
@@ -146,7 +244,7 @@ def fare_selection(table, check, terms, window):
     return view
 
 
-def missing_rate(locale, size, group):
+def missing_rate(locale, size, group, *, inquiry=False):
     """Describe a missing tariff, without implying a reservation or a transfer."""
     if group not in ("shared", "private") or type(size) is not int or size < 1:
         return ""
@@ -158,6 +256,12 @@ def missing_rate(locale, size, group):
     if locale not in names:
         return ""
     name = names[locale][group == "private"]
+    if inquiry:
+        return {
+            "en": f"The {name} rate for {size} {'traveller' if size == 1 else 'travellers'} needs a separate quote.",
+            "zh-Hans": f"{size} 人{name}没有公布价，费用需要单独核实。",
+            "zh-Hant": f"{size} 人{name}沒有公布價，費用需要另外確認。",
+        }[locale]
     return {
         "en": f"There’s no published {name} rate for {size} {'traveller' if size == 1 else 'travellers'} on this itinerary. "
               "The exact price needs a separate check. This enquiry doesn’t change your current plans.",

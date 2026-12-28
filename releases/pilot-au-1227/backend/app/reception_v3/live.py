@@ -580,7 +580,8 @@ def accept(db, conversation, message, *, pilot_owner=None):
             return
         owner = db.scalar(select(User).order_by(User.id))
         row = AutomationSession(owner_id=owner.id, environment='live', mode='journey', engine_version=LIVE_ENGINE,
-            engine_release_id=release_id(), conversation_state_id=conversation.id,
+            engine_release_id=conversation.ai_engine_release_id if LIVE_ENGINE == 'pilot3' else release_id(),
+            conversation_state_id=conversation.id,
             inbox_binding_id=conversation.inbox_binding_id, virtual_now=utcnow(), controls={}, messages=[], memory={})
         db.add(row)
         db.flush()
@@ -622,7 +623,13 @@ def accept(db, conversation, message, *, pilot_owner=None):
     if not start or dt(start) + timedelta(seconds=policy['merge_max_seconds']) < dt(now):
         start = now
     value['merge_started_at'] = start
-    value['model_not_before'] = min(service.later(now, policy['merge_wait_seconds']),
+    wait = policy['merge_wait_seconds']
+    # Only the first standalone text gets a shorter pause. A second message
+    # restores the configured quiet period without moving the burst deadline.
+    if (len(row.messages) == 1 and message.content_type == 'text' and (message.content or '').strip()
+            and not message.attachments and service.shared_au_automatic(row)):
+        wait = min(wait, 1)
+    value['model_not_before'] = min(service.later(now, wait),
                                     service.later(start, policy['merge_max_seconds']))
     service.save(row, value)
     return True

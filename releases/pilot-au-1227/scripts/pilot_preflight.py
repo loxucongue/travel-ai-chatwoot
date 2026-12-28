@@ -434,7 +434,7 @@ def host_matches():
             and ROOT.resolve() == ROOT and DATABASE.resolve() == DATABASE and DATABASE.stat().st_ino == 784970)
 
 
-def _database_checks(db, *, closed_admission=None):
+def _database_checks(db, *, closed_admission=None, continuous_admission=None):
     checks = {}
     if "target_matches" in db:
         checks["dedicated_target"] = db["target_matches"]
@@ -445,7 +445,13 @@ def _database_checks(db, *, closed_admission=None):
         age is not None and 0 <= age < 60 for age in db["heartbeats_s"].values()
     )
     owners = tuple(db[name] for name in ("pilot_sessions", "pilot_bindings", "pilot_settings"))
-    if closed_admission is None:
+    if continuous_admission is not None:
+        # An already-running page cannot use first-activation or closed-window
+        # authorization. Inspect every retained and active owner separately.
+        checks["continuous_admission"] = (closed_admission is None and "target_matches" not in db
+                                           and owners[0] == owners[1] and owners[0] >= 3 and owners[2] == 1
+                                           and continuous_admission(db) is True)
+    elif closed_admission is None:
         checks["no_existing_pilot"] = not any(owners)
     else:
         # Replacement is a distinct operation. A dedicated-entry preflight
