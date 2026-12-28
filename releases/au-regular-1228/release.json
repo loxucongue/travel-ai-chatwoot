@@ -1,0 +1,39 @@
+{
+  "assets_after": {
+    "communication-styles.json": "e2fbff65f416b852d74aed90dc788f3a20d90bc6450ccff89a247f84d17c544b",
+    "market-candidates-20261226.json": "92caef059de7be283bb2e1686039352dd6621e48f9d51add64b19861e6c6854f",
+    "market-previews.json": "c720c7f3b5120c7a16145c71e153e5c8c0b8d21253871d765278cb3d0e573469",
+    "peach-quotes-en.json": "c32c838136794b5fb4c522b7aa05a010a19a87f95d0bd9dd328b57d82498a178"
+  },
+  "assets_before": {
+    "communication-styles.json": "e2fbff65f416b852d74aed90dc788f3a20d90bc6450ccff89a247f84d17c544b",
+    "market-candidates-20261226.json": "511b00a79b9f552edba6dab63a2dcf6df238c7f1f334cb48964718b00427d033",
+    "market-previews.json": "c720c7f3b5120c7a16145c71e153e5c8c0b8d21253871d765278cb3d0e573469",
+    "peach-quotes-en.json": "c32c838136794b5fb4c522b7aa05a010a19a87f95d0bd9dd328b57d82498a178"
+  },
+  "changes": [
+    "pilot_worker.py",
+    "reception_pilot/build_identity.py",
+    "reception_pilot/inbound_terms.py",
+    "reception_pilot/live.py",
+    "reception_pilot/markets.py",
+    "reception_pilot/page_response.py",
+    "reception_pilot/runtime.py",
+    "reception_pilot/service.py",
+    "reception_pilot/worker.py"
+  ],
+  "new_digest": "f7ef43f31765c207a73cbcc0ba272e09554e52889db3e8cb764acdb5b2a40c79",
+  "old_digest": "4d219d029eeaa12ed1c15d149a8e9c0bb13430bb1182ebfe4e551ecf71b6cf95",
+  "rates": [
+    "peach_9d_2027",
+    "peach_11d_2027"
+  ],
+  "regular": [
+    "tibet_overview_10d",
+    "tibet_linzhi_8d",
+    "tibet_essence_8d",
+    "tibet_winter_8d"
+  ],
+  "source": "reception-v3-1fe79e979b81d2cb",
+  "target": "reception-v3-4736b93b41047eca"
+}

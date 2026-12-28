@@ -1,0 +1,222 @@
+{
+  "source": "AU-REG-20261228",
+  "as_printed": "2027-12-17",
+  "received": "2026-12-28",
+  "effective_from": null,
+  "effective_to": null,
+  "market": "au_page",
+  "status": "pending_confirmation",
+  "currency": "CNY",
+  "basis": "per_person_twin_share",
+  "guide": "chinese_guide",
+  "conditions": {
+    "exclude": [
+      [
+        "02-01",
+        "02-16"
+      ],
+      [
+        "04-25",
+        "05-05"
+      ],
+      [
+        "09-25",
+        "10-14"
+      ]
+    ],
+    "private": {
+      "2": {
+        "percent": 155
+      },
+      "3": {
+        "percent": 120
+      },
+      "4": {
+        "add": 400
+      },
+      "5": null,
+      "6": {
+        "add": 0
+      }
+    }
+  },
+  "products": {
+    "tibet_overview_10d": {
+      "weekday": 1,
+      "bands": [
+        {
+          "ranges": [
+            [
+              "10-15",
+              "03-10"
+            ]
+          ],
+          "price_cny": 10480,
+          "supplement_cny": 2400
+        },
+        {
+          "ranges": [
+            [
+              "04-11",
+              "04-20"
+            ]
+          ],
+          "price_cny": 11980,
+          "supplement_cny": 3000
+        },
+        {
+          "ranges": [
+            [
+              "04-21",
+              "04-24"
+            ],
+            [
+              "05-06",
+              "06-30"
+            ]
+          ],
+          "price_cny": 12280,
+          "supplement_cny": 3000
+        },
+        {
+          "ranges": [
+            [
+              "07-01",
+              "09-24"
+            ]
+          ],
+          "price_cny": 12880,
+          "supplement_cny": 3200
+        },
+        {
+          "departure": "2027-02-10",
+          "price_cny": 12980,
+          "supplement_cny": null
+        }
+      ]
+    },
+    "tibet_linzhi_8d": {
+      "weekday": 1,
+      "bands": [
+        {
+          "ranges": [
+            [
+              "10-15",
+              "03-10"
+            ]
+          ],
+          "price_cny": 8280,
+          "supplement_cny": 1900
+        },
+        {
+          "ranges": [
+            [
+              "04-11",
+              "04-20"
+            ]
+          ],
+          "price_cny": 9480,
+          "supplement_cny": 2200
+        },
+        {
+          "ranges": [
+            [
+              "04-21",
+              "04-24"
+            ],
+            [
+              "05-06",
+              "06-30"
+            ]
+          ],
+          "price_cny": 9580,
+          "supplement_cny": 2000
+        },
+        {
+          "ranges": [
+            [
+              "07-01",
+              "09-24"
+            ]
+          ],
+          "price_cny": 9980,
+          "supplement_cny": 2200
+        }
+      ]
+    },
+    "tibet_essence_8d": {
+      "weekday": 3,
+      "bands": [
+        {
+          "ranges": [
+            [
+              "10-15",
+              "03-10"
+            ]
+          ],
+          "price_cny": 7980,
+          "supplement_cny": 2000
+        },
+        {
+          "ranges": [
+            [
+              "03-11",
+              "04-20"
+            ]
+          ],
+          "price_cny": 9480,
+          "supplement_cny": 2200
+        },
+        {
+          "ranges": [
+            [
+              "04-21",
+              "04-24"
+            ],
+            [
+              "05-06",
+              "06-30"
+            ]
+          ],
+          "price_cny": 9480,
+          "supplement_cny": 2300
+        },
+        {
+          "ranges": [
+            [
+              "07-01",
+              "09-24"
+            ]
+          ],
+          "price_cny": 9980,
+          "supplement_cny": 2800
+        },
+        {
+          "departure": "2027-02-06",
+          "price_cny": 11480,
+          "supplement_cny": null
+        }
+      ]
+    },
+    "tibet_winter_8d": {
+      "weekday": 3,
+      "bands": [
+        {
+          "ranges": [
+            [
+              "12-15",
+              "02-28"
+            ]
+          ],
+          "price_cny": 9280,
+          "supplement_cny": 1500
+        },
+        {
+          "departure": "2027-02-05",
+          "price_cny": 10980,
+          "supplement_cny": null
+        }
+      ]
+    }
+  }
+}
