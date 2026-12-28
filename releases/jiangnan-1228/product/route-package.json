@@ -1,0 +1,680 @@
+{
+  "schema_version": 1,
+  "package_version": "2026-12-28.jiangnan-micro-v1",
+  "knowledge_version": "china2go-peach-two-products-20260829-v1",
+  "route_variant": "jiangnan_micro_5d",
+  "branch": "jiangnan_micro_5d",
+  "name": "上海蘇杭＋烏鎮5天微包團",
+  "selection_title": "上海蘇杭烏鎮5天",
+  "selection_aliases": [
+    "上蘇杭",
+    "上苏杭",
+    "上海/蘇州/杭州5天的微包團",
+    "上海/苏州/杭州5天的微包团",
+    "上海蘇杭烏鎮5日",
+    "上海蘇杭烏鎮五天",
+    "上海蘇杭",
+    "江南5天",
+    "江南五日",
+    "上海包車",
+    "上海微包團",
+    "上海、蘇州、杭州",
+    "上海/蘇州/杭州微包團",
+    "上海苏杭乌镇五日"
+  ],
+  "default_entry_message": "上海蘇杭烏鎮5天微包團",
+  "routing_guidance": "江南獨立微包團，上海、蘇州、杭州五天即本線，也經烏鎮，不要求客人說出全部城市。上海包車、蘇杭訂製按需另規劃。僅提上海轉機、出發地、公司地址或單一地名，不直接選此行程。",
+  "match_keywords": [
+    "上海",
+    "蘇州",
+    "杭州",
+    "烏鎮",
+    "江南",
+    "蘇杭",
+    "上海蘇杭",
+    "華東",
+    "江南5天",
+    "上海包車",
+    "上海包團",
+    "上海小團",
+    "上海自由行",
+    "外灘",
+    "南京路",
+    "東方明珠",
+    "陸家嘴",
+    "豫園",
+    "寒山寺",
+    "獅子林",
+    "山塘街",
+    "拙政園",
+    "烏鎮西柵",
+    "西湖",
+    "斷橋",
+    "雷峰塔",
+    "花港觀魚",
+    "茅家埠",
+    "德壽宮",
+    "胡雪岩故居",
+    "靈隱寺",
+    "西湖遊船",
+    "杭州足浴",
+    "搖櫓船",
+    "漢服旅拍",
+    "小籠湯包",
+    "生煎",
+    "東坡肉",
+    "最憶是杭州",
+    "上海迪士尼",
+    "上蘇杭",
+    "苏州",
+    "乌镇",
+    "苏杭",
+    "上苏杭",
+    "华东",
+    "上海包车",
+    "外滩",
+    "西栅"
+  ],
+  "required_slots": [
+    "party_size",
+    "departure_window"
+  ],
+  "initial_delivery_interval_seconds": 2,
+  "opening_text_in_introduction": true,
+  "intake": {
+    "enabled": false,
+    "field": "party_size",
+    "question": "請問這次預計幾位一起去呢？",
+    "wait_seconds": 30,
+    "options": [
+      "1人",
+      "2～3人",
+      "4～7人",
+      "8人以上"
+    ]
+  },
+  "ai_guidance": "上海／蘇州／杭州5天的微包團就是這條線。首次單純想了解時，正常選線回覆，系統會附上海報與簡介，只問未知人數。已知人數不重問。回覆人數不等於索取完整介紹，只有客人明確要看整套圖文時才啟動。獨立包團，可按日期討論安排。宣傳標題非人數；報價依確切成人數，兒童、單人、8位以上、長假及客製需求另核。尊重客人拒聯、暫停或只想看文字的意願。",
+  "source": {
+    "source_archive": "上海蘇杭烏鎮5天_圖片_更新版.zip",
+    "source_filename": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html",
+    "archive_sha256": "30067e689692059e92b2906bbf82c6988bcaceb8de75ce90aef269b04d986864",
+    "snapshot_sha256": "a9737c7c87ad31d292072ca53300ff533c91c6208f586903ceed5be67a5cb6a7"
+  },
+  "profile_labels": {},
+  "knowledge_facts": [
+    {
+      "id": "jiangnan_micro_5d.itinerary_overview",
+      "text": "這是我們的【上海蘇杭＋烏鎮5天微包團】～2位就能自己一團，晚上住進烏鎮西柵景區，能慢慢逛水巷、看夜景。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / R-1、R-4"
+    },
+    {
+      "id": "jiangnan_micro_5d.vehicle_reference",
+      "text": "上海、蘇州、烏鎮和杭州之間，由持證導遊開車帶您玩。行李放在車上，到了景點也有人陪您看、為您講解。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / R-2"
+    },
+    {
+      "id": "jiangnan_micro_5d.suzhou",
+      "text": "在蘇州，從《楓橋夜泊》裡的寒山寺，到獅子林的假山迷宮，再逛逛七里山塘街，傍晚就往烏鎮去～",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / R-3"
+    },
+    {
+      "id": "jiangnan_micro_5d.wuzhen",
+      "text": "烏鎮值得住一晚。晚上看河邊的燈一盞盞亮起來，隔天趁遊客還沒到，沿著水巷走走，逛逛西柵早市。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / R-4"
+    },
+    {
+      "id": "jiangnan_micro_5d.west_lake",
+      "text": "到了杭州，送您一趟西湖遊船，走馬家灣一帶。再到花港觀魚看紅鯉，遠處就是雷峰塔。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / R-5"
+    },
+    {
+      "id": "jiangnan_micro_5d.footbath",
+      "text": "走了一整天，晚上還安排了杭州足浴，讓雙腳好好休息一下～這項體驗也是贈送的。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / R-6"
+    },
+    {
+      "id": "jiangnan_micro_5d.hangzhou",
+      "text": "在胡雪岩故居看庭園與雕花木窗，再到南宋德壽宮遺址走走。德壽宮採實名預約，我們會協助辦理。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / R-7"
+    },
+    {
+      "id": "jiangnan_micro_5d.bund",
+      "text": "這是上海外灘的夜景～從南京路一路走到江邊，一側是萬國建築，對岸就是東方明珠和陸家嘴的高樓。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / R-8"
+    },
+    {
+      "id": "jiangnan_micro_5d.airport",
+      "text": "抵達和離開上海都有專車接送機，還送您一張上海地鐵一日卡，方便自由活動時去逛喜歡的街區。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / R-9"
+    },
+    {
+      "id": "jiangnan_micro_5d.hotel_reference",
+      "text": "全程4晚安排精選四鑽酒店，烏鎮那晚就住在西柵景區裡。這兩張是住宿示意，實際房型依預訂確認。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / R-10、3"
+    },
+    {
+      "id": "jiangnan_micro_5d.concierge",
+      "text": "如果想拍一組古風旅照、看宋宴歌舞或訂特色餐廳，小管家也能協助預約。這些是可另外安排的體驗，費用另計。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / R-11、3"
+    },
+    {
+      "id": "jiangnan_micro_5d.no_shopping",
+      "text": "全程純玩，不安排購物店。自己一團，想在哪裡多留一點時間，也可以一起調整～",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / R-12、R-1"
+    },
+    {
+      "id": "jiangnan_micro_5d.itinerary",
+      "text": "第1天抵達上海專車接機，入住酒店後自由活動。第2天蘇州寒山寺、獅子林、山塘街，夜宿烏鎮西柵景區。第3天前往杭州，西湖馬家灣遊船（烏龜潭）、花港觀魚、茅家埠、杭州足浴。第4天胡雪岩故居、德壽宮，回上海逛南京路、夜遊外灘。第5天依航班時間自由活動及上海專車送機。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / 圖SH-1 海報"
+    },
+    {
+      "id": "jiangnan_micro_5d.departure",
+      "text": "可依旅客日期討論每天出發，獨立用車不併其他客人，車、房、預約及行程仍按實際確認。上海浦東或虹橋機場均可，機票自理，可協助查詢。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / 全域規則、Q1、3"
+    },
+    {
+      "id": "jiangnan_micro_5d.party",
+      "text": "標準微包團2位起。1位可另詢獨立安排。2～3位安排5座車，4～5位7座車，6～7位9座車，車型不可指定。8位以上聯絡核對車型、導遊及費用。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / 1、Q5、Q7"
+    },
+    {
+      "id": "jiangnan_micro_5d.rooms",
+      "text": "兩人一房。三人房、加床、兒童入住與單人房需另查房況。同行有小朋友或長輩可協調步調，古鎮有石板路，宜穿防滑好走的鞋。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / Q5、Q14"
+    },
+    {
+      "id": "jiangnan_micro_5d.inclusions",
+      "text": "含持證導遊兼司機、專車、4晚四鑽住宿與酒店早餐、行程景點門票及觀光車、景區預約、上海機場專車接送、旅行社責任險、車輛座位險、旅遊意外險、每人每天一瓶水及小管家代訂服務。贈西湖遊船、杭州足浴及上海地鐵一日卡，未使用不能退款或折抵。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / 3、Q12"
+    },
+    {
+      "id": "jiangnan_micro_5d.exclusions",
+      "text": "機票、台胞證辦理、午晚餐、小費與個人消費自理。導遊兼司機小費建議每天人民幣30元，5天150元。額外表演、旅拍、延伸行程或其他未列體驗另計。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / 3、Q3、Q6、R-11"
+    },
+    {
+      "id": "jiangnan_micro_5d.service",
+      "text": "需台胞證的旅客自行辦理。德壽宮採實名預約，當天帶證件正本。英文導遊可協助洽詢，其他語言及費用需另確認。未預約前不保證有位。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / Q2、Q13、Q15"
+    },
+    {
+      "id": "jiangnan_micro_5d.custom",
+      "text": "單日包車、只遊其中一城、調整天數或景點皆可討論。可另加上海迪士尼、加住或延伸南京、黃山和宏村，門票及費用另核。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / 1-1、Q10、Q11、Q18"
+    },
+    {
+      "id": "jiangnan_micro_5d.seasons",
+      "text": "春天有花景也會下雨，初夏可能遇梅雨，七八月濕熱可安排早晚戶外、中午室內休息。入秋較舒服，冬季濕冷。春節、五一、十一假期熱門景區人多。實際風景和天氣隨當年狀況而異。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / 3-1、Q9、Q16"
+    },
+    {
+      "id": "jiangnan_micro_5d.payments",
+      "text": "常用支付寶及微信，也可備少量人民幣現金。餐廳或表演可協助預約，個人消費另計。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / Q8、R-11"
+    },
+    {
+      "id": "jiangnan_micro_5d.blossoms",
+      "text": "往年杭州梅花約2月下旬至3月中旬，玉蘭約3月，櫻花約3月中旬至4月上旬，桃花約3月下旬至4月中旬，荷花約6月下旬至8月。花期受天氣影響。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / 3-1"
+    },
+    {
+      "id": "jiangnan_micro_5d.season_west_lake",
+      "text": "三四月西湖一帶可以留意春花，九十月有機會聞到桂花香，晚秋看楓葉。冬季水色另有一番風味。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / 3-1"
+    },
+    {
+      "id": "jiangnan_micro_5d.season_wuzhen",
+      "text": "烏鎮沿河春天漸綠，深秋到初冬有機會見到紅楓和轉色的水杉。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / 3-1"
+    },
+    {
+      "id": "jiangnan_micro_5d.season_suzhou",
+      "text": "深秋的蘇州園林可以留意銀杏與楓葉，山塘街適合沿河散步。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / 3-1"
+    },
+    {
+      "id": "jiangnan_micro_5d.suzhou_more",
+      "text": "寒山寺有普明寶塔，七里山塘街入夜後能欣賞水巷燈影。若想加耦園或蘇州博物館西館，可另行協調。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / 景點故事、圖補"
+    },
+    {
+      "id": "jiangnan_micro_5d.hangzhou_more",
+      "text": "杭州可欣賞胡雪岩故居的庭園；如果想討論德壽宮夜遊或西湖下午茶，要另查開放時間和費用。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / 景點故事、圖補"
+    },
+    {
+      "id": "jiangnan_micro_5d.wuzhen_more",
+      "text": "住在西柵，清晨可以沿石橋、河岸走走，感受水鄉早茶的氣氛。烏鎮搖櫓船體驗需另詢，與贈送的西湖遊船不同。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / R-4、圖補"
+    },
+    {
+      "id": "jiangnan_micro_5d.shanghai_more",
+      "text": "上海自由活動可考慮武康路的老洋房、豫園、城隍廟、新天地或田子坊。張園或廣富林也能另行討論。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / Q17、圖補"
+    },
+    {
+      "id": "jiangnan_micro_5d.extensions",
+      "text": "喜歡水鄉可另外討論西塘、南潯、周莊、同里、朱家角或紹興。也可考慮加遊千島湖、南京或無錫。需另核天數與費用。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / Q18"
+    },
+    {
+      "id": "jiangnan_micro_5d.food",
+      "text": "可以試試蘇式湯麵、杭州東坡肉、龍井蝦仁，或上海生煎包和小籠湯包。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / Q3、洗對話1"
+    },
+    {
+      "id": "jiangnan_micro_5d.craft",
+      "text": "烏鎮西柵保留藍印花布染坊，可留意晾曬的藍白花布。",
+      "source_ref": "China2Go_AI對話流程_上海蘇杭烏鎮5天_台灣版.html / 洗對話3"
+    }
+  ],
+  "content_groups": {
+    "itinerary_overview": {
+      "approved_text": "這是我們的【上海蘇杭＋烏鎮5天微包團】～2位就能自己一團，晚上住進烏鎮西柵景區，能慢慢逛水巷、看夜景。",
+      "asset_keys": [
+        "jn5_sh_1"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.itinerary_overview"
+      ],
+      "initial_delivery": true,
+      "delivery_mode": "assets_then_text",
+      "purpose": "itinerary_overview"
+    },
+    "vehicle_reference": {
+      "approved_text": "上海、蘇州、烏鎮和杭州之間，由持證導遊開車帶您玩。行李放在車上，到了景點也有人陪您看、為您講解。",
+      "asset_keys": [
+        "jn5_sh_2"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.vehicle_reference"
+      ],
+      "initial_delivery": true,
+      "delivery_mode": "text_then_assets",
+      "purpose": "vehicle_reference"
+    },
+    "suzhou": {
+      "approved_text": "在蘇州，從《楓橋夜泊》裡的寒山寺，到獅子林的假山迷宮，再逛逛七里山塘街，傍晚就往烏鎮去～",
+      "asset_keys": [
+        "jn5_sh_4"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.suzhou"
+      ],
+      "initial_delivery": true,
+      "delivery_mode": "text_then_assets",
+      "purpose": "suzhou"
+    },
+    "wuzhen": {
+      "approved_text": "烏鎮值得住一晚。晚上看河邊的燈一盞盞亮起來，隔天趁遊客還沒到，沿著水巷走走，逛逛西柵早市。",
+      "asset_keys": [
+        "jn5_sh_7",
+        "jn5_sh_8",
+        "jn5_sh_8_2"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.wuzhen"
+      ],
+      "initial_delivery": true,
+      "delivery_mode": "text_then_assets",
+      "purpose": "wuzhen"
+    },
+    "west_lake": {
+      "approved_text": "到了杭州，送您一趟西湖遊船，走馬家灣一帶。再到花港觀魚看紅鯉，遠處就是雷峰塔。",
+      "asset_keys": [
+        "jn5_sh_9",
+        "jn5_sh_10"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.west_lake"
+      ],
+      "initial_delivery": true,
+      "delivery_mode": "text_then_assets",
+      "purpose": "west_lake"
+    },
+    "footbath": {
+      "approved_text": "走了一整天，晚上還安排了杭州足浴，讓雙腳好好休息一下～這項體驗也是贈送的。",
+      "asset_keys": [
+        "jn5_sh_12"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.footbath"
+      ],
+      "initial_delivery": true,
+      "delivery_mode": "text_then_assets",
+      "purpose": "footbath"
+    },
+    "hangzhou": {
+      "approved_text": "在胡雪岩故居看庭園與雕花木窗，再到南宋德壽宮遺址走走。德壽宮採實名預約，我們會協助辦理。",
+      "asset_keys": [
+        "jn5_sh_13_2",
+        "jn5_sh_13"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.hangzhou"
+      ],
+      "initial_delivery": true,
+      "delivery_mode": "text_then_assets",
+      "purpose": "hangzhou"
+    },
+    "bund": {
+      "approved_text": "這是上海外灘的夜景～從南京路一路走到江邊，一側是萬國建築，對岸就是東方明珠和陸家嘴的高樓。",
+      "asset_keys": [
+        "jn5_sh_14"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.bund"
+      ],
+      "initial_delivery": true,
+      "delivery_mode": "assets_then_text",
+      "purpose": "bund"
+    },
+    "airport": {
+      "approved_text": "抵達和離開上海都有專車接送機，還送您一張上海地鐵一日卡，方便自由活動時去逛喜歡的街區。",
+      "asset_keys": [
+        "jn5_sh_3"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.airport"
+      ],
+      "initial_delivery": true,
+      "delivery_mode": "text_then_assets",
+      "purpose": "airport"
+    },
+    "hotel_reference": {
+      "approved_text": "全程4晚安排精選四鑽酒店，烏鎮那晚就住在西柵景區裡。這兩張是住宿示意，實際房型依預訂確認。",
+      "asset_keys": [
+        "jn5_sh_15",
+        "jn5_sh_16"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.hotel_reference"
+      ],
+      "initial_delivery": true,
+      "delivery_mode": "text_then_assets",
+      "purpose": "hotel_reference"
+    },
+    "concierge": {
+      "approved_text": "如果想拍一組古風旅照、看宋宴歌舞或訂特色餐廳，小管家也能協助預約。這些是可另外安排的體驗，費用另計。",
+      "asset_keys": [
+        "jn5_sh_17",
+        "jn5_sh_18"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.concierge"
+      ],
+      "initial_delivery": true,
+      "delivery_mode": "text_then_assets",
+      "purpose": "concierge"
+    },
+    "no_shopping": {
+      "approved_text": "全程純玩，不安排購物店。自己一團，想在哪裡多留一點時間，也可以一起調整～",
+      "asset_keys": [],
+      "evidence_refs": [
+        "jiangnan_micro_5d.no_shopping"
+      ],
+      "initial_delivery": true,
+      "delivery_mode": "text_only",
+      "purpose": "no_shopping"
+    },
+    "blossoms": {
+      "approved_text": "往年杭州梅花約2月下旬至3月中旬，玉蘭約3月，櫻花約3月中旬至4月上旬，桃花約3月下旬至4月中旬，荷花約6月下旬至8月。花期受天氣影響。",
+      "asset_keys": [
+        "jn5_plum",
+        "jn5_magnolia",
+        "jn5_cherry",
+        "jn5_cherry_boat",
+        "jn5_peach",
+        "jn5_lotus"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.blossoms"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "blossoms"
+    },
+    "season_west_lake": {
+      "approved_text": "三四月西湖一帶可以留意春花，九十月有機會聞到桂花香，晚秋看楓葉。冬季水色另有一番風味。",
+      "asset_keys": [
+        "jn5_lake_spring",
+        "jn5_lake_september",
+        "jn5_lake_autumn",
+        "jn5_lake_winter"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.season_west_lake"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "season_west_lake"
+    },
+    "season_wuzhen": {
+      "approved_text": "烏鎮沿河春天漸綠，深秋到初冬有機會見到紅楓和轉色的水杉。",
+      "asset_keys": [
+        "jn5_wuzhen_early_spring",
+        "jn5_wuzhen_spring",
+        "jn5_wuzhen_autumn",
+        "jn5_wuzhen_winter"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.season_wuzhen"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "season_wuzhen"
+    },
+    "season_suzhou": {
+      "approved_text": "深秋的蘇州園林可以留意銀杏與楓葉，山塘街適合沿河散步。",
+      "asset_keys": [
+        "jn5_suzhou_autumn",
+        "jn5_shantang_autumn"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.season_suzhou"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "season_suzhou"
+    },
+    "suzhou_more": {
+      "approved_text": "寒山寺有普明寶塔，七里山塘街入夜後能欣賞水巷燈影。若想加耦園或蘇州博物館西館，可另行協調。",
+      "asset_keys": [
+        "jn5_sh_4_2",
+        "jn5_shantang_night",
+        "jn5_suzhou_museum",
+        "jn5_ouyuan"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.suzhou_more"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "suzhou_more"
+    },
+    "hangzhou_more": {
+      "approved_text": "杭州可欣賞胡雪岩故居的庭園；如果想討論德壽宮夜遊或西湖下午茶，要另查開放時間和費用。",
+      "asset_keys": [
+        "jn5_hu_garden",
+        "jn5_deshou_night",
+        "jn5_lake_tea"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.hangzhou_more"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "hangzhou_more"
+    },
+    "wuzhen_more": {
+      "approved_text": "住在西柵，清晨可以沿石橋、河岸走走，感受水鄉早茶的氣氛。烏鎮搖櫓船體驗需另詢，與贈送的西湖遊船不同。",
+      "asset_keys": [
+        "jn5_sh_8_3",
+        "jn5_wuzhen_stone"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.wuzhen_more"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "wuzhen_more"
+    },
+    "shanghai_more": {
+      "approved_text": "上海自由活動可考慮武康路的老洋房、豫園、城隍廟、新天地或田子坊。張園或廣富林也能另行討論。",
+      "asset_keys": [
+        "jn5_wukang",
+        "jn5_zhangyuan",
+        "jn5_guangfulin"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.shanghai_more"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "shanghai_more"
+    },
+    "extensions": {
+      "approved_text": "喜歡水鄉可另外討論西塘、南潯、周莊、同里、朱家角或紹興。也可考慮加遊千島湖、南京或無錫。需另核天數與費用。",
+      "asset_keys": [
+        "jn5_xitang",
+        "jn5_nanxun",
+        "jn5_nanxun_2",
+        "jn5_zhouzhuang",
+        "jn5_zhujiajiao",
+        "jn5_shaoxing",
+        "jn5_qiandao"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.extensions"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "extensions"
+    },
+    "food": {
+      "approved_text": "可以試試蘇式湯麵、杭州東坡肉、龍井蝦仁，或上海生煎包和小籠湯包。",
+      "asset_keys": [
+        "jn5_shengjian"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.food"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "food"
+    },
+    "craft": {
+      "approved_text": "烏鎮西柵保留藍印花布染坊，可留意晾曬的藍白花布。",
+      "asset_keys": [
+        "jn5_dye"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.craft"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "craft"
+    },
+    "followup_1": {
+      "approved_text": "逛完上海，來一份底部煎得酥香的生煎包很過癮～您會想試試上海小吃，還是更喜歡杭州的東坡肉？",
+      "asset_keys": [
+        "jn5_shengjian"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.food"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "followup_1"
+    },
+    "followup_2": {
+      "approved_text": "遊西湖時，從船上可以看看岸邊的柳樹和遠處的雷峰塔。您喜歡坐船賞景，還是沿著湖邊慢慢散步呢？",
+      "asset_keys": [
+        "jn5_lake_september"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.west_lake"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "followup_2"
+    },
+    "followup_3": {
+      "approved_text": "烏鎮西柵有座藍印花布染坊，風吹過時，一排藍白花布會跟著飄起來。住在景區裡，可以慢慢逛到傍晚～",
+      "asset_keys": [
+        "jn5_dye"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.craft"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "followup_3"
+    },
+    "followup_4": {
+      "approved_text": "喜歡拍照的話，烏鎮的小橋和蘇州的園林都適合古風旅拍。需要的話，小管家能協助預約，費用另計。",
+      "asset_keys": [
+        "jn5_sh_17"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.concierge"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "followup_4"
+    },
+    "followup_5": {
+      "approved_text": "最後一晚回上海，從南京路走到外灘就能欣賞兩岸夜景。同行有需要放慢步調的長輩或小朋友嗎？",
+      "asset_keys": [
+        "jn5_sh_14"
+      ],
+      "evidence_refs": [
+        "jiangnan_micro_5d.bund"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_then_assets",
+      "purpose": "followup_5"
+    },
+    "followup_6": {
+      "approved_text": "這趟是自己一團，全程純玩無購物。五天裡，您比較想在上海多留些時間，還是在江南水鄉慢慢走呢？",
+      "asset_keys": [],
+      "evidence_refs": [
+        "jiangnan_micro_5d.no_shopping"
+      ],
+      "initial_delivery": false,
+      "delivery_mode": "text_only",
+      "purpose": "followup_6"
+    }
+  },
+  "content_sequence": [
+    "itinerary_overview",
+    "vehicle_reference",
+    "suzhou",
+    "wuzhen",
+    "west_lake",
+    "footbath",
+    "hangzhou",
+    "bund",
+    "airport",
+    "hotel_reference",
+    "concierge",
+    "no_shopping"
+  ],
+  "fixed_answers": [],
+  "followup_policy": {
+    "enabled": true,
+    "checkpoints": {
+      "quote_wait": 180,
+      "daily_wait": 1440
+    },
+    "daily_sequence": [
+      "followup_1",
+      "followup_2",
+      "followup_3",
+      "followup_4",
+      "followup_5",
+      "followup_6"
+    ],
+    "allow_repeat_invitation": false
+  }
+}
