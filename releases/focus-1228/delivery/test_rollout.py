@@ -74,9 +74,10 @@ class Worker:
         self.compiled[self.live]=self.new
         self.point('boot')
 
-    def quiet(self, before, standby, reporting=True):
+    def quiet(self, before, standby, reporting=True, check_receipts=False):
         assert self.live==before and self.temp==standby
         assert self.owns_lock(before if reporting else standby)
+        assert check_receipts == (reporting and not self.compiled[before])
         self.point('quiet_old' if reporting else 'quiet_bridge')
 
     def stop(self,name,pid):
@@ -199,6 +200,79 @@ def test_second_sample_must_still_pass_full_gate(module,reason):
         with pytest.raises(TimeoutError if reason=='deadline' else ValueError):
             module.queue_gate()
         assert len(calls)==1
+
+
+@pytest.mark.parametrize('case', ['resolved', 'unresolved', 'only_callback', 'expired', 'unrelated',
+                                   'timeout', 'other_task_failed', 'new_unknown'])
+def test_busy_submission_never_bypasses_admission(module, case):
+    worker = Worker(module)
+    times = iter([0,0,126 if case=='timeout' else 1])
+    module.time = SimpleNamespace(monotonic=lambda:next(times),sleep=lambda delay:None)
+    free = dict(callbacks=0, active_runs=0, submitting=0, unknown_receipts=16,
+                heartbeats_s={}, reused_external_inboxes=0)
+    busy = dict(free, callbacks=1, submitting=int(case!='only_callback'),
+                unknown_receipts=18 if case=='unrelated' else 17)
+    samples = iter([free, busy, dict(free, unknown_receipts=17 if case=='unresolved' else 16)])
+    worker.read_db = lambda db: next(samples)
+    worker._database_checks = lambda *a, **kw: dict(heartbeats=case!='expired',
+        queue_quiet_at_sample=False, no_failed_or_overdue_tasks=case!='other_task_failed',
+        continuous_admission=True, unique_both_engines=True)
+    calls = []
+    def gate():
+        calls.append(1)
+        if len(calls)==1:
+            raise ValueError('new_unknown_delivery' if case=='new_unknown' else 'unsafe_queue')
+        if case=='unresolved':
+            raise ValueError('new_unknown_delivery')
+    worker.db_gate = gate
+    if case=='resolved':
+        module.queue_gate()
+    else:
+        with pytest.raises(TimeoutError if case=='timeout' else ValueError):
+            module.queue_gate()
+    assert len(calls)==(2 if case in ('resolved','unresolved') else 1)
+
+
+def test_same_count_cannot_hide_a_new_unknown_receipt(module):
+    with module.sqlite3.connect(':memory:') as db:
+        db.execute('create table outbound_messages(id integer primary key, status text)')
+        assert len(module.PRIOR_UNKNOWN)==16
+        db.executemany("insert into outbound_messages values (?, 'submission_unknown')",
+                       [(n,) for n in module.PRIOR_UNKNOWN])
+        assert module.existing_receipts_only(db)
+        db.execute("update outbound_messages set status='sent' where id=5716")
+        assert module.existing_receipts_only(db)
+        db.execute("insert into outbound_messages values (54786, 'unknown')")
+        assert not module.existing_receipts_only(db)
+        db.execute("update outbound_messages set status='submission_unknown' where id=54786")
+        assert not module.existing_receipts_only(db)
+        db.execute("update outbound_messages set status='sent' where id=54786")
+        assert module.existing_receipts_only(db)
+
+
+def test_snapshot_is_released_before_sleep_and_must_be_clean(module):
+    db = module.sqlite3.connect(':memory:', isolation_level=None)
+    module.DB = Path(__file__).resolve()
+    db.execute('create table outbound_messages(id integer primary key, status text)')
+    db.execute("insert into outbound_messages values (54786,'submission_unknown')")
+    module.sqlite3 = SimpleNamespace(connect=lambda *a,**kw: db)
+    module.active_since = lambda pid: 1
+    module.reporting_window = lambda db,since: True
+    module.s = SimpleNamespace(idle=lambda conn,au:conn.in_transaction,
+                               pid=lambda name:1 if name==module.LIVE else 2)
+    module.au = object()
+    module.audit = SimpleNamespace(owns_lock=lambda pid:pid==1)
+    sleeps = []
+    def sleep(delay):
+        assert not db.in_transaction and not sleeps
+        sleeps.append(delay)
+        db.execute('pragma query_only=off')
+        db.execute("update outbound_messages set status='sent'")
+        db.execute('pragma query_only=on')
+    module.time = SimpleNamespace(monotonic=lambda:0,sleep=sleep)
+    module.quiet(1,2,check_receipts=True)
+    assert len(sleeps)==1 and not db.in_transaction
+    db.close()
 
 
 def test_preserve_pilot_loader_inode_in_both_namespaces(module):

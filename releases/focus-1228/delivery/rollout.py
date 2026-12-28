@@ -32,6 +32,10 @@ RETAINED = JIANGNAN/'releases/jiangnan-1228'
 RETAINED_RECEIPT = ROOT/'backups'/JIANGNAN.name
 OLD = JIANGNAN/'worker/backend/app'
 TARGET = {'pid': 1114849, 'start_us': 5212080589419}
+# Verified on the incumbent before preparing any bridge. A historical
+# receipt resolving must not make room for a different, unconfirmed send.
+PRIOR_UNKNOWN = frozenset((5716, 7029, 10480, 13165, 17215, 17321, 18579, 18582,
+                           20072, 20870, 23409, 24459, 24545, 32840, 34598, 53741))
 PREFIX = 'releases/focus-1228'
 HERE = Path(__file__).resolve().parents[1]
 HOME = HERE.parents[1]
@@ -222,6 +226,11 @@ build.build(Path(sys.argv[2]),Path(sys.argv[3]))
     log('sealed',files=len(MANIFEST),digest=fingerprint(MANIFEST))
 
 
+def existing_receipts_only(db):
+    return all(row[0] in PRIOR_UNKNOWN for row in db.execute(
+        "SELECT id FROM outbound_messages WHERE status IN ('submission_unknown','unknown')"))
+
+
 def queue_gate():
     # A new callback is expected. Let the incumbent process it, then run the
     # complete admission gate on a fresh sample, including unknown receipts.
@@ -241,8 +250,14 @@ def queue_gate():
             current = audit.read_db(DB)
             checks = audit._database_checks(current, continuous_admission=au.guard)
             log('queue_recheck', checks=checks, heartbeats=current['heartbeats_s'],
+                unknown_receipts=current['unknown_receipts'],
                 callbacks=current['callbacks'], active=current['active_runs'], sending=current['submitting'])
-            if (current['reused_external_inboxes'] or current['unknown_receipts'] > 16
+            # A live submission is first stored as submission_unknown.
+            # Wait only while that submission is actually in flight; a
+            # callback alone is insufficient. Never admit this sample.
+            excess = current['unknown_receipts'] - len(PRIOR_UNKNOWN)
+            if (current['reused_external_inboxes'] or excess > current['submitting']
+                    or (excess > 0 and not checks['heartbeats'])
                     or not all(v for k,v in checks.items() if k not in ('heartbeats','queue_quiet_at_sample'))):
                 raise
             time.sleep(1)
@@ -457,7 +472,7 @@ def reporting_window(db, since):
     return bool(row and row[0] is not None and 0<=row[0]<=35 and row[1] and row[2])
 
 
-def quiet(incumbent, standby, *, reporting=True):
+def quiet(incumbent, standby, *, reporting=True, check_receipts=False):
     # Wait for the BI commit. This worker waits 60s after it before scheduling
     # another scan. The short-lived bridge runs without the long BI scan.
     end = time.monotonic()+(2350 if reporting else 125)
@@ -465,7 +480,13 @@ def quiet(incumbent, standby, *, reporting=True):
     with sqlite3.connect(DB.as_uri()+'?mode=ro',uri=True,timeout=2,isolation_level=None) as db:
         db.execute('pragma query_only=on')
         while time.monotonic()<end:
-            if (not reporting or reporting_window(db,since)) and s.idle(db,au):
+            db.execute('BEGIN')
+            try:
+                free = ((not reporting or reporting_window(db,since)) and s.idle(db,au)
+                        and (not check_receipts or existing_receipts_only(db)))
+            finally:
+                db.rollback()
+            if free:
                 require(s.pid(LIVE)==incumbent and s.pid(TEMP)==standby
                         and audit.owns_lock(incumbent if reporting else standby), 'ownership_changed')
                 return
@@ -510,7 +531,7 @@ def switch(new):
     try:
         standby=prepare(new)
         log('prepared',new=new,pid=standby,previous=incumbent)
-        quiet(incumbent,standby)
+        quiet(incumbent,standby,check_receipts=new)
         mounted(standby,new,active=False)
         mounted(incumbent,not new,active=True)
         if new:
@@ -525,7 +546,7 @@ def switch(new):
             au.guard(audit.read_db(DB))
         require(files(NEW)==MANIFEST and files(OLD)==BASE, 'candidate_or_rollback_drift')
         install(new)
-        quiet(incumbent,standby)
+        quiet(incumbent,standby,check_receipts=new)
         if new:
             require(audit.units()[LIVE]==TARGET, 'pre_drain_race')
         log('draining',new=new,pid=incumbent)
@@ -588,7 +609,10 @@ def acceptance(new,phase):
                 and checks['unique_both_engines'] and checks['continuous_admission']
                 and checks['no_failed_or_overdue_tasks'] and not report['reused_external_inboxes']
                 and report['unknown_receipts']<=16):
-            break
+            with sqlite3.connect(DB.as_uri()+'?mode=ro',uri=True,timeout=2) as db:
+                db.execute('PRAGMA query_only=ON')
+                if existing_receipts_only(db):
+                    break
         time.sleep(.8)
         report=audit.read_db(DB)
     else:
