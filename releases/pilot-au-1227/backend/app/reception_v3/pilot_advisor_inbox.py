@@ -4,6 +4,8 @@ The incumbent owns all assignment, label and completion actions. This adapter
 may only create / retract its own unclaimed notice, or record evidence of an
 actual human closure against the exact originating review. No receive/send path.
 """
+import os
+
 from sqlalchemy import select, update
 
 from app import pilot
@@ -15,7 +17,6 @@ from app.reception_v3 import LIVE_ENGINE, advisor_checks, market_release, quote_
 
 CODE = 'pilot_advisor'
 PRODUCTS = {'peach_9d_2027', 'peach_11d_2027'}
-PREFIX = f'{CODE}:{service.RUN_RELEASE}:'
 ISSUES = {
     'unanswered': '原平台问题未答，请核对最新公开消息，勿另行邀联',
     'advisor': '服务条件待核实，请在原平台核对最新问题',
@@ -24,7 +25,18 @@ ISSUES = {
 
 
 def _key(row):
-    return PREFIX + str(row.id)
+    # Both binaries must see the same link, including links made after upgrade.
+    return f'{CODE}:{row.engine_release_id}:{row.id}'
+
+
+def _owns_notice(db, row, *, existing=False):
+    if pilot.EXECUTION_ENV not in os.environ:
+        return row.engine_release_id == service.RUN_RELEASE
+    raw = pilot.read(db)
+    if existing:
+        cfg = pilot.notice_batch(raw, service.RUN_RELEASE)
+        return bool(cfg and pilot._same_owner(db, row, cfg, manual=True))
+    return pilot.owned(db, row, pilot.current(raw), service.RUN_RELEASE)
 
 
 def stage(db, row, run):
@@ -32,11 +44,11 @@ def stage(db, row, run):
     owner = row.controls.get(pilot.PIN) or {}
     products = set((run.input_snapshot.get('skills') or {}).get('routes') or {})
     if (LIVE_ENGINE != pilot.ENGINE or row.engine_version != LIVE_ENGINE or row.environment != 'live'
-            or row.engine_release_id != service.RUN_RELEASE or row.mode != 'journey'
+            or row.mode != 'journey'
             or (owner.get('approval') or {}).get('market') != 'au_page'
             or not run.id or run.session_id != row.id or run.module != 'reply'
             or run.input_snapshot.get('event') != 'customer_message' or not products or not products <= PRODUCTS
-            or db.get(AppSetting, _key(row))):
+            or not _owns_notice(db, row) or db.get(AppSetting, _key(row))):
         return
     # A single indexed entry per session. A later question cannot silently
     # replace a previous link or authorize completion of a different review.
@@ -133,7 +145,7 @@ def _completed(db, conversation, ticket):
 
 def _sync(db, entry, row, run, ticket):
     if (not row or not run or entry.key != _key(row) or run.session_id != row.id
-            or row.engine_release_id != service.RUN_RELEASE or not pilot.task_owned(db, row)):
+            or not pilot.task_owned(db, row)):
         return
     pin = row.controls[pilot.PIN]
     if entry.value.get('batch') != pin['batch'] or (pin.get('approval') or {}).get('market') != 'au_page':
@@ -168,11 +180,21 @@ def _sync(db, entry, row, run, ticket):
 
 def sweep(db, release):
     """Use the settings primary key range, never scan historical runs or transcripts."""
-    if LIVE_ENGINE != pilot.ENGINE or release != service.RUN_RELEASE or not pilot.read(db):
+    if LIVE_ENGINE != pilot.ENGINE or release != service.RUN_RELEASE:
         return
-    for entry in db.scalars(select(AppSetting).where(AppSetting.key.between(PREFIX, PREFIX + '~'))).all():
+    raw = pilot.read(db)
+    if not raw:
+        return
+    cfg = None
+    if pilot.EXECUTION_ENV in os.environ:
+        cfg = pilot.notice_batch(raw, release)
+        if not cfg:
+            return
+    prefix = f'{CODE}:{cfg.release if cfg else release}:'
+    for entry in db.scalars(select(AppSetting).where(AppSetting.key.between(prefix, prefix + '~'))).all():
         ref = entry.value
-        if not isinstance(ref, dict) or not all(type(ref.get(k)) is int for k in ('run', 'session')):
+        if (not isinstance(ref, dict) or not all(type(ref.get(k)) is int for k in ('run', 'session'))
+                or cfg and ref.get('batch') != cfg.batch):
             continue
         key = ref.get('ticket')
         if key is not None and (type(key) is not int or key < 1
@@ -184,6 +206,8 @@ def sweep(db, release):
                           .values(value=ref).execution_options(synchronize_session=False)).rowcount:
             continue
         row = db.get(AutomationSession, ref['session'], populate_existing=True)
+        if row and not _owns_notice(db, row, existing=True):
+            continue  # Never retract or consume another owner's notice.
         run = db.get(AutomationRun, ref['run'], populate_existing=True)
         ticket = db.get(HandoffTask, key, populate_existing=True) if key else None
         if (not key or ticket) and not _sync(db, entry, row, run, ticket):
@@ -191,7 +215,7 @@ def sweep(db, release):
 
 
 def _withdraw(db, row, *, run_id=None, actor=None):
-    if LIVE_ENGINE != pilot.ENGINE or row.engine_version != LIVE_ENGINE:
+    if LIVE_ENGINE != pilot.ENGINE or row.engine_version != LIVE_ENGINE or not _owns_notice(db, row, existing=True):
         return
     entry = db.get(AppSetting, _key(row))
     if (not entry or entry.value.get('session') != row.id or run_id and entry.value.get('run') != run_id

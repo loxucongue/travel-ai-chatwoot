@@ -116,10 +116,12 @@ def dispatch(args, receipt, platform_file, approval, approval_sha):
         if args.action in ('stop','drain'):
             current=pilot.read(db)
             require(current and all(current[k]==v for k,v in SCOPE.items())
-                    and current['release']==receipt['probe']['worker_release'] and current['batch']==args.batch,
+                    and pilot.execution_matches(pilot.current(current), receipt['probe']['worker_release'])
+                    and current['batch']==args.batch,
                     'wrong_batch')
             pilot.close(db,args.batch,drain=args.action=='drain')
             return pilot_control.status(db)
+        require('retained_authorization' not in receipt, 'continuous_page_already_configured')
         inbox, release = binding(db)
         require(release==receipt['probe']['worker_release'], 'wrong_release')
         prior=None
@@ -202,6 +204,11 @@ def main():
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         receipt=roll.precheck(args.pin,args.expected)
         who=pid(LIVE)
+        prior = roll.previous()
+        if roll.continuous(prior):
+            require(args.action in ('stop', 'drain', 'status'), 'no_readmission')
+            roll.check_process(who, True)
+            require(audit.owns_lock(who), 'execution_owner')
         if args.action in ('start','preview'):
             roll.verify_others(receipt)
             roll.db_gate()
@@ -242,6 +249,8 @@ def main():
                         os.setuid(username.pw_uid)
                         os.environ.clear()
                         os.environ.update(LANG='C.UTF-8',PATH='/usr/bin:/bin',HOME=str(ROOT),DEEPSEEK_API_KEY=raw[1].decode())
+                        if roll.continuous(prior):
+                            os.environ[prior.ENV] = prior.grant()
                         sys.path.insert(0,str(HOME/'runtime/backend'))
                         import contextlib
                         with tempmap.open('x') as out, contextlib.redirect_stdout(sys.stderr):
