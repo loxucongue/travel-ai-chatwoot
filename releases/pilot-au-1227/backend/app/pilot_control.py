@@ -61,7 +61,7 @@ def review(db, batch, state_id):
     """Local operator inspection only. Do not print content in aggregate status."""
     from app.reception_pilot.service import RUN_RELEASE
     cfg = pilot.current(pilot.read(db))
-    if (not cfg or cfg.batch != batch or cfg.release != RUN_RELEASE
+    if (not cfg or cfg.batch != batch or not pilot.execution_matches(cfg, RUN_RELEASE)
             or cfg.mode != 'review' or state_id not in cfg.members):
         raise ValueError('pilot_review_unavailable')
     row = _session(db, state_id)
@@ -158,7 +158,7 @@ def journey(db, batch, state_id, *, show_masked=False):
             entry['text'] = masked(record[5])[:600]
         timeline.append(entry)
     # Do not call a review queue a human reply, or a submitted part a receipt.
-    result = dict(mode=cfg.mode, state_id=state_id, release=cfg.release, read_only=True,
+    result = dict(mode=cfg.mode, state_id=state_id, release=service.RUN_RELEASE, owner_release=cfg.release, read_only=True,
                   automation_paused=bool(row.controls.get('human') or row.controls.get('pilot_retired')),
                   review_available=bool(_review_parts(db, cfg, row, service.RUN_RELEASE)),
                   public_inbound=sum(e['actor'] == 'customer' for e in timeline),
@@ -182,7 +182,7 @@ def _entry_observation(db, cfg, release, approved):
     from app.models import ConversationState, utcnow
     from app.reception_rollout import reception_inbox_allowed
 
-    result = dict(worker_release_matches=cfg.release == release, approval_current=approved)
+    result = dict(worker_release_matches=pilot.execution_matches(cfg, release), approval_current=approved)
     try:
         inbox = pilot_market._binding(db, tenant_id=cfg.tenant_id, account_id=cfg.account_id,
                                       binding_id=cfg.binding_id, inbox_id=cfg.inbox_id)
@@ -227,11 +227,13 @@ def status(db):
         return db.scalar(select(func.count()).select_from(model).where(*criteria))
     return {
         'release': service.RUN_RELEASE,
+        'owner_release': cfg.release if cfg else None,
         'protected_entries': pilot_market.entries(db),
         **({'local_entry_observation': observation} if observation is not None else {}),
         'approval': cfg.approval.model_dump() if cfg and cfg.approval else None,
         'batch': raw.get('batch') if isinstance(raw, dict) else None,
-        'state': 'market_blocked' if market_current is False else cfg.status if cfg else 'disabled',
+        'state': ('market_blocked' if market_current is False else 'disabled' if not cfg
+                  else cfg.status if pilot.execution_matches(cfg, service.RUN_RELEASE) else 'execution_blocked'),
         'mode': cfg.mode if cfg else None,
         'scope': [cfg.tenant_id, cfg.account_id, cfg.binding_id, cfg.inbox_id] if cfg else None,
         'expires': cfg.expires if cfg else None,

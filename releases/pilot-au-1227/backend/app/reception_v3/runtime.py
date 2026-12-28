@@ -287,7 +287,8 @@ def _repair_instruction(exc, schema, log):
         code = detail.partition(':')[0]
     log.update(status='invalid_json', error_code=code)
     return ('上次决策未发送。保留已经核对的资料和其余有效答复，修正冲突后返回完整 JSON 对象。'
-            '客户答复放在 messages 中。校验错误：' + detail)
+            + ('客户答复放在 response 中。校验错误：' if 'response' in schema.get('properties', {}) else
+               '客户答复放在 messages 中。校验错误：') + detail)
 
 
 def _replaces_prior_window(prepared, query):
@@ -668,10 +669,17 @@ def run_agent(context: dict):
     routes, route_state = route_context(context)
     if alternative_task:
         routes.append(alternative_task['route'])
-    for route in routes:
+    from app.reception_v3.inbound_terms import page_catalog
+    page = page_catalog(context) if market else None
+    # Preloading a pair does not constitute a discussion, quote or selection.
+    for route in (page['products'] if page else routes):
         selected = registry.route_skill(route or '')
         if selected and selected not in loaded:
-            preloaded.append(load(selected, compact=context.get('event') in ('silence_due', 'interaction_due') and not alternative_task))
+            skill = load(selected, compact=context.get('event') in ('silence_due', 'interaction_due') and not alternative_task)
+            if not page:
+                preloaded.append(skill)
+    if page:
+        preloaded.append(page)
     from app.reception_v3.skills import catalog_scope
     catalog = [{'id': key, 'name': route['name'], 'aliases': route.get('aliases', []),
                 'guidance': route.get('routing_guidance', ''),
@@ -752,6 +760,9 @@ def run_agent(context: dict):
             fields.pop(key)
         for key in ('alternative_offer_route','alternative_source_message_id'):
             decision_schema['$defs']['Message']['properties'].pop(key)
+    if page:
+        from app.reception_v3 import page_response
+        page_response.attach(decision_schema, page)
     unread = [s for s in registry.index() if loaded_views.get(s['name']) != 'full']
     prompt = ('Skill 索引（可补读的资料）：\n' + json.dumps(unread, ensure_ascii=False)
               + '\n线路目录（仅用于识别，不是完整产品资料）：\n' + json.dumps(catalog, ensure_ascii=False)
@@ -766,9 +777,10 @@ def run_agent(context: dict):
                   + '\n线路目录：' + json.dumps(catalog, ensure_ascii=False)
                   + '\n已加载资料：' + json.dumps(preloaded, ensure_ascii=False)
                   + '\n' + common['instructions']
-                  + '\n其他产品先用load_skill。普通价格使用script_id且text留空，比价使用quote_options；'
-                    '邀联单独标记purpose=contact_invitation。'
-                    '只返回符合以下结构的 JSON，对客内容放在messages中：'
+                  + ('\n已列两条线路资料齐全，按本轮问题直接作答。只提交必要字段，其他变化有依据再记录。'
+                     if page else '\n其他产品先用load_skill。普通价格使用script_id且text留空，比价使用quote_options；')
+                  + ('返回一份 JSON 决策，对客内容用 response，其他字段仅在需要时填写。' if page else
+                     '邀联单独标记purpose=contact_invitation。只返回符合以下结构的 JSON，对客内容放在messages中：')
                   + json.dumps(_market_schema(decision_schema), ensure_ascii=False, separators=(',', ':')))
     elif context.get('event') == 'customer_message':
         prompt += ('\n一般答复只需 messages 和顶层 await_customer，json 示例 {"messages":[{"text":"本轮答复"}],"await_customer":""}。'
@@ -1239,7 +1251,9 @@ def run_agent(context: dict):
             current['duration_reference'] = duration
     elif market.get('guide_terms'):
         from app.reception_v3.inbound_terms import current_request
-        current_request(current, context)
+        current_request(current, context, catalog=page)
+        if page:
+            reply_focus = page_response.focus(page) + reply_focus
     if figures:
         current.setdefault('conversation_focus', {})['customer_figures'] = {
             'message_ids': figures, 'use': CONSTRAINT_SCOPE}
@@ -1249,7 +1263,8 @@ def run_agent(context: dict):
         if choices := _price_choices(examples, air_actions):
             current['price_choices'] = choices
         current['decision_format'] = _decision_format(decision_schema)
-    messages.append({'role': 'user', 'content': json.dumps(current, ensure_ascii=False)})
+    messages.append({'role': 'user', 'content': json.dumps(current, ensure_ascii=False,
+                                                             separators=(',', ':') if page else None)})
     tools = [
         {'type': 'function', 'function': {'name': 'load_skill',
          'description': '补读未提供的线路资料。已加载线路的事实、报价和图片沿用当前上下文。',
@@ -1304,6 +1319,10 @@ def run_agent(context: dict):
                           for name in seasonal_routes):
             from app.reception_v3.inbound_terms import departure_contract
             departure_contract(tools[-1]['function'])
+            if page:
+                tools[-1]['function']['description'] = (
+                    '核算具体出行条件和日期，不是线路介绍。已列出发日见 listed_arrivals，页面标题里的月份只表示季节。'
+                    '需要核价时 start、end 传出发日边界，全程假期先核交通。余位、成团另核。')
             if price_target:
                 props = tools[-1]['function']['parameters']['properties']
                 props['reply_fare_for'] = {
@@ -1472,6 +1491,10 @@ def run_agent(context: dict):
             result = dict(result, already_loaded=True)
         return result
 
+    # The fixed page already contains the entire reviewed catalog and
+    # calendar. Only a customer-scoped date can narrow that common evidence.
+    page_reference = bool(page and page_response.reference_ready(context, current))
+
     def retain_review():
         # A failed discretionary takeover may leave an actual item for review.
         # Reuse the delivery path that opens a task without changing ownership.
@@ -1611,6 +1634,8 @@ def run_agent(context: dict):
             near_deadline = bool(successful_calls) and deadline - time.monotonic() <= FINAL_REPLY_SECONDS
             final_generation = answer_only or turn == 5 or near_deadline
             available = [] if final_generation else markets.available_tools(tools, loaded_views, applied_preferences)
+            if page_reference and not successful_calls:
+                available = [t for t in available if t['function']['name'] != 'get_departure_quote']
             if ('get_service_facts', '{}') in successful_calls:
                 # The service snapshot has no parameters and cannot change
                 # during this decision, even when a new route is loaded.
@@ -1623,7 +1648,7 @@ def run_agent(context: dict):
             if final_generation:
                 request_messages.append({'role': 'user', 'content':
                     '工具查询已结束。用现有依据直接给出本轮 JSON 决策，缺失事项说明待核实。'})
-            if (truncated or field_repair or blank_completion) and not images:
+            if (truncated or field_repair or blank_completion or (page_reference and not successful_calls)) and not images:
                 # A length stop or field-only correction can reuse known facts.
                 # Omit abandoned reasoning; the provider and checks stay fixed.
                 payload['thinking'] = {'type': 'disabled'}
@@ -1954,11 +1979,14 @@ def run_agent(context: dict):
                         raise DecisionContractError(error)
                 return decision
 
+            decision = None
             try:
                 raw = message.get('content') or ''
                 if not isinstance(raw, str) or (raw.strip().startswith('```') and '\n' not in raw.strip()):
                     raise ValueError('json_object_required')
                 raw_decision = price_action or _json_object(raw.lstrip('\ufeff'))
+                if page:
+                    raw_decision = page_response.expand(raw_decision, context, log)
                 contact_recovery.observe(raw_decision)
                 transfer_source = raw_decision.pop('handoff_message_id', None)
                 custom_request = raw_decision.pop('custom_request', None)
@@ -2053,7 +2081,7 @@ def run_agent(context: dict):
                         recovery.defer(log, 'empty_correction', decision)
                     if log['repair_kind'] == 'json':
                         recovery.defer(log, 'unreadable_correction')
-                if isinstance(exc, DecisionContractError):
+                if isinstance(exc, DecisionContractError) and decision is not None:
                     from app.reception_v3.party_quotes import structured_quote
                     trial_issue = log.get('trial_claim_conflict') and not log.get('excluded_trial_claims')
                     has_quote = any(map(structured_quote, decision['messages'])) if log.get('invalid_party_input') else False
@@ -2164,6 +2192,22 @@ def run_agent(context: dict):
                                                 checked=offers, now=context.get('now'),
                                                 repairing=allow_price_alternative, dated_routes=dated_routes,
                                                 checks=price_checks)
+                if error and page and log.get('page_response') == 'answer':
+                    proposal = page_response.missing_tier_result(quote_context, decision, quote_conflict)
+                    if proposal:
+                        try:
+                            pending = validate_action(Decision(**proposal).model_dump())
+                            pending, issue = checked_reply(pending, quote_context, content_route, {}, log,
+                                                           checked=offers, now=context.get('now'),
+                                                           repairing=allow_price_alternative,
+                                                           dated_routes=dated_routes, checks=price_checks)
+                        except (DecisionContractError, ValidationError):
+                            pass  # Keep the original conflict on the standard repair path.
+                        else:
+                            if not issue:
+                                log['unpriced_party_result'] = True
+                                decision, error = pending, None
+                                quote_conflict.clear()
                 if (not error or quote_conflict.get('reason') == 'unmarked_repair_amount') and (
                         prior := conversation_focus.get('last_airfare')):
                     from app.reception_v3.trip_budget import customer_budget_error

@@ -212,6 +212,7 @@ def conversation_gap(context):
 def _delivered(context, focus, today):
     """Keep a reference to the latest verified quote per product, without its text."""
     offers = {}
+    invalidated = set()
     presented = ""
     market = context["skills"].get("market")
     state = context.get("state") or {}
@@ -235,24 +236,31 @@ def _delivered(context, focus, today):
             and message.get("plan_id") == state["delivery_plan_id"]
         ):
             presented = active
-        marker = message.get("party_quote") or {}
-        if (
-            isinstance(marker, dict)
-            and marker.get("route") in focus
-            and marker["route"] not in offers
-            and message.get("quote_template")
-        ):
-            from app.reception_v3.party_quotes import still_applicable
+        if message.get("quote_template") and message.get("party_quote"):
+            from app.reception_v3.party_quotes import delivered_markers, still_applicable
 
-            if still_applicable(
-                marker, context["skills"], context.get("route_variant", ""), context.get("profile") or {}
-            ):
-                offers[marker["route"]] = {
-                    "message_id": message["id"],
-                    "party_size": marker["party_size"],
-                    "group_type": marker["group_type"],
-                    "comparison": bool(marker["options"]),
-                }
+            markers = delivered_markers(message, context)
+            raw = message["party_quote"]
+            if not markers and isinstance(raw, dict) and "shared_card" in raw:
+                # A changed pair cannot restore either side of an older quote.
+                from app.reception_v3.au_fare_card import ROUTES
+                if "pair" in raw:
+                    invalidated.update(ROUTES)
+                elif isinstance(raw.get("route"), str):
+                    invalidated.add(raw["route"])
+            for marker in markers:
+                if (marker.get("route") not in focus or marker["route"] in offers
+                        or marker["route"] in invalidated):
+                    continue
+                if still_applicable(
+                    marker, context["skills"], context.get("route_variant", ""), context.get("profile") or {}
+                ):
+                    offers[marker["route"]] = {
+                        "message_id": message["id"],
+                        "party_size": marker["party_size"],
+                        "group_type": marker["group_type"],
+                        "comparison": bool(marker["options"]),
+                    }
         offer = message.get("quote_offer") or {}
         route = offer.get("route_variant") if isinstance(offer, dict) else None
         if not market and today and route in focus and route not in offers:

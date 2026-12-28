@@ -70,6 +70,15 @@ def content_hash(root):
     return audit.fingerprint(files)
 
 
+def upgrade_module(mode):
+    if mode == 'continuous':
+        import pilot_continuous_upgrade as prior
+    else:
+        require(mode is True, 'upgrade_mode')
+        import pilot_shared_upgrade as prior
+    return prior
+
+
 def source_pin(source, pin, expected):
     require(re.fullmatch('[a-f0-9]{40}', pin) and re.fullmatch('[a-f0-9]{64}', expected), 'invalid_pin')
     require(REPO.resolve() == REPO and git('remote', 'get-url', 'origin').decode().strip() == ORIGIN, 'repository')
@@ -77,6 +86,8 @@ def source_pin(source, pin, expected):
     parent = git('rev-parse', '--verify', pin + '^1').decode().strip()
     if parent != GUARD_BRANCH:
         import pilot_shared_upgrade as prior
+        if parent != prior.PIN:
+            prior = upgrade_module('continuous')
         require(parent == prior.PIN and git('rev-list','--parents','-n','1',pin).decode().split()==[pin,parent],
                 'candidate_parent')
         delta=set(git('diff','--no-renames','--name-only','-z',parent,pin).decode().strip('\0').split('\0'))
@@ -106,8 +117,7 @@ def current_settings(*, upgrade=False):
         active = set(json.loads(rows[0][0])['routing']['enabled_route_variants'])
         require({'peach_9d_2027', 'peach_11d_2027'} <= active, 'missing_products')
         if upgrade:
-            import pilot_shared_upgrade as prior
-            prior.check_rows(db)
+            upgrade_module(upgrade).check_rows(db)
         else:
             require(not db.execute("SELECT count(*) FROM app_settings WHERE key GLOB 'pilot*' "
                                    "OR key GLOB '*market_release*' OR key GLOB 'market:*'").fetchone()[0], 'existing_market')
@@ -129,9 +139,13 @@ def evaluate_host(expected, *, upgrade=False):
     require(audit.host_matches(), 'host')
     health = audit.read_db(audit.DATABASE)
     if upgrade:
-        import pilot_shared_upgrade as prior
-        data = audit._database_checks(health, closed_admission=prior.guard)
-        require(data['closed_previous_admission'], 'unverified_prior_batch')
+        prior = upgrade_module(upgrade)
+        if upgrade == 'continuous':
+            data = audit._database_checks(health, continuous_admission=prior.guard)
+            require(data['continuous_admission'], 'unverified_active_batch')
+        else:
+            data = audit._database_checks(health, closed_admission=prior.guard)
+            require(data['closed_previous_admission'], 'unverified_prior_batch')
         prior.pinned(sys.modules[__name__], HERE.parents[1])
     else:
         data = audit._database_checks(health)
@@ -188,6 +202,8 @@ def evaluate_host(expected, *, upgrade=False):
                   baseline=audit.GUARD_REV, mounts=1 if upgrade else len(receipt['digest']), shared_count=len(previous),
                   shared_sha=FILES, config_sha=stamps['route'], memory_available_kib=available,
                   free_mib=free // 2**20, pilot_authorized=False, production_writes=0, selected_page=None)
+    if upgrade == 'continuous':
+        result.update(retained_authorization=prior.AUTH, existing_members=health['pilot_sessions'] - 1)
     return result, payload, previous
 
 
@@ -289,6 +305,8 @@ def compare_samples(start, end):
     unchanged = ('site', 'processes', 'app', 'baseline', 'mounts', 'shared_sha', 'shared_count',
                  'config_sha', 'current_worker_pid')
     require(all(start[k] == end[k] for k in unchanged), 'host_changed_during_staging')
+    require(start.get('retained_authorization') == end.get('retained_authorization')
+            and start.get('existing_members', 0) <= end.get('existing_members', 0), 'lost_admission')
     require(not any(x.get('pilot_authorized') or x.get('selected_page') is not None for x in (start, end)),
             'unexpected_activation')
 
@@ -307,9 +325,9 @@ def stage_offline(args):
             and home.parent.stat().st_uid == 0 and not home.parent.stat().st_mode & 0o022
             and set(home.iterdir()) == {source}, 'release_directory')
     source_pin(source, args.pin, args.source_sha)
-    upgrade = bool(getattr(args,'from_closed',False))
+    upgrade = 'continuous' if getattr(args, 'from_continuous', False) else bool(getattr(args, 'from_closed', False))
     if upgrade:
-        import pilot_shared_upgrade as prior
+        prior = upgrade_module(upgrade)
         require(git('rev-parse', '--verify', args.pin+'^1').decode().strip()==prior.PIN
                 and args.worker_sha==prior.AFTER and args.release==prior.RELEASE, 'upgrade_pin')
     os.umask(0o077)
@@ -356,7 +374,11 @@ def stage_offline(args):
                        verified_at=int(time.time()))
         if upgrade:
             receipt['upgrade_from'] = prior.PIN
-            receipt['closed_authorization'] = prior.CLOSED
+            if upgrade == 'continuous':
+                receipt.update(retained_authorization=prior.AUTH, existing_members=after['existing_members'],
+                               previous_release=prior.PREVIOUS_RELEASE, active_members=after['existing_members'])
+            else:
+                receipt['closed_authorization'] = prior.CLOSED
         save(backup / 'receipt.json', receipt)
         print(json.dumps(receipt, sort_keys=True))
 
@@ -365,5 +387,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ('pin', 'site-sha', 'source-sha', 'worker-sha', 'release'):
         parser.add_argument('--' + key, required=True)
-    parser.add_argument('--from-closed',action='store_true')
+    source_mode = parser.add_mutually_exclusive_group()
+    source_mode.add_argument('--from-closed', action='store_true')
+    source_mode.add_argument('--from-continuous', action='store_true')
     stage_offline(parser.parse_args())
