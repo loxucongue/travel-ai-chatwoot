@@ -921,7 +921,9 @@ def run_agent(context: dict):
 
     def departure_result(check, view):
         result = calendar_view(schedule(check['route'], check), check, view)
-        if market and result.get('status') == 'not_seasonal' and result.get('party_terms'):
+        if page:
+            result = page_response.lookup_view(result, check['route'], page)
+        elif market and result.get('status') == 'not_seasonal' and result.get('party_terms'):
             from app.reception_v3.fare_delivery import party_delivery
             if action := party_delivery(check['route'], result['party_terms'], context.get('profile')):
                 result = dict(result, delivery=action)
@@ -1322,7 +1324,8 @@ def run_agent(context: dict):
             if page:
                 tools[-1]['function']['description'] = (
                     '核算具体出行条件和日期，不是线路介绍。已列出发日见 listed_arrivals，页面标题里的月份只表示季节。'
-                    '需要核价时 start、end 传出发日边界，全程假期先核交通。余位、成团另核。')
+                    '需要核价时 start、end 传出发日边界，全程假期先核交通。余位、成团另核。'
+                    '要交付所查参考价时，用结果中的 delivery.response。')
             if price_target:
                 props = tools[-1]['function']['parameters']['properties']
                 props['reply_fare_for'] = {
@@ -1474,6 +1477,9 @@ def run_agent(context: dict):
                 departure_checks[route] = party_windows.compared_departures(
                     context, departure_checks[route], departure_values)
                 current['pricing_evidence'].update(turn_pricing(context, {route}, checks=departure_checks))
+                if page:
+                    from app.reception_v3.inbound_terms import page_reply
+                    page_reply(current, page)
                 priced_routes.add(route)
                 messages[task_message_count - 1] = {'role': 'user', 'content': json.dumps(current, ensure_ascii=False)}
             if not args.get('compare'):
@@ -2059,6 +2065,8 @@ def run_agent(context: dict):
                 if material is not None:
                     part = requested_material.attach(context, decision, material, material_schema, log)
                     if part:
+                        if page:
+                            page_response.material_owner(decision, context, log)
                         decision['messages'].append(Message(**part).model_dump())
                 retained = customer_state(review_fallback) if review_fallback else recovery.customer
                 if retained:
@@ -2193,19 +2201,24 @@ def run_agent(context: dict):
                                                 repairing=allow_price_alternative, dated_routes=dated_routes,
                                                 checks=price_checks)
                 if error and page and log.get('page_response') == 'answer':
-                    proposal = page_response.missing_tier_result(quote_context, decision, quote_conflict)
+                    proposal = page_response.checked_fare_reply(quote_context, decision, quote_conflict,
+                                                                  price_checks, page)
+                    recovered = 'checked_fare_reply' if proposal else 'unpriced_party_result'
+                    if not proposal:
+                        proposal = page_response.missing_tier_result(quote_context, decision, quote_conflict)
                     if proposal:
                         try:
                             pending = validate_action(Decision(**proposal).model_dump())
+                            validate_references(pending, context['skills'], content_route)
                             pending, issue = checked_reply(pending, quote_context, content_route, {}, log,
                                                            checked=offers, now=context.get('now'),
                                                            repairing=allow_price_alternative,
                                                            dated_routes=dated_routes, checks=price_checks)
-                        except (DecisionContractError, ValidationError):
+                        except (DecisionContractError, ValidationError, PriceReferenceError):
                             pass  # Keep the original conflict on the standard repair path.
                         else:
                             if not issue:
-                                log['unpriced_party_result'] = True
+                                log[recovered] = True
                                 decision, error = pending, None
                                 quote_conflict.clear()
                 if (not error or quote_conflict.get('reason') == 'unmarked_repair_amount') and (
@@ -2304,12 +2317,23 @@ def run_agent(context: dict):
                     quote_conflict['alternative_product'] = option
                     error = ('未标线路的金额不能按当前主线自动归属。先判断所指方案。比较已介绍产品时可解释已核条件，'
                              '如需重发其参考价只用 alternative_product.message。主线团期仍按核价结果。')
+                if page and quote_conflict['reason'] == 'market_fare_unbound':
+                    quote_conflict.pop('delivery', None)
+                    product = quote_conflict.get('product')
+                    if product in page['fare_routes']:
+                        error = '报价用 response.kind=fare；正文另答问题时用 response.with_fare。'
+                        if check := price_checks.get(product):
+                            view = page_response.lookup_view(check.get('result') or {}, product, page)
+                            if 'delivery' in view:
+                                quote_conflict['delivery'] = view['delivery']
+                    else:
+                        error = '当前所问产品无对应价档，用 answer 直接答已知问题。'
                 messages.extend([{'role': 'assistant', 'content': message.get('content') or '',
                                   'reasoning_content': message.get('reasoning_content', '')},
                                  {'role': 'user', 'content': '报价未发送。核对这笔费用的归属，保留其他有效答复。'
                                   '不要修改客户资料来匹配模板。没有适用价格则说明待核实，不猜金额。'
                                   + error + '\n' + json.dumps(quote_conflict, ensure_ascii=False, separators=(',', ':'))}])
-                if allow_price_alternative:
+                if allow_price_alternative and not page:
                     hint = PRICE_ALTERNATIVE if trial_scope or market else PRICE_ALTERNATIVE + TRANSFER_SOURCE
                     if figures and recovery.component == 'tour' and quote_conflict.get('reason') in (
                             'missing_fare_source', 'unmarked_repair_amount'):

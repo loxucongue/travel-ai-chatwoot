@@ -121,7 +121,9 @@ def page_reply(task, catalog):
         if key not in catalog["fare_routes"]:
             evidence[key] = {"status": "different_product"}
             continue
-        if not table.get("per_person_prices") or not table.get("departure_scope"):
+        # Both the initial tariff and a checked departure use this wire format.
+        # Never reintroduce the legacy action IDs after a tool call.
+        if "per_person_prices" not in table or not (table.get("departure_scope") or table.get("checked_scope")):
             evidence[key] = table
             continue
         # Keep current effective rates visible for the advisor. The customer
@@ -129,7 +131,9 @@ def page_reply(task, catalog):
         # service must not silently fall through to another service's rate.
         entry = {k: v for k, v in table.items() if k not in (
             "source_ref", "base_price_cny", "departure_scope", "per_person_prices", "usage",
-            "reference_script_id")}
+            "reference_script_id", "delivery")}
+        if (entry.get("party_terms") or {}).get("reference_scripts"):
+            entry["party_terms"] = {k: v for k, v in entry["party_terms"].items() if k != "reference_scripts"}
         rates = {}
         for row in table["per_person_prices"]:
             rates.setdefault(row["group_type"], {})[str(row["party_size"])] = row["price_cny"]
@@ -148,11 +152,10 @@ def page_reply(task, catalog):
     )
     if not catalog["fare_routes"]:
         task["quote_delivery"] = "本次所问产品没有对应价表，用 answer 简答待核部分。其他产品的价格不适用。"
-    task["conversation_focus"]["response"] = {
-        "price_card": "shared_card 是拼团答复的完整条款，已覆盖是否要自己凑团、含和不含。"
-                      "fare 本身就是给客户的答复。",
-        "calendar": "listed_arrivals 是两线共用的已列林芝抵达日，可直接介绍。成团、余位、办件另核。",
-    }
+    response = {"calendar": "listed_arrivals 是两条桃花线共用的已列林芝抵达日。成团、余位、办件另核。"}
+    if catalog["fare_routes"]:
+        response["price_card"] = "shared_card 已覆盖是否要自己凑团、含和不含。fare 本身就是给客户的答复。"
+    task["conversation_focus"]["response"] = response
 
 
 def current_request(task, context, *, catalog=None):
@@ -182,6 +185,18 @@ def current_request(task, context, *, catalog=None):
                                   "usage": "上次核价条件。团型、导游语言、聊天语言各自独立，选择看客户最新原话。"}
     task["conversation_focus"] = focus
     if catalog:
+        # Short corrections need the customer's own previous sentence. An
+        # agent's interpretation in between is not evidence of a new choice.
+        selected_ids = {q['id'] for q in active}
+        from app.reception_v3.consultation import customer_input
+        previous = next(((m['id'], m['content']) for m in reversed(context.get('messages') or [])
+                         if m.get('id') in visible and m['id'] not in selected_ids and customer_input(m)), None)
+        if previous and len(previous[1]) <= 160:
+            focus['previous_customer'] = {'id': previous[0], 'text': previous[1],
+                                          'use': '接续上句的更正保留原意，含否定和限定。歧义只问关键一点。'}
+        if previous_locale := profile.pop('reply_locale', None):
+            focus['previous_reply_locale'] = previous_locale
+            focus['language'] = '按客户本人最新用语及繁简体填 profile.reply_locale，广告按钮不固定后续语言。'
         page_reply(task, catalog)
 
 

@@ -127,7 +127,11 @@ _DURATION = re.compile(r'(?<![\d月])(\d{1,2})(?:日|days?|d(?![a-z]))')
 
 # A bare calendar day (9日, 11日出发) cannot revoke an earlier product
 # reference. A duration unit or a complete catalog title can.
-_TRIP_LENGTH = re.compile(r'(?<!\d)(\d{1,2})(?:天|days?|d(?![a-z])|日(?=[游遊线線]|路[线線]|行程|那[条條]))')
+# In a product description 日 and its head noun may be separated by 的.
+# The scope is the tour, never a date or an ordinal day inside that tour.
+# This can lift only the stale contradiction for the matching duration.
+_TRIP_LENGTH = re.compile(
+    r'(?<![\d年月第/.])(\d{1,2})(?:天|days?|d(?![a-z])|日(?=的?(?:[游遊线線]|路[线線]|行程|那[条條])))')
 
 # Only in the customer's verified choice, a day count can also close a
 # clause. Require a word before the count and no calendar month or suffix.

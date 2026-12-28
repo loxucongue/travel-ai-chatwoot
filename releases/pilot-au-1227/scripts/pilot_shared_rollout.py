@@ -69,7 +69,7 @@ def previous():
     if 'retained_authorization' in receipt:
         prior = stage.upgrade_module('continuous')
         require(receipt['retained_authorization'] == prior.AUTH and 'closed_authorization' not in receipt
-                and receipt['previous_release'] == prior.PREVIOUS_RELEASE and receipt['existing_members'] >= 2
+                and receipt['previous_release'] == prior.PREVIOUS_RELEASE and receipt['existing_members'] >= prior.MIN_MEMBERS
                 and receipt['active_members'] == receipt['existing_members'], 'continuous_receipt')
     else:
         prior = stage.upgrade_module(True)
@@ -91,7 +91,10 @@ def drop_in(prior):
 
 
 def previous_drop(prior):
-    return TEXT.replace(str(WORK).encode(), str(prior.PRE).encode())
+    previous = TEXT.replace(str(WORK).encode(), str(prior.PRE).encode())
+    if continuous(prior):
+        return previous + f'Environment={prior.ENV}={prior.previous_grant()}\n'.encode()
+    return previous
 
 
 def precheck(pin, expected):
@@ -148,12 +151,10 @@ def bridge():
                 cfg = pilot.current(pilot.read(db))
                 require(cfg and cfg.status == 'running' and preview['digest'] == keep.OFFER, 'inactive_page')
                 keep.check_rows(db.connection().connection.driver_connection)
-                if service.RUN_RELEASE == keep.RELEASE:
-                    require(pilot.execution_matches(cfg, service.RUN_RELEASE)
-                            and os.environ.get(keep.ENV) == keep.grant(), 'wrong_execution')
-                else:
-                    require(service.RUN_RELEASE == cfg.release == keep.PREVIOUS_RELEASE
-                            and keep.ENV not in os.environ, 'wrong_reverse')
+                expected = {keep.RELEASE: keep.grant(), keep.PREVIOUS_RELEASE: keep.previous_grant()}
+                require(cfg.release == keep.OWNER_RELEASE and service.RUN_RELEASE in expected
+                        and pilot.execution_matches(cfg, service.RUN_RELEASE)
+                        and os.environ.get(keep.ENV) == expected[service.RUN_RELEASE], 'wrong_execution')
     def ready(state):
         temp = READY.with_suffix('.tmp')
         temp.write_text(json.dumps(dict(pid=os.getpid(), state=state, runtime_sha256=sha(Path(runtime.__file__)))))
@@ -300,6 +301,8 @@ def prepare(new, receipt, digest):
             properties += (f'Environment={prior.ENV}={prior.grant()}',)
     elif prior:
         properties += ('Environment=CHINA2GO_PILOT_BUNDLE='+str(prior.PRE),)
+        if continuous(prior):
+            properties += (f'Environment={prior.ENV}={prior.previous_grant()}',)
         release=prior.PREVIOUS_RELEASE
     run('systemd-run','--collect','--quiet','--unit='+TEMP, *['-p'+p for p in properties],
         PY,'-IB',str(Path(__file__).resolve()),'bridge',release,digest, *(['continuous'] if continuous(prior) else []))

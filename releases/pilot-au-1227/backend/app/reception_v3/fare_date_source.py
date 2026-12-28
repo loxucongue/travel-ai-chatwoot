@@ -106,6 +106,16 @@ def _local(text):
         yield match, [int(year or 0), month, day]
 
 
+def only_calendar_text(text):
+    """A date can support a departure claim but not an unrelated headcount."""
+    value = text.strip(' \t\n\r,，。.!！?？')
+    if not value:
+        return False
+    return any(part is not None and token.start() == 0
+               and value[token.end():].strip() in ('', '日', '號', '号')
+               for token, part in (*_local(value), *_international(value)))
+
+
 def _parts(text):
     return [part for _, part in _local(text) if part is not None]
 

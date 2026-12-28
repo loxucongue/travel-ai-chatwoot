@@ -10,35 +10,42 @@ import pilot_preflight as audit
 import pilot_shared_upgrade as previous
 from pilot_shared_upgrade import require
 
-PIN = '3523133995d44a360f187b59e626d76f73e1770f'
+PIN = '71e6f86c04c53176dce8e57921c0b43160b640ba'
 OLD = audit.ROOT / 'releases' / ('pilot-au-' + PIN[:12])
 PRE = OLD / 'worker'
 EVIDENCE = audit.ROOT / 'backups' / OLD.name
-BEFORE = '8c23db11d058046d87a45c79a694a3b9361344d00db3361b5f46becd34179e1a'
-PREVIOUS_RELEASE = 'reception-v3-8ef040c7f0221d15'
-SOURCE = '54d4561482ae8e88b3666d227b791e1d24cc4b505f926b9f7842b39fc739c37a'
-RUNTIME = '6d073c0fc46a0effd05110adf4d4592772a8f65577c88f602f84a3144616ebfe'
-INVENTORY = (218, '8b35b5d88f3f9b749795b201078adf7a4a05e5bd836f4d867ab548db43e33415')
+BEFORE = 'e45f1279ecacc39ca21a12a01dd319a831e8f9715365281f2383c5ee1be55167'
+PREVIOUS_RELEASE = 'reception-v3-ad91cd0ee334f50c'
+# Admission and customer ownership never change on a continuous upgrade.
+# The previous process already runs under a grant for that original owner.
+OWNER_RELEASE = 'reception-v3-8ef040c7f0221d15'
+SOURCE = 'fe6e944551c856a1af333e1aeb982714842bb9c6833fe4cee15789a1f3829b54'
+RUNTIME = '5431cb9a432056a2fcfea32b479c9d87c796f01673faa7f8631a118c0903853b'
+INVENTORY = (220, '8876718620fae0f10b0e3d919bc739a142251f0b7a79113a990729b0ed0cb888')
 OFFER = previous.OFFER
 CONFIG = '94e31a582e000373f3757363c7bee4658bae02c1d3d2c972891060ae1ffa2d40'
 AUTH = '9c8fa8848b031005683f3c5522d7421e09cb84cbd3f2f5238e08b4ad3b7f06cf'
-OWNERS = '1bafd86c075c7800779e998e7ac2690f6d318874b4462569278f59461a8ac59f'
-AFTER = 'e45f1279ecacc39ca21a12a01dd319a831e8f9715365281f2383c5ee1be55167'
-RELEASE = 'reception-v3-ad91cd0ee334f50c'
+MIN_MEMBERS = 7
+OWNERS = '2ef357b78b5ac53ac1b2b60838a858fb9709d8121150c41eb094d824018f2616'
+RETIRED = {2: 'intake_blocked', 6: 'human_reply'}  # Positions in the signed owner sequence.
+AFTER = 'be444bffa3cbcdec9a6bbf57f53e70e398f7e92d3b7ddcb39bd7cf0f81628577'
+RELEASE = 'reception-v3-1fe79e979b81d2cb'
 ENV = 'CHINA2GO_CONTINUOUS_EXECUTION'
-NEW_FILES = ('au_fare_card.py', 'page_response.py')
-CHANGES = NEW_FILES + ('context_routes.py', 'inbound_terms.py', 'live.py', 'party_quotes.py',
-                       'pilot_advisor_inbox.py', 'runtime.py', 'service.py')
-CONTROL = ('pilot.py', 'pilot_control.py')
+NEW_FILES = ()
+CHANGES = ('consultation.py', 'fare_date_source.py', 'inbound_terms.py',
+           'page_response.py', 'route_choice.py', 'runtime.py')
+CONTROL = ()
 AUTHORIZED_SOURCE = ({'backend/app/reception_v3/' + f for f in CHANGES}
-                     | {'backend/app/' + f for f in CONTROL}
-                     | {'scripts/' + f + '.py' for f in (
-                         'pilot_continuous_upgrade', 'pilot_shared_upgrade', 'pilot_shared_operator',
-                         'pilot_shared_rollout', 'pilot_preflight', 'stage_pilot_worker')})
+                     | {'scripts/pilot_continuous_upgrade.py', 'scripts/pilot_shared_upgrade.py',
+                        'scripts/pilot_shared_rollout.py'})
+
+
+def previous_grant():
+    return f'{OWNER_RELEASE}:{PREVIOUS_RELEASE}:{AUTH}'
 
 
 def grant():
-    return f'{PREVIOUS_RELEASE}:{RELEASE}:{AUTH}'
+    return f'{OWNER_RELEASE}:{RELEASE}:{AUTH}'
 
 
 def pinned(stage, home):
@@ -48,7 +55,8 @@ def pinned(stage, home):
 def baseline_mount(who):
     previous.baseline_mount(who, base=sys.modules[__name__])
     environ = (Path('/proc') / str(who) / 'environ').read_bytes()
-    require(not any(v.startswith((ENV + '=').encode()) for v in environ.split(b'\0')), 'prior_execution_override')
+    require([v for v in environ.split(b'\0') if v.startswith((ENV + '=').encode())]
+            == [(ENV + '=' + previous_grant()).encode()], 'prior_execution_override')
 
 
 def build(target, source):
@@ -67,7 +75,7 @@ def check_rows(db):
     require(len(scope) == 4 and audit.fingerprint(scope) == CONFIG, 'active_market_changed')
     batch = json.loads(dict(settings).get('reception_pilot_batch', '{}'))
     require(batch.get('status') == 'running' and authorization(batch) == AUTH
-            and batch['release'] == PREVIOUS_RELEASE and batch['continuous'] is True and not batch['members']
+            and batch['release'] == OWNER_RELEASE and batch['continuous'] is True and not batch['members']
             and batch['mode'] == 'automatic' and batch['approval']['digest'] == OFFER
             and batch['approval']['shared'] and batch['approval']['market'] == 'au_page', 'active_admission')
     base = {k: v for k, v in batch.items() if k not in ('status', 'members')}
@@ -84,7 +92,7 @@ def check_rows(db):
     for row in rows:
         if row[1] == previous.RETIRED_RELEASE:
             continue
-        require(row[1:7] == (PREVIOUS_RELEASE, 4, 'pilot3', PREVIOUS_RELEASE, 4, 1)
+        require(row[1:7] == (OWNER_RELEASE, 4, 'pilot3', OWNER_RELEASE, 4, 1)
                 and row[13] and row[10] and row[12], 'wrong_owner_scope')
         ctrl = json.loads(row[7])
         owner = dict(base, state_id=row[0], conversation_id=row[10], team_id=row[11],
@@ -92,16 +100,23 @@ def check_rows(db):
         require(owner == ctrl.get('_pilot_owner'), 'owner_changed')
         require(ctrl.get('_market_release') == dict(tenant_id=1, inbox_binding_id=4,
                 chatwoot_inbox_id=150774, version=1, digest=OFFER, conversation_state_id=row[0]), 'wrong_market_pin')
+        if len(owners) in RETIRED:
+            require(ctrl.get('pilot_retired') == RETIRED[len(owners)], 'human_session_reactivated')
+        if ctrl.get('pilot_retired'):
+            live = ctrl.get('v3') or {}
+            require(ctrl.get('human') is True and (ctrl.get('simulation') or {}).get('status') == 'stopped'
+                    and row[8] is None and not any(live.get(k) for k in (
+                        'delivery_due_at', 'pending_event', 'next_check_at')), 'human_session_active')
         owners.append(owner)
         sessions.add(row[9])
     # Existing customers stay in their original order. Additional organic
     # customers must pass the same owner, release, binding and approval checks.
-    require(len(owners) >= 2 and audit.fingerprint(owners[:2]) == OWNERS, 'lost_existing_customer')
+    require(len(owners) >= MIN_MEMBERS and audit.fingerprint(owners[:MIN_MEMBERS]) == OWNERS, 'lost_existing_customer')
     for k, value in settings:
         if k.startswith('pilot_advisor:'):
             note = json.loads(value)
             require(note.get('batch') == batch['batch'] and note.get('session') in sessions
-                    and k == f"{k.split(':')[0]}:{PREVIOUS_RELEASE}:{note['session']}"
+                    and k == f"{k.split(':')[0]}:{OWNER_RELEASE}:{note['session']}"
                     and db.execute('select 1 from automation_runs where id=? and session_id=?',
                                    (note.get('run'), note['session'])).fetchone(), 'unknown_advisor_link')
     return len(sessions)

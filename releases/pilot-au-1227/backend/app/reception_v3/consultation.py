@@ -358,6 +358,9 @@ def _actual_party_quote(item, context):
     if not m or not quote or quote not in (m.get('content') or ''):
         return None
     text = m['content']
+    from app.reception_v3.fare_date_source import only_calendar_text
+    if only_calendar_text(text) or only_calendar_text(quote):
+        return None
     if _companion_count(m, context) or _unattributed_number(m, messages):
         return None
     if product_title_only(text, context.get('skills', {}).get('routes', {})):

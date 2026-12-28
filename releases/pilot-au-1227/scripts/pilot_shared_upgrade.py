@@ -154,7 +154,13 @@ def build(target, source, *, base=None):
     require(old.startswith('SHARED_DIGEST = '+repr(before)+'\n') and old.count(before)==1,'shared_identity')
     write(target/identity, old.replace(before,shared(revised)))
     revised[identity]=sha256((target/identity).read_bytes()).hexdigest()
-    require({k for k in revised if revised[k]!=prior['files'].get(k)}==set(edits)|controls|{identity},
+    # Pure pilot changes must retain all incumbent modules AND their identity.
+    expected = set(edits) | controls
+    if controls:
+        expected.add(identity)
+    else:
+        require(revised[identity] == prior['files'][identity], 'shared_identity_changed')
+    require({k for k in revised if revised[k]!=prior['files'].get(k)}==expected,
             'unexpected_manifest_delta')
     result=dict(prior,files=revised,output_sha=audit.fingerprint(revised))
     require(result['output_sha']==base.AFTER, 'unexpected_file_change')
