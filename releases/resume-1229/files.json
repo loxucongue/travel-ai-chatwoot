@@ -1,0 +1,18 @@
+{
+  "archive_sha256": "52dae0a9ed5b3e31352b9099982df8ab4aa6182d091b1c6bd378e6f8274bc4f7",
+  "files": {
+    "NOTES.md": "7cbf8cb9a26d3dce2d331d4b5492ebc7c38cde75a2fb9f02081d6b1efa92e67c",
+    "advisor_return.py": "14494a0082bddb63e34748efcf5e4d189b56fc3a62da498c065b41b1843d0564",
+    "base.json": "6734e2dfd15e7533b9f80df9fa40fad9f4d4e11abd43cd7c391b2052c1c75cec",
+    "build.py": "95928cea78a7428a9ffd7292977df92d2810ab71ec6c7815d4ca579d94e5ddff",
+    "delivery/README.md": "1f4a63f08dec848a7eda40adc1015de4f379dbee2641a3452a849f422fac60ff",
+    "delivery/handover.py": "d70ac5cc0d5cfd73a5e05c16acce29d03dedee37abe5ecb09312ef0f79ef6a5c",
+    "delivery/retained_fares.py": "fa3c4ebf411ac340453f18740d0190459a804d0b30e484af12fdea347aa1e3ce",
+    "delivery/rollout.py": "2e1493836b121ed0fc183f8327c5928c3f99a4fff164ba06363a620a9a81c5bd",
+    "delivery/test_handover.py": "3f8cddc1a9f1213c118600d064bddcfc6ba624852c6f575a6b87951b23c10db7",
+    "manifest.json": "6f944d55678bffb69735cd63ddc684a23a4fcf0777397929a71375df281e12b9",
+    "test_return.py": "b9e7784c25abed7594ff2f996c79cd602db43d73ba0e3841aea2a916fef00a8c",
+    "verify.py": "9a2339fc12f1b34d5fd87331a5e75d8bec0d17f232a341a8c2109c9a971d4f6e"
+  },
+  "format": 1
+}
