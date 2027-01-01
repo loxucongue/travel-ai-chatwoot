@@ -1,0 +1,29 @@
+{
+  "archive_sha256": "5e5beb628d3b7af8d70ac25fd07f50c51614a4dc6f85b1fe91af2a51b1832f15",
+  "files": {
+    "NOTES.md": "cb0e6dc7f0ccc79331ad4922098b21980561f468a895eb40a2fd3abfba8ea6fc",
+    "base.json": "e90daff50831ec69c1c72280a52b892e9fb79a2cb2295ddc092ed7495fafb1af",
+    "build.py": "15adae7869129ee67ec566e3f17691ffbe13e827f37e67b3c43589461b828f53",
+    "delivery/README.md": "d1e1e731a567cae05ca6434b98d82d2e088238c0eca1001f138f20e17b5aa3d0",
+    "delivery/check_reservation.py": "51ef86931a3b68fd3ce95879b641f2f8ca8c9ff8eac17eda478025e6830f07b4",
+    "delivery/handover.py": "b4f6aa6cc7cdf4ea898c26fb23053a38114bd7e46231f4ba8e181982bc21f053",
+    "delivery/retained_claim.py": "6de11818db0b27454af9b08071f4be600a4d62e012bf3d3e8ab58162188de9a0",
+    "delivery/retained_concurrency.py": "d9697cbb3c4480962507c411e477e0e8d2d0ec48c596aa16c5c340a180fe07c1",
+    "delivery/retained_fares.py": "626c6e48956d39294ed81efdeac7ea8fdeb31d27213267c1cbce5250ac7b07b8",
+    "delivery/retained_return.py": "4f725203817383be0f2db44fb6b090853634b8002c85cd3e4b164543e5ca5f41",
+    "delivery/rollout.py": "8675d0fb1402ac7995fb00ee3539d389bafb0847acf508b5bba6df098715148f",
+    "delivery/test_handover.py": "c672181d31a75e747db8ab234dbe89c3bfa18bde4d7b8551206ca184ef0084e8",
+    "manifest.json": "2e5661a1aac9253e51206ee33399022d8a04a40c424e0796cb7ee50311596e41",
+    "payload/model_transport.py": "3c57c2991efb77ac5a105f9433b2015726fac8788c62894e154a62a834b3c6a9",
+    "payload/reception_v3/runtime.py": "bfe143e3bc61080a6e5b0999b379cc2d5612d01d6db71de150a6957542ae2bd1",
+    "regression/README.md": "bdac87d819908e16d0ad5f8541e1c7aec09f2603ff6b4a43a55e3b532ba82603",
+    "regression/compare_history.py": "72f88fef95429514256125b718a0198f1532ee3db0c88a477e5e9555e5153164",
+    "regression/compat.py": "80aaba4c9f5dcb30de17a8236bdc2fea5efd2c6f5fb0f188cdadeee0bb3b6043",
+    "regression/current_117.py": "97f5ee00723ed137325912cab3255e0286ebc90723714035660b1f1ec6d6e923",
+    "regression/current_history.py": "c62afc00f3ba26e449404d94038af3746333ea6cb9937a6b6cbe704c13024169",
+    "regression/history_gate.py": "77fefa10392c611c2abcb432dda6b425dda2e2f4b9a4cdcb67f7683b3a0ecfa5",
+    "regression/offline.py": "a49e80666d389cf86e04cd5d007cf32e1f679e956f5ec7ddd50b4ca8f8ecfdf5",
+    "verify.py": "4e16f83ad5a5577516eb24fcff4e580597d1b5ed8655dabb95c8e0315148c2ad"
+  },
+  "format": 1
+}
